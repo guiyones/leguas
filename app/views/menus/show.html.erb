@@ -11,14 +11,15 @@
 
   <div class="flex-1"></div>
 
-  <section class="panel flex items-center gap-3 py-2" data-testid="menu-card">
+  <%= link_to edit_profile_path, class: "panel panel--link flex items-center gap-3 py-2", data: { testid: "menu-card" } do %>
     <%= art_tag :avatar, :portrait, label: Current.user.name, size: 44, class: "shrink-0" %>
     <div class="flex-1 min-w-0">
       <p class="font-bold"><%= Current.user.name %> · Nv <%= @level.number %> · <%= @level.title.name %></p>
       <p class="caption">Fase <%= phase.number %> · <span class="font-display text-gold"><%= phase.name %></span></p>
       <%= stat @journey.km_in_phase, total: phase.km, unit: "km" %>
     </div>
-  </section>
+    <span class="sr-only">Perfil</span>
+  <% end %>
 
   <nav class="flex flex-col gap-3" aria-label="Menu do jogo">
     <%= link_to @journey.started? ? "Continuar jornada" : "Começar jornada", phase_path, class: "btn-game text-lg py-4" %>
@@ -27,7 +28,6 @@
       <%= link_to "Diário", journal_path, class: "btn-game btn-game--secondary" %>
       <%= link_to "Troféus", trophies_path, class: "btn-game btn-game--secondary" %>
       <%= link_to "Histórico", walks_path, class: "btn-game btn-game--secondary" %>
-      <%= link_to "Perfil", edit_profile_path, class: "btn-game btn-game--secondary" %>
     </div>
   </nav>
 </div>

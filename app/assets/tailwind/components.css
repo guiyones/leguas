@@ -45,6 +45,16 @@
     padding: 1rem;
   }
 
+  .panel--link { transition: box-shadow 150ms, border-color 150ms; }
+  .panel--link:hover {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 50%, transparent);
+  }
+  .panel--link:focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+
   label.panel:has(:checked) {
     background: var(--color-ridge);
     box-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 50%, transparent);

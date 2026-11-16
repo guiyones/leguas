@@ -10,7 +10,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", phase_path, text: "Começar jornada"
     assert_select "a[href=?]", routes_path, text: "Rotas"
     assert_select "a[href=?]", walks_path, text: "Histórico"
-    assert_select "a[href=?]", edit_profile_path, text: "Perfil"
+    assert_select "nav a", text: "Perfil", count: 0
     assert_select "nav[aria-label=?]", "Navegação principal", count: 0
   end
 
@@ -20,6 +20,14 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_select "a[href=?]", phase_path, text: "Continuar jornada"
+  end
+
+  test "o cartão do jogador abre o perfil" do
+    get root_url
+
+    assert_select "a[href=?][data-testid=?]", edit_profile_path, "menu-card" do
+      assert_select "p", text: /Tião · Nv 1/
+    end
   end
 
   test "título da página" do
