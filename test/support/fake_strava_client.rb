@@ -51,6 +51,6 @@ class FakeStravaClient
 
   private
     def record(name, *args, **kwargs)
-      @calls << [ name, *args, *(kwargs unless kwargs.empty?) ]
+      @calls << [ name, *args ] + (kwargs.empty? ? [] : [ kwargs ])
     end
 end

@@ -16,7 +16,7 @@ class Strava::Client
 
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) { it.request(request) }
       [ response.code.to_i, response.body.to_s ]
-    rescue SystemCallError, SocketError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError => error
+    rescue SystemCallError, SocketError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError, Net::HTTPBadResponse => error
       raise Strava::Error, "falha de rede: #{error.class}"
     end
 
