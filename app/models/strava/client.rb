@@ -6,6 +6,9 @@ class Strava::Client
   API_URL = "https://www.strava.com/api/v3"
   SCOPE = "activity:read_all,activity:write"
 
+  # Só os testes de controller usam: um FakeStravaClient no lugar do cliente real.
+  class_attribute :test_double
+
   # Transporte real: #call(method, url, params:, token:) -> [status, body].
   class NetTransport
     def call(method, url, params:, token:)

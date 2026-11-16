@@ -56,4 +56,25 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select 'link[href*="Cinzel"][href*="Nunito"]'
     assert_select 'link[href*="Press+Start"]', count: 0
   end
+
+  test "menu sem Strava mostra conectar" do
+    get root_url
+
+    assert_select "[data-testid=strava] a[href=?]", new_strava_connection_path, text: "Conectar com Strava"
+  end
+
+  test "menu com Strava mostra o estado" do
+    users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r", expires_at: 1.hour.from_now,
+                                               scopes: "read,activity:read_all,activity:write")
+
+    get root_url
+
+    assert_select "[data-testid=strava]" do
+      assert_select "*", text: /Strava conectado/
+      assert_select "*", text: /ainda não buscou/
+      assert_select "button", text: "Buscar agora"
+      assert_select "label", text: /Escrever no Strava/
+      assert_select "button", text: "Desconectar Strava"
+    end
+  end
 end

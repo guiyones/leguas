@@ -20,5 +20,11 @@ Rails.application.routes.draw do
   resource :phase, only: :show
   resource :trophies, only: :show
 
+  namespace :strava do
+    resource :connection, only: %i[ new update destroy ]
+    resource :authorization, only: :show
+    resource :sync, only: :create
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 end

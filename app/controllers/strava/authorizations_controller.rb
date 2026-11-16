@@ -1,0 +1,30 @@
+class Strava::AuthorizationsController < ApplicationController
+  include ProgressRedirect
+
+  def show
+    if params[:state].blank? || params[:state] != session.delete(:strava_state) || params[:error].present?
+      redirect_to menu_path, alert: "Não deu pra conectar com o Strava."
+    elsif !params[:scope].to_s.split(",").include?("activity:read_all")
+      redirect_to menu_path, alert: "O Léguas precisa ler suas atividades."
+    else
+      connect_and_sync
+    end
+  end
+
+  private
+    def connect_and_sync
+      client = Strava::Client.test_double || Strava::Client.new
+      connection = Strava::Connection.connect!(Current.user, code: params[:code], scopes: params[:scope], client:)
+      result = connection.sync!(client:, force: true)
+
+      redirect_to_celebration_or menu_path, notice: notice_for(result)
+    end
+
+    def notice_for(result)
+      return "Strava conectado." if result.nil? || (result.linked.empty? && result.imported.empty?)
+
+      "#{count(result.linked.size, "caminhada ligada", "caminhadas ligadas")} ao Strava, #{count(result.imported.size, "importada", "importadas")}"
+    end
+
+    def count(number, one, many) = "#{number} #{number == 1 ? one : many}"
+end

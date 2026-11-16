@@ -116,6 +116,26 @@
     box-shadow: none;
   }
 
+  /* Botão da marca Strava: laranja #FC5200 com texto branco. */
+  .btn-strava {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    font-family: var(--font-body);
+    font-weight: 800;
+    color: #fff;
+    background: #FC5200;
+    border-radius: 12px;
+    text-decoration: none;
+  }
+
+  .btn-strava:focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 2px;
+  }
+
   .progress {
     height: 10px;
     border-radius: 99px;

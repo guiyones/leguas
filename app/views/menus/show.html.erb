@@ -21,6 +21,8 @@
     <span class="sr-only">Perfil</span>
   <% end %>
 
+  <%= render "menus/strava" %>
+
   <nav class="flex flex-col gap-3" aria-label="Menu do jogo">
     <%= link_to @journey.started? ? "Continuar jornada" : "Começar jornada", phase_path, class: "btn-game text-lg py-4" %>
     <div class="grid grid-cols-2 gap-2">
