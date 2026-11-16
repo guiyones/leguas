@@ -31,9 +31,10 @@ class Strava::Importer
       next if skip?(activity)
 
       attributes = self.class.attributes_for(activity)
-      if (manual = best_manual(attributes, taken))
+      manual = best_manual(attributes, taken)
+      if manual && link(manual, attributes)
         taken << manual.id
-        linked << manual if link(manual, attributes)
+        linked << manual
       elsif (walk = save_new(attributes))
         imported << walk
       end

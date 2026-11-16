@@ -25,6 +25,9 @@ class Strava::ImporterTest < ActiveSupport::TestCase
       walk = @importer.import([ data ]).imported.first
 
       assert_equal Date.current - 1, walk.walked_on
+
+      cedo = activity(id: 11, km: 2, date: Date.current - 1).merge("start_date_local" => "#{(Date.current - 1).iso8601}T01:00:00Z")
+      assert_equal Date.current - 1, @importer.import([ cedo ]).imported.first.walked_on
     end
   end
 
