@@ -1,13 +1,14 @@
 # Substitui Strava::Client nos testes: sem rede, e registra cada chamada.
 class FakeStravaClient
-  attr_accessor :activities_list, :details, :refresh_error, :fetch_error
+  attr_accessor :activities_list, :details, :refresh_error, :fetch_error, :exchange_error
   attr_reader :calls
 
-  def initialize(activities_list: [], details: {}, refresh_error: nil, fetch_error: nil)
+  def initialize(activities_list: [], details: {}, refresh_error: nil, fetch_error: nil, exchange_error: nil)
     @activities_list = activities_list
     @details = details
     @refresh_error = refresh_error
     @fetch_error = fetch_error
+    @exchange_error = exchange_error
     @calls = []
   end
 
@@ -18,6 +19,7 @@ class FakeStravaClient
 
   def exchange_code(code)
     record(:exchange_code, code)
+    raise exchange_error if exchange_error
     { "access_token" => "access", "refresh_token" => "refresh", "expires_at" => 6.hours.from_now.to_i, "athlete" => { "id" => 1 } }
   end
 

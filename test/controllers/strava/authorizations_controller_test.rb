@@ -50,6 +50,25 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil @user.reload.strava_connection
   end
 
+  test "state em branco não conecta e limpa o state da sessão" do
+    get new_strava_connection_url
+    get strava_authorization_url(code: "c", state: "", scope: SCOPE)
+
+    assert_equal "Não deu pra conectar com o Strava.", flash[:alert]
+    assert_nil session[:strava_state]
+    assert_nil @user.reload.strava_connection
+  end
+
+  test "código recusado pelo Strava não conecta" do
+    @fake.exchange_error = Strava::Error.new
+    get new_strava_connection_url
+    get strava_authorization_url(code: "velho", state: session[:strava_state], scope: SCOPE)
+
+    assert_redirected_to menu_path
+    assert_equal "Não deu pra conectar com o Strava.", flash[:alert]
+    assert_nil @user.reload.strava_connection
+  end
+
   test "erro do Strava não conecta" do
     get new_strava_connection_url
     get strava_authorization_url(error: "access_denied", state: session[:strava_state])

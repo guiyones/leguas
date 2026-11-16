@@ -2,7 +2,9 @@ class Strava::AuthorizationsController < ApplicationController
   include ProgressRedirect
 
   def show
-    if params[:state].blank? || params[:state] != session.delete(:strava_state) || params[:error].present?
+    expected_state = session.delete(:strava_state)
+
+    if params[:state].blank? || params[:state] != expected_state || params[:error].present?
       redirect_to menu_path, alert: "Não deu pra conectar com o Strava."
     elsif !params[:scope].to_s.split(",").include?("activity:read_all")
       redirect_to menu_path, alert: "O Léguas precisa ler suas atividades."
@@ -18,6 +20,8 @@ class Strava::AuthorizationsController < ApplicationController
       result = connection.sync!(client:, force: true)
 
       redirect_to_celebration_or menu_path, notice: notice_for(result)
+    rescue Strava::Error
+      redirect_to menu_path, alert: "Não deu pra conectar com o Strava."
     end
 
     def notice_for(result)
