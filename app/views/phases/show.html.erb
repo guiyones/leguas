@@ -1,4 +1,7 @@
 <% @page_title = "Fase" %>
+<% if Current.user.strava_connection&.sync_due? %>
+  <div data-controller="strava-sync" data-strava-sync-url-value="<%= strava_sync_path %>"></div>
+<% end %>
 <% @wide = true %>
 
 <% phase = @journey.current_phase %>

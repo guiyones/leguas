@@ -1,0 +1,21 @@
+require "application_system_test_case"
+
+class StravaTest < ApplicationSystemTestCase
+  teardown { Strava::Client.test_double = nil }
+
+  test "abrir a fase importa e mostra a celebração" do
+    user = users(:viajante)
+    user.create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref", synced_at: nil,
+                                   expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
+    Strava::Client.test_double = FakeStravaClient.new(activities_list: [
+      { "id" => 1, "sport_type" => "Walk", "name" => "Caminhada", "distance" => 22_000.0,
+        "moving_time" => 13_200, "total_elevation_gain" => 40.0,
+        "start_date_local" => "#{Date.current.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "" } }
+    ])
+    sign_in_as user
+
+    visit phase_url
+
+    assert_text "Carimbo conquistado"
+  end
+end
