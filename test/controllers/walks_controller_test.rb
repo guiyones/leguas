@@ -163,4 +163,63 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
   end
+
+  test "histórico marca a caminhada do Strava e mostra o traçado" do
+    walk = strava_walk
+
+    get walks_url
+
+    assert_select "a[href=?]", walk.strava_url, text: "via Strava"
+    assert_select "svg.route-map"
+  end
+
+  test "editar caminhada do Strava trava km, data e tempo" do
+    get edit_walk_url(strava_walk)
+
+    %w[ km walked_on duration_hours duration_minutes duration_seconds ].each do |field|
+      assert_select "input[name='walk[#{field}]'][readonly]"
+    end
+    assert_match "vem do Strava", response.body
+    assert_select "button", text: "Não é esta caminhada"
+  end
+
+  test "editar caminhada manual não trava nada" do
+    get edit_walk_url(users(:viajante).walks.create!(km: 2, walked_on: Date.current))
+
+    assert_select "input[readonly]", 0
+    assert_select "button", text: "Não é esta caminhada", count: 0
+  end
+
+  test "atualizar caminhada do Strava não muda km nem data, mas muda a mochila" do
+    walk = strava_walk
+
+    patch walk_url(walk), params: { walk: { km: "9", walked_on: (Date.current - 1).iso8601, duration_minutes: "5", load_kg: "5" } }
+
+    walk.reload
+    assert_equal 4, walk.km
+    assert_equal Date.current, walk.walked_on
+    assert_equal 2331, walk.duration_s
+    assert_equal 5, walk.load_kg
+  end
+
+  test "registrar com Strava conectado mostra a dica" do
+    users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref",
+                                               expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
+
+    get new_walk_url
+
+    assert_match "Caminhou com o relógio? Ela vem sozinha do Strava.", response.body
+  end
+
+  test "registrar sem Strava não mostra a dica" do
+    get new_walk_url
+
+    assert_no_match "Caminhou com o relógio?", response.body
+  end
+
+  private
+    def strava_walk
+      users(:viajante).walks.create!(km: 4, walked_on: Date.current, duration_s: 2331, strava_activity_id: 5,
+                                     trace: [ [ 0, 0 ], [ 0.5, 1 ], [ 1, 0.2 ] ])
+    end
 end

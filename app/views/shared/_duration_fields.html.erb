@@ -4,7 +4,7 @@
     <% { hours: [ "Horas", "h" ], minutes: [ "Minutos", "min" ], seconds: [ "Segundos", "s" ] }.each do |part, (label, unit)| %>
       <label class="duration-field">
         <span class="sr-only"><%= label %></span>
-        <%= form.text_field :"duration_#{part}", inputmode: "numeric", autocomplete: "off", maxlength: 2,
+        <%= form.text_field :"duration_#{part}", inputmode: "numeric", autocomplete: "off", maxlength: 2, readonly: local_assigns[:readonly],
               placeholder: "0", class: "field text-center", data: { route_select_target: part } %>
         <span class="duration-field__unit" aria-hidden="true"><%= unit %></span>
       </label>

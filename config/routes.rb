@@ -10,7 +10,9 @@ Rails.application.routes.draw do
   resource :traveler, only: %i[ new create ]
   resource :profile, only: %i[ edit update ]
 
-  resources :walks
+  resources :walks do
+    resource :separation, only: :create, module: :walks
+  end
   resources :routes, except: :show
   resources :stair_sessions, except: %i[ index show ]
   resource :celebration, only: %i[ show create ]

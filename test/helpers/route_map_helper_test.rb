@@ -45,4 +45,17 @@ class RouteMapHelperTest < ActionView::TestCase
 
     assert Nokogiri::HTML5.fragment(route_map(route)).at("img[src*='art/routes/placeholder']")
   end
+
+  test "trace_map desenha um traçado qualquer com o rótulo dado" do
+    svg = Nokogiri::HTML5.fragment(trace_map([ [ 0, 0 ], [ 1, 1 ] ], id: "walk-map-7", label: "Traçado")).at("svg")
+
+    assert_equal "Traçado", svg["aria-label"]
+    assert_equal 2, svg.at("polyline")["points"].split.size
+    assert svg.at("#walk-map-7-bg")
+  end
+
+  test "trace_map devolve nil quando o traçado é inválido" do
+    assert_nil trace_map(nil, id: "x", label: "y")
+    assert_nil trace_map({ "x" => 1 }, id: "x", label: "y")
+  end
 end

@@ -2,6 +2,9 @@
 
 <section class="panel flex flex-col gap-4">
   <h1 class="text-gold">Registrar caminhada</h1>
+  <% if Current.user.strava_connection %>
+    <p class="caption">Caminhou com o relógio? Ela vem sozinha do Strava.</p>
+  <% end %>
   <%= render "form", walk: @walk %>
   <%= link_to "Foi de escada? Registrar escada", new_stair_session_path, class: "caption underline" %>
 </section>

@@ -4,17 +4,19 @@ module RouteMapHelper
   MAP_PADDING = 14
 
   def route_map(route)
-    return art_tag(:routes, :placeholder, label: "Rota #{route.name}") unless Route::Trace.valid?(route.trace)
+    trace_map(route.trace, id: "route-map-#{route.id}", label: "Mapa da rota #{route.name}") ||
+      art_tag(:routes, :placeholder, label: "Rota #{route.name}")
+  end
 
-    points = Route::Trace.normalize(route.trace)
+  # Desenha um traçado qualquer. Devolve nil quando ele não é válido.
+  def trace_map(trace, id:, label:)
+    return unless Route::Trace.valid?(trace)
 
     side = MAP_HEIGHT - 2 * MAP_PADDING
     left = (MAP_WIDTH - side) / 2.0
-    coords = points.map { |x, y| [ (left + x * side).round(1), (MAP_PADDING + y * side).round(1) ] }
-    id = "route-map-#{route.id}"
+    coords = Route::Trace.normalize(trace).map { |x, y| [ (left + x * side).round(1), (MAP_PADDING + y * side).round(1) ] }
 
-    tag.svg(viewBox: "0 0 #{MAP_WIDTH} #{MAP_HEIGHT}", role: "img", class: "route-map",
-            "aria-label": "Mapa da rota #{route.name}") do
+    tag.svg(viewBox: "0 0 #{MAP_WIDTH} #{MAP_HEIGHT}", role: "img", class: "route-map", "aria-label": label) do
       safe_join [ route_map_defs(id), route_map_body(id, coords) ]
     end
   end
