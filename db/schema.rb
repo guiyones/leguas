@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_22_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_16_120002) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -107,6 +107,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_120000) do
     t.index ["user_id"], name: "index_stair_sessions_on_user_id"
   end
 
+  create_table "strava_connections", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.bigint "athlete_id", null: false
+    t.string "access_token", null: false
+    t.string "refresh_token", null: false
+    t.datetime "expires_at", null: false
+    t.string "scopes", default: "", null: false
+    t.boolean "write_back", default: true, null: false
+    t.datetime "synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_strava_connections_on_user_id", unique: true
+  end
+
+  create_table "strava_ignored_activities", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.bigint "activity_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "activity_id"], name: "index_strava_ignored_activities_on_user_id_and_activity_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "name"
@@ -129,7 +151,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_120000) do
     t.integer "steps"
     t.integer "elevation_gain_m"
     t.integer "route_id"
+    t.bigint "strava_activity_id"
+    t.json "trace"
     t.index ["route_id"], name: "index_walks_on_route_id"
+    t.index ["user_id", "strava_activity_id"], name: "index_walks_on_user_id_and_strava_activity_id", unique: true, where: "strava_activity_id IS NOT NULL"
     t.index ["user_id", "walked_on"], name: "index_walks_on_user_id_and_walked_on"
     t.index ["user_id"], name: "index_walks_on_user_id"
   end
@@ -142,6 +167,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_22_120000) do
   add_foreign_key "routes", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "stair_sessions", "users"
+  add_foreign_key "strava_connections", "users"
+  add_foreign_key "strava_ignored_activities", "users"
   add_foreign_key "walks", "routes", on_delete: :nullify
   add_foreign_key "walks", "users"
 end

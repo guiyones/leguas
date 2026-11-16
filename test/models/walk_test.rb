@@ -198,4 +198,34 @@ class WalkTest < ActiveSupport::TestCase
   test "subida acima de 10.000 m é inválida" do
     assert_not @user.walks.new(km: 1, walked_on: Date.current, elevation_gain_m: 10_001).valid?
   end
+
+  test "caminhada do Strava sabe o link e, apagada, vira atividade ignorada" do
+    walk = @user.walks.create!(km: 2, walked_on: Date.current, strava_activity_id: 987)
+
+    assert walk.strava?
+    assert_equal "https://www.strava.com/activities/987", walk.strava_url
+
+    walk.destroy
+
+    assert @user.strava_ignored_activities.exists?(activity_id: 987)
+  end
+
+  test "apagar caminhada manual não ignora nada" do
+    @user.walks.create!(km: 2, walked_on: Date.current).destroy
+
+    assert_empty @user.strava_ignored_activities
+  end
+
+  test "mesma atividade não entra duas vezes" do
+    @user.walks.create!(km: 2, walked_on: Date.current, strava_activity_id: 987)
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      @user.walks.create!(km: 1, walked_on: Date.current, strava_activity_id: 987)
+    end
+  end
+
+  test "traçado inválido é descartado" do
+    assert_nil @user.walks.create!(km: 2, walked_on: Date.current, trace: [ [ 0, 0 ] ]).trace
+    assert_equal [ [ 0, 0 ], [ 1, 1 ] ], @user.walks.create!(km: 1, walked_on: Date.current, trace: [ [ 0, 0 ], [ 1, 1 ] ]).trace
+  end
 end

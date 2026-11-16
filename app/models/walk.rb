@@ -17,8 +17,18 @@ class Walk < ApplicationRecord
   validate :daily_limit_respected
   validate :route_is_users_own
 
+  before_validation :drop_invalid_trace
   after_save :ensure_mission
+  after_destroy :ignore_strava_activity, if: :strava?
   after_commit :forget_unreached_celebrations
+
+  def strava?
+    strava_activity_id.present?
+  end
+
+  def strava_url
+    "https://www.strava.com/activities/#{strava_activity_id}"
+  end
 
   def km=(value)
     super(value.is_a?(String) ? value.tr(",", ".") : value)
@@ -33,6 +43,16 @@ class Walk < ApplicationRecord
   end
 
   private
+    # Um traçado ruim nunca bloqueia salvar a caminhada.
+    def drop_invalid_trace
+      self.trace = nil unless trace.nil? || Route::Trace.valid?(trace)
+    end
+
+    # Apagada no Léguas, a atividade não volta na próxima busca.
+    def ignore_strava_activity
+      user.strava_ignored_activities.find_or_create_by!(activity_id: strava_activity_id)
+    end
+
     def route_is_users_own
       if route_id && route.nil?
         errors.add(:route, "não existe mais")
