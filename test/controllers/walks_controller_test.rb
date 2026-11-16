@@ -180,7 +180,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name='walk[#{field}]'][readonly]"
     end
     assert_match "vem do Strava", response.body
-    assert_select "button", text: "Não é esta caminhada"
+    assert_select "button", text: "Não é esta caminhada", count: 0
   end
 
   test "editar caminhada manual não trava nada" do

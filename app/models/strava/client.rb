@@ -51,7 +51,7 @@ class Strava::Client
   end
 
   def refresh(refresh_token)
-    request(:post, "#{OAUTH_URL}/token", params: credentials.merge(refresh_token:, grant_type: "refresh_token"))
+    request(:post, "#{OAUTH_URL}/token", params: credentials.merge(refresh_token:, grant_type: "refresh_token"), bad_request_unauthorized: true)
   end
 
   def deauthorize(access_token)
@@ -74,9 +74,11 @@ class Strava::Client
   private
     def credentials = { client_id: @client_id, client_secret: @client_secret }
 
-    def request(method, url, params: {}, token: nil)
+    # No refresh, o Strava responde 400 (não 401) a um refresh token revogado.
+    # O status real ainda precisa ser confirmado na Task 8, com credenciais de verdade.
+    def request(method, url, params: {}, token: nil, bad_request_unauthorized: false)
       status, body = @transport.call(method, url, params:, token:)
-      raise Strava::Unauthorized, "Strava recusou o acesso (401)" if status == 401
+      raise Strava::Unauthorized, "Strava recusou o acesso (#{status})" if status == 401 || (bad_request_unauthorized && status == 400)
       raise Strava::Error, "Strava respondeu #{status}" unless status.between?(200, 299)
 
       body.blank? ? {} : JSON.parse(body)

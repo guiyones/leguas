@@ -30,6 +30,19 @@ class Strava::ClientTest < ActiveSupport::TestCase
     assert_equal({ client_id: "1", client_secret: "s", refresh_token: "old", grant_type: "refresh_token" }, transport.requests.last[:params])
   end
 
+  test "refresh recusado com 400 vira não autorizado" do
+    client, = client_with([ 400, { resource: "RefreshToken", field: "refresh_token", code: "invalid" }.to_json ])
+
+    assert_raises(Strava::Unauthorized) { client.refresh("revogado") }
+  end
+
+  test "400 fora do refresh continua erro comum" do
+    client, = client_with([ 400, "{}" ])
+
+    error = assert_raises(Strava::Error) { client.exchange_code("x") }
+    assert_not_kind_of Strava::Unauthorized, error
+  end
+
   test "lista as atividades depois de um momento, com o token" do
     client, transport = client_with([ 200, "[]" ])
     assert_equal [], client.activities("tok", after: Time.at(1_700_000_000))

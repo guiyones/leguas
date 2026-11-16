@@ -6,7 +6,7 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     @user = users(:viajante)
     @user.create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref",
                                     expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
-    @manual = @user.walks.create!(km: 4, walked_on: Date.current, strava_activity_id: 5, trace: [ [ 0, 0 ], [ 1, 1 ] ])
+    @manual = @user.walks.create!(km: 4, walked_on: Date.current, strava_activity_id: 5, strava_linked: true, trace: [ [ 0, 0 ], [ 1, 1 ] ])
   end
 
   teardown { Strava::Client.test_double = nil }
@@ -21,6 +21,7 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     @manual.reload
     assert_nil @manual.strava_activity_id
     assert_nil @manual.trace
+    assert_not @manual.strava_linked?
     assert_equal 4, @user.walks.find_by!(strava_activity_id: 5).km
     assert_equal "Caminhadas separadas.", flash[:notice]
   end
@@ -46,6 +47,54 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_walk_url(@manual)
     assert_equal 5, @manual.reload.strava_activity_id
     assert_equal "Não deu pra falar com o Strava agora.", flash[:alert]
+  end
+
+  test "caminhada só importada não separa e não duplica" do
+    imported = @user.walks.create!(km: 6, walked_on: Date.current - 1, strava_activity_id: 8)
+    Strava::Client.test_double = FakeStravaClient.new(details: { 8 => activity(Date.current - 1) })
+
+    assert_no_difference -> { @user.walks.count } do
+      post walk_separation_url(imported)
+    end
+
+    assert_redirected_to edit_walk_url(imported)
+    assert_equal 8, imported.reload.strava_activity_id
+  end
+
+  test "a tela de edição só mostra o botão em caminhada ligada" do
+    imported = @user.walks.create!(km: 6, walked_on: Date.current - 1, strava_activity_id: 8)
+
+    get edit_walk_url(@manual)
+    assert_select "button", text: "Não é esta caminhada"
+
+    get edit_walk_url(imported)
+    assert_select "button", text: "Não é esta caminhada", count: 0
+  end
+
+  test "separar sem conexão pede para conectar" do
+    @user.strava_connection.destroy
+
+    post walk_separation_url(@manual)
+
+    assert_equal "Conecte o Strava para separar.", flash[:alert]
+    assert_equal 5, @manual.reload.strava_activity_id
+  end
+
+  test "separar com erro de validação usa o nome em português" do
+    Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current - 10) })
+
+    post walk_separation_url(@manual)
+
+    assert_match(/Data/, flash[:alert])
+    assert_no_match(/Walked on/, flash[:alert])
+  end
+
+  test "caminhada do Strava trava km e tempo sem alvos da rota" do
+    @user.routes.create!(name: "Volta", km: 3, duration_s: 1800)
+
+    get edit_walk_url(@manual)
+
+    assert_select "input[readonly][data-route-select-target]", count: 0
   end
 
   private

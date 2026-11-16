@@ -3,3 +3,6 @@ pt-BR:
     attributes:
       user:
         stair_steps: Degraus
+      walk:
+        walked_on: Data
+        km: Km

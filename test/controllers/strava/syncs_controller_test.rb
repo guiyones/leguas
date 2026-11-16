@@ -47,6 +47,29 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A\+/, flash[:notice])
   end
 
+  test "só ligar uma manual não recarrega nem mostra XP" do
+    connect
+    @user.walks.create!(km: 3, walked_on: Date.current)
+    @fake.activities_list = [ activity(id: 1, km: 3) ]
+
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => phase_url }
+
+    assert_equal({ "visit" => nil }, response.parsed_body)
+    assert_equal "Caminhada ligada ao Strava.", flash[:notice]
+  end
+
+  test "Buscar agora só ligando avisa sem XP" do
+    connect
+    @user.walks.create!(km: 3, walked_on: Date.current)
+    @user.walks.create!(km: 5, walked_on: Date.current - 1)
+    @fake.activities_list = [ activity(id: 1, km: 3), activity(id: 2, km: 5, date: Date.current - 1) ]
+
+    post strava_sync_url, params: { force: 1 }
+
+    assert_redirected_to menu_path
+    assert_equal "Caminhadas ligadas ao Strava.", flash[:notice]
+  end
+
   test "nada novo" do
     connect
 
@@ -103,9 +126,9 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
                                       expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
     end
 
-    def activity(id:, km:)
+    def activity(id:, km:, date: Date.current)
       { "id" => id, "sport_type" => "Walk", "name" => "Caminhada", "distance" => km * 1000.0,
         "moving_time" => 2331, "total_elevation_gain" => 31.6,
-        "start_date_local" => "#{Date.current.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "_p~iF~ps|U_ulLnnqC_mqNvxq`@" } }
+        "start_date_local" => "#{date.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "_p~iF~ps|U_ulLnnqC_mqNvxq`@" } }
     end
 end

@@ -5,7 +5,7 @@ export default class extends Controller {
 
   fill(event) {
     const { km, durationS } = event.target.selectedOptions[0]?.dataset ?? {}
-    if (km) this.kmTarget.value = km
+    if (km && this.hasKmTarget) this.kmTarget.value = km
     if (this.hasHoursTarget && event.target.value) this.fillDuration(Number(durationS ?? 0))
   }
 

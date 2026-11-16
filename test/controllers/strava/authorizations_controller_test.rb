@@ -33,6 +33,25 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.strava_connection
   end
 
+  test "só importadas omite as ligadas" do
+    @fake.activities_list = [ activity(11, 5, Date.current - 2) ]
+
+    get new_strava_connection_url
+    get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)
+
+    assert_equal "1 caminhada importada do Strava", flash[:notice]
+  end
+
+  test "só ligadas omite as importadas" do
+    @user.walks.create!(km: 3.5, walked_on: Date.current - 1)
+    @fake.activities_list = [ activity(10, 3.55, Date.current - 1) ]
+
+    get new_strava_connection_url
+    get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)
+
+    assert_equal "1 caminhada ligada ao Strava", flash[:notice]
+  end
+
   test "sem nada novo só avisa que conectou" do
     get new_strava_connection_url
     get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)

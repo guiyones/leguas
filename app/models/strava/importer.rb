@@ -73,6 +73,7 @@ class Strava::Importer
     def link(walk, attributes)
       keys_before = achievement_keys
       walk.strava_activity_id = attributes[:strava_activity_id]
+      walk.strava_linked = true
       %i[ duration_s elevation_gain_m trace ].each { walk[it] = attributes[it] if walk[it].nil? }
       walk.save.tap { |saved| write_back(walk, keys_before) if saved }
     rescue ActiveRecord::RecordNotUnique

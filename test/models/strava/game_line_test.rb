@@ -4,7 +4,7 @@ class Strava::GameLineTest < ActiveSupport::TestCase
   setup { @user = users(:viajante) }
 
   test "linha simples" do
-    assert_equal "🥾 Léguas · +5,2 km na A Trilha do Vento Austral · Fase 1, km 5", line_for(5.24, days_ago: 1)
+    assert_equal "🥾 Léguas · +5,2 km na Trilha do Vento Austral · Fase 1, km 5", line_for(5.24, days_ago: 1)
   end
 
   test "km inteiro sai sem casa decimal" do
@@ -27,6 +27,32 @@ class Strava::GameLineTest < ActiveSupport::TestCase
     walk_steady @user, 80
 
     assert_includes line_for(10, days_ago: 0), "Chefe à vista: O Primeiro Horizonte"
+  end
+
+  test "artigo da região se contrai" do
+    { "A Trilha" => "na Trilha", "O Vale" => "no Vale", "As Dunas" => "nas Dunas", "Os Campos" => "nos Campos", "Serra Alta" => "em Serra Alta" }.each do |name, expected|
+      assert_equal expected, Strava::GameLine.in_region(name)
+    end
+  end
+
+  test "chefe derrotado" do
+    walk_steady @user, 80
+    walk_on @user, 1, 10
+    line = line_for(30, days_ago: 0)
+
+    assert_match(/Chefe derrotado: /, line)
+  end
+
+  test "novo título" do
+    line = nil
+    (1..40).each do |i|
+      keys_before = @user.journey.achievement_keys
+      walk = walk_on(@user, i % 7, 5)
+      line = Strava::GameLine.new(walk:, keys_before:, journey: @user.journey).to_s
+      break if line.include?("Novo título")
+    end
+
+    assert_includes line, "Novo título: "
   end
 
   test "junta com a descrição" do

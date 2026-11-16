@@ -7,7 +7,6 @@
     </div>
     <%= button_to "Buscar agora", strava_sync_path, params: { force: 1 }, class: "btn-game btn-game--secondary w-full" %>
     <%= form_with model: connection, url: strava_connection_path, method: :patch, class: "flex items-center gap-2" do |form| %>
-      <%= form.hidden_field :write_back, value: 0, id: nil %>
       <%= form.check_box :write_back, onchange: "this.form.requestSubmit()" %>
       <%= form.label :write_back, "Escrever no Strava" %>
     <% end %>

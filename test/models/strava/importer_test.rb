@@ -18,6 +18,7 @@ class Strava::ImporterTest < ActiveSupport::TestCase
     assert_equal 32, walk.elevation_gain_m
     assert_equal "Caminhada", walk.note
     assert_equal 10, walk.strava_activity_id
+    assert_not walk.strava_linked?
     assert Route::Trace.valid?(walk.trace)
   end
 
@@ -59,6 +60,7 @@ class Strava::ImporterTest < ActiveSupport::TestCase
     assert_equal "minha", manual.note
     assert_equal trace_antes, manual.trace
     assert_equal 10, manual.strava_activity_id
+    assert manual.strava_linked?
     assert_equal 2331, manual.duration_s
     assert_equal 32, manual.elevation_gain_m
   end

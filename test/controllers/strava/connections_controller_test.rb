@@ -26,6 +26,15 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Strava desconectado.", flash[:notice]
   end
 
+  test "desconectar renova o token vencido antes de revogar" do
+    @connection.update!(expires_at: 1.minute.ago)
+
+    delete strava_connection_url
+
+    assert_equal [ :refresh, :deauthorize ], @fake.calls.map(&:first)
+    assert_equal "access-novo", @fake.calls.last.last
+  end
+
   test "desconectar apaga mesmo se o Strava falhar" do
     def @fake.deauthorize(_) = raise(Strava::Error)
 

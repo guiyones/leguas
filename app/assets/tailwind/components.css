@@ -700,4 +700,10 @@
     width: 100%;
     margin-top: 0.5rem;
   }
+
+  /* Miniatura do traçado no histórico: não toma a largura da linha. */
+  .history-list .route-map {
+    width: 7rem;
+    margin-bottom: 0.25rem;
+  }
 }

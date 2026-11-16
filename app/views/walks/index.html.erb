@@ -4,7 +4,7 @@
   <h1 class="text-gold">Histórico</h1>
 
   <% if @entries.any? %>
-    <ul class="flex flex-col gap-3">
+    <ul class="history-list flex flex-col gap-3">
       <% @entries.each do |entry| %>
         <% stair = entry.is_a?(StairSession) %>
         <li class="flex items-center justify-between gap-3 border-b border-gold/20 pb-3">

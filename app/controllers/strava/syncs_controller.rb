@@ -21,15 +21,30 @@ class Strava::SyncsController < ApplicationController
     def visit_after(result, xp_before)
       return unless result
 
-      flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
-      Current.user.next_celebration_key ? celebration_path : (request.referer || phase_path)
+      if celebrating? || xp_changed?(xp_before)
+        flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
+        celebrating? ? celebration_path : (request.referer || phase_path)
+      else
+        flash[:notice] = linked_notice(result)
+        nil
+      end
     end
 
     def redirect_after_sync(result, xp_before)
-      if result
+      if result.nil?
+        redirect_to menu_path, notice: "Nada novo no Strava."
+      elsif celebrating? || xp_changed?(xp_before)
         redirect_to_celebration_or menu_path, notice: progress_notice(xp_before, Current.user.journey.xp)
       else
-        redirect_to menu_path, notice: "Nada novo no Strava."
+        redirect_to menu_path, notice: linked_notice(result)
       end
+    end
+
+    def celebrating? = Current.user.next_celebration_key.present?
+
+    def xp_changed?(xp_before) = Current.user.journey.xp != xp_before
+
+    def linked_notice(result)
+      result.linked.one? ? "Caminhada ligada ao Strava." : "Caminhadas ligadas ao Strava."
     end
 end

@@ -12,7 +12,7 @@ class Strava::ConnectionsController < ApplicationController
   def destroy
     if (connection = Current.user.strava_connection)
       begin
-        strava_client.deauthorize(connection.access_token)
+        strava_client.deauthorize(connection.fresh_access_token(strava_client))
       rescue Strava::Error
         # o Strava recusou ou está fora do ar: a conexão local sai do mesmo jeito
       end

@@ -15,6 +15,14 @@ class Strava::GameLine
     end
   end
 
+  ARTICLES = { "A " => "na", "O " => "no", "As " => "nas", "Os " => "nos" }
+
+  # "A Trilha" vira "na Trilha"; sem artigo, "em Serra Alta".
+  def self.in_region(name)
+    article, preposition = ARTICLES.find { |article, _| name.start_with?(article) }
+    article ? "#{preposition} #{name.delete_prefix(article)}" : "em #{name}"
+  end
+
   def initialize(walk:, keys_before:, journey:)
     @walk = walk
     @keys_before = keys_before
@@ -27,7 +35,7 @@ class Strava::GameLine
 
   private
     def summary
-      "#{PREFIX} · +#{km} km na #{@journey.current_region.name} · Fase #{@journey.current_phase.number}, km #{@journey.km_in_phase.floor}"
+      "#{PREFIX} · +#{km} km #{self.class.in_region(@journey.current_region.name)} · Fase #{@journey.current_phase.number}, km #{@journey.km_in_phase.floor}"
     end
 
     def km

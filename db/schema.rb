@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_120002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_16_120003) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -153,6 +153,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_120002) do
     t.integer "route_id"
     t.bigint "strava_activity_id"
     t.json "trace"
+    t.boolean "strava_linked", default: false, null: false
     t.index ["route_id"], name: "index_walks_on_route_id"
     t.index ["user_id", "strava_activity_id"], name: "index_walks_on_user_id_and_strava_activity_id", unique: true, where: "strava_activity_id IS NOT NULL"
     t.index ["user_id", "walked_on"], name: "index_walks_on_user_id_and_walked_on"
