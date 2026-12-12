@@ -88,6 +88,39 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Nada novo no Strava.", flash[:notice]
   end
 
+  test "Buscar agora logo depois de outra busca diz nada novo, não erro" do
+    connection = connect
+    connection.update!(synced_at: 2.seconds.ago)
+
+    post strava_sync_url, params: { force: 1 }
+
+    assert_equal "Nada novo no Strava.", flash[:notice]
+    assert_nil flash[:alert]
+    assert_empty @fake.calls
+  end
+
+  test "Buscar agora com erro do Strava avisa a falha, não nada novo" do
+    connect
+    @fake.fetch_error = Strava::Error.new
+
+    post strava_sync_url, params: { force: 1 }
+
+    assert_redirected_to menu_path
+    assert_equal "Não deu pra falar com o Strava agora.", flash[:alert]
+    assert_nil flash[:notice]
+  end
+
+  test "Buscar agora com acesso recusado avisa que desconectou" do
+    connect
+    @fake.fetch_error = Strava::Unauthorized.new
+
+    post strava_sync_url, params: { force: 1 }
+
+    assert_redirected_to menu_path
+    assert_equal "O Strava recusou o acesso. Conecte de novo.", flash[:alert]
+    assert_nil @user.reload.strava_connection
+  end
+
   test "Buscar agora com caminhada volta pro menu com aviso" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]

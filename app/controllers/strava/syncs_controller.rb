@@ -7,11 +7,10 @@ class Strava::SyncsController < ApplicationController
 
     xp_before = Current.user.journey.xp
     result = connection.sync!(client: strava_client, force: params[:force].present?)
-    result = nil if result && result.linked.empty? && result.imported.empty?
 
     respond_to do |format|
       format.json { render json: { visit: visit_after(result, xp_before) } }
-      format.html { redirect_after_sync(result, xp_before) }
+      format.html { redirect_after_sync(result, connection, xp_before) }
     end
   end
 
@@ -19,7 +18,7 @@ class Strava::SyncsController < ApplicationController
     def strava_client = Strava::Client.test_double || Strava::Client.new
 
     def visit_after(result, xp_before)
-      return unless result
+      return if result.nil? || result.empty?
 
       if celebrating? || xp_changed?(xp_before)
         flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
@@ -30,14 +29,21 @@ class Strava::SyncsController < ApplicationController
       end
     end
 
-    def redirect_after_sync(result, xp_before)
+    def redirect_after_sync(result, connection, xp_before)
       if result.nil?
+        redirect_to menu_path, alert: failure_alert(connection)
+      elsif result.empty?
         redirect_to menu_path, notice: "Nada novo no Strava."
       elsif celebrating? || xp_changed?(xp_before)
         redirect_to_celebration_or menu_path, notice: progress_notice(xp_before, Current.user.journey.xp)
       else
         redirect_to menu_path, notice: linked_notice(result)
       end
+    end
+
+    # Acesso recusado apaga a conexão dentro do sync!.
+    def failure_alert(connection)
+      connection.destroyed? ? "O Strava recusou o acesso. Conecte de novo." : "Não deu pra falar com o Strava agora."
     end
 
     def celebrating? = Current.user.next_celebration_key.present?

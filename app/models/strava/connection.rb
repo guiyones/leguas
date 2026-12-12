@@ -28,9 +28,10 @@ class Strava::Connection < ApplicationRecord
     synced_at.nil? || synced_at < SYNC_INTERVAL.ago
   end
 
-  # Devolve nil quando a busca não andou: não estava vencida, outra já rodava ou deu erro.
+  # Devolve nil só quando a busca falhou. Busca pulada (não vencida, ou outra
+  # acabou de rodar) devolve resultado vazio, como uma busca sem nada novo.
   def sync!(client: Strava::Client.new, force: false)
-    return unless claim_sync(force)
+    return Strava::Importer::Result.none unless claim_sync(force)
 
     token = fresh_access_token(client)
     after = (Date.current - Backdatable::RETROACTIVE_DAYS).beginning_of_day

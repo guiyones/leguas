@@ -54,11 +54,11 @@ class Strava::ConnectionTest < ActiveSupport::TestCase
     fake = FakeStravaClient.new
 
     assert_kind_of Strava::Importer::Result, connection.sync!(client: fake)
-    assert_nil connection.sync!(client: fake)
+    assert connection.sync!(client: fake).empty?
     assert_equal 1, fake.calls.count { it.first == :activities }
 
     recent = connect(synced_at: 1.minute.ago)
-    assert_nil recent.sync!(client: fake)
+    assert recent.sync!(client: fake).empty?
     assert_equal 1, fake.calls.count { it.first == :activities }
   end
 
@@ -67,7 +67,7 @@ class Strava::ConnectionTest < ActiveSupport::TestCase
     fake = FakeStravaClient.new
 
     assert connection.sync!(client: fake, force: true)
-    assert_nil connection.sync!(client: fake, force: true)
+    assert connection.sync!(client: fake, force: true).empty?
     assert_equal 1, fake.calls.count { it.first == :activities }
   end
 

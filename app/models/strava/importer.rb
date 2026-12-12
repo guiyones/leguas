@@ -1,7 +1,11 @@
 # Transforma atividades do Strava em caminhadas. Uma caminhada manual do mesmo
 # dia, com km parecido, é completada em vez de duplicada.
 class Strava::Importer
-  Result = Data.define(:linked, :imported)
+  Result = Data.define(:linked, :imported) do
+    def self.none = new(linked: [], imported: [])
+
+    def empty? = linked.empty? && imported.empty?
+  end
 
   MATCH_TOLERANCE = 0.15
   SPORT_TYPES = %w[ Walk Hike ]

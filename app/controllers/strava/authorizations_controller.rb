@@ -25,7 +25,7 @@ class Strava::AuthorizationsController < ApplicationController
     end
 
     def notice_for(result)
-      return "Strava conectado." if result.nil? || (result.linked.empty? && result.imported.empty?)
+      return "Strava conectado." if result.nil? || result.empty?
 
       linked = count(result.linked.size, "caminhada ligada", "caminhadas ligadas")
       imported = count(result.imported.size, "importada", "importadas")
