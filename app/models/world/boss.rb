@@ -1,7 +1,7 @@
 class World::Boss
   KINDS = %w[ distance distance_with_load climb climb_with_load consecutive_days ].freeze
 
-  attr_reader :name, :description, :kind, :km, :load_kg, :climb_m, :days, :phase
+  attr_reader :name, :description, :kind, :km, :load_kg, :climb_m, :days, :week, :phase
 
   def initialize(data, phase:)
     @name, @description, @kind = data.values_at("name", "description", "kind")
@@ -9,6 +9,7 @@ class World::Boss
     @load_kg = decimal(data["load_kg"])
     @climb_m = decimal(data["climb_m"])
     @days = data["days"]
+    @week = data["week"]
     @phase = phase
 
     validate
@@ -25,6 +26,19 @@ class World::Boss
   end
 
   def climb? = kind.start_with?("climb")
+
+  def appears_on
+    week ? phase.region.starts_on + (week - 1).weeks : phase.region.starts_on
+  end
+
+  # Quem chama é a região: o total de semanas só existe depois que todas as fases foram montadas.
+  def validate_week
+    if phase.weeks.none?
+      raise World::Invalid, "chefe #{name}: fase sem semanas não aceita week" if week
+    elsif !(week.is_a?(Integer) && week.between?(1, phase.region.weeks.size))
+      raise World::Invalid, "chefe #{name}: week precisa ser de 1 a #{phase.region.weeks.size}, veio #{week.inspect}"
+    end
+  end
 
   private
     def loaded?(record) = (record.load_kg || 0) >= load_kg

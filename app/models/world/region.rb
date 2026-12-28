@@ -1,7 +1,7 @@
 class World::Region
   XP = 500
 
-  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :phases, :start_km, :tips
+  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :phases, :start_km, :tips, :starts_on, :planned_km
 
   def initialize(data, world:, number:, start_km:)
     @world = world
@@ -9,12 +9,21 @@ class World::Region
     @number = number
     @start_km = start_km
     @tips = Array(data["tips"])
+    @starts_on = parse_monday(data["starts_on"])
+    @planned_km = data["planned_km"] && BigDecimal(data["planned_km"].to_s)
     @phases = build_phases(data.fetch("phases"))
+
+    phases.filter_map(&:boss).each(&:validate_week)
   end
 
   def end_km = phases.last.end_km
   def km = end_km - start_km
   def next = @world.regions[number]
+  def weeks = phases.flat_map(&:weeks)
+  def ends_on = self.next&.starts_on&.yesterday
+
+  # Quanto cada km caminhado anda no mapa.
+  def scale = planned_km ? km / planned_km : BigDecimal(1)
 
   def milestones
     phases.flat_map(&:milestones) + [ World::Milestone.new(key: "region:#{key}", kind: :region, at_km: end_km, xp: XP, subject: self) ]
@@ -27,9 +36,21 @@ class World::Region
   private
     def build_phases(phases_data)
       phase_start = start_km
+      first_week = 1
 
       phases_data.map.with_index(1) do |data, number|
-        World::Phase.new(data, region: self, number: number, start_km: phase_start).tap { phase_start = it.end_km }
+        World::Phase.new(data, region: self, number: number, start_km: phase_start, first_week: first_week).tap do |phase|
+          phase_start = phase.end_km
+          first_week += phase.weeks.size
+        end
       end
+    end
+
+    def parse_monday(value)
+      Date.iso8601(value.to_s).tap do |date|
+        raise World::Invalid, "região #{key}: starts_on #{date} não é segunda-feira" unless date.monday?
+      end
+    rescue Date::Error
+      raise World::Invalid, "região #{key}: starts_on precisa ser uma data, veio #{value.inspect}"
     end
 end

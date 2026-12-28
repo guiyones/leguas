@@ -3,6 +3,7 @@
 class User::WeekProgress
   WALK_XP = 15
   LONG_WALK_XP = 30
+  NEXT_DAY_WALK_XP = 30
   STAIRS_XP = 15
   COMPLETE_XP = 50
 
@@ -10,6 +11,7 @@ class User::WeekProgress
     case challenge.kind
     when :walks then WALK_XP
     when :long_walk then LONG_WALK_XP
+    when :next_day_walk then NEXT_DAY_WALK_XP
     when :stairs then STAIRS_XP
     end
   end

@@ -2,6 +2,7 @@ key: vento_austral
 name: A Trilha do Vento Austral
 inspired_by: Circuito W, Torres del Paine
 trophy_name: Vento Austral
+starts_on: 2027-01-04
 tips:
   - Treine cedo ou à noite no calor e leve água sempre.
   - Nos longões, use a bota e a mochila da viagem.
@@ -46,10 +47,12 @@ phases:
         long_walk: 8 km
         load: sem mochila
         stairs: não
+        light: true
         challenges:
           walks: { count: 3, min_minutes: 40 }
           long_walk: { km: 8 }
     boss:
+      week: 4
       name: O Primeiro Horizonte
       description: Caminhar 12 km sem parar, em ritmo confortável.
       kind: distance
@@ -122,11 +125,13 @@ phases:
         long_walk: 12 km
         load: 4–5 kg
         stairs: 1× 15 min
+        light: true
         challenges:
           walks: { count: 3, min_minutes: 50 }
           long_walk: { km: 12, load_kg: 4 }
           stairs: { count: 1 }
     boss:
+      week: 8
       name: O Fardo do Caminhante
       description: 15 km com 5 kg nas costas, sem dor no ombro ou no pé.
       kind: distance_with_load
@@ -200,11 +205,13 @@ phases:
         long_walk: 15 km
         load: 6 kg
         stairs: 1× 30 min
+        light: true
         challenges:
           walks: { count: 3, min_minutes: 50 }
           long_walk: { km: 15, load_kg: 6 }
           stairs: { count: 1 }
     boss:
+      week: 12
       name: A Torre de Degraus
       description: Acumular 300 m de desnível na escada num dia (~10 subidas de prédio de 10 andares).
       kind: climb
@@ -279,11 +286,13 @@ phases:
         long_walk: sábado 12 km + domingo 8 km
         load: 8 kg
         stairs: 2× 30 min
+        light: true
         challenges:
           walks: { count: 2, min_minutes: 60 }
           long_walk: { km: 12, load_kg: 8 }
           stairs: { count: 2 }
     boss:
+      week: 16
       name: Sol e Lua
       description: Dois dias seguidos com 8 kg nas costas, somando 25 km.
       kind: consecutive_days
@@ -357,11 +366,13 @@ phases:
         long_walk: sábado 15 km + domingo 10 km
         load: 10 kg
         stairs: 2× 40 min
+        light: true
         challenges:
           walks: { count: 2, min_minutes: 60 }
           long_walk: { km: 15, load_kg: 10 }
           stairs: { count: 2 }
     boss:
+      week: 20
       name: O Cume
       description: 700 m de desnível na escada num dia, com 10 kg nas costas.
       kind: climb_with_load
@@ -444,10 +455,12 @@ phases:
         long_walk: 10 km
         load: 8 kg
         stairs: não
+        light: true
         challenges:
           walks: { count: 2, min_minutes: 45 }
           long_walk: { km: 10, load_kg: 8 }
     boss:
+      week: 24
       name: O Vento Austral
       description: 3 dias seguidos com 9 kg nas costas, somando 50 km, simulando o Circuito W.
       kind: consecutive_days

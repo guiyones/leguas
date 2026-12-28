@@ -50,6 +50,7 @@ class WorldTest < ActiveSupport::TestCase
         name: X
         inspired_by: x
         trophy_name: X
+        starts_on: 2030-01-07
         phases:
           - { key: x1, name: X1, inspired_by: x, km: 10, symbol: x,
               landmarks: [ { key: m, name: M, at_km: 10.5, story: s } ] }
@@ -66,6 +67,7 @@ class WorldTest < ActiveSupport::TestCase
         name: X
         inspired_by: x
         trophy_name: X
+        starts_on: 2030-01-07
         phases:
           - { key: x1, name: X1, inspired_by: x, km: 10, symbol: x,
               landmarks: [ { key: m, name: M, at_km: 10, story: s } ] }
@@ -82,6 +84,7 @@ class WorldTest < ActiveSupport::TestCase
         name: X
         inspired_by: x
         trophy_name: X
+        starts_on: 2030-01-07
         phases:
           - { key: dup, name: A, inspired_by: x, km: 10, symbol: x }
           - { key: dup, name: B, inspired_by: x, km: 10, symbol: x }
@@ -98,6 +101,7 @@ class WorldTest < ActiveSupport::TestCase
         name: X
         inspired_by: x
         trophy_name: X
+        starts_on: 2030-01-07
         phases:
           - { key: x1, name: A, inspired_by: x, km: 10, symbol: x, rarity: épica }
       YAML
@@ -106,13 +110,12 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
-  test "semanas acumulam km dentro da fase" do
+  test "semanas numeradas dentro da fase, com alívio e lembrete vindos do YAML" do
     weeks = @world.phase("a2").weeks
 
-    assert_equal [ 0, 5, 10, 15 ], weeks.map(&:start_km)
-    assert_equal [ 5, 10, 15, 20 ], weeks.map(&:end_km)
     assert_equal [ 1, 2, 3, 4 ], weeks.map(&:number)
     assert_equal [ false, false, false, true ], weeks.map(&:light?)
+    assert_equal [ nil, "Lembrete 2", nil, nil ], weeks.map(&:note)
     assert_equal "Curtas 1", weeks.first.short_walks
     assert_empty @world.phase("a1").weeks
   end
@@ -141,8 +144,81 @@ class WorldTest < ActiveSupport::TestCase
     assert_raises(World::Invalid) { load_phase("boss: { name: B, description: x, kind: consecutive_days, days: 1, km: 10, load_kg: 5 }") }
   end
 
-  test "semanas que não somam o km da fase são inválidas" do
-    assert_raises(World::Invalid) { load_phase("weeks: [ { km: 4 }, { km: 3 } ]") }
+  test "região tem começo, escala e semanas numeradas na região" do
+    region = @world.region("alpha")
+
+    assert_equal Date.new(2030, 1, 7), region.starts_on
+    assert_equal 60, region.planned_km
+    assert_equal BigDecimal("0.5"), region.scale # 30 km de mapa / 60 planejados
+    assert_equal [ 1, 2, 3, 4 ], region.weeks.map(&:region_number)
+    assert_equal Date.new(2030, 2, 3), region.ends_on
+  end
+
+  test "região sem km planejado anda em escala 1, e a última não tem fim" do
+    region = @world.region("beta")
+
+    assert_nil region.planned_km
+    assert_equal 1, region.scale
+    assert_empty region.weeks
+    assert_nil region.ends_on
+  end
+
+  test "numeração na região continua de uma fase para a outra" do
+    data = alpha_data
+    data["phases"].first["weeks"] = [ {}, {} ]
+    data["phases"].second["boss"]["week"] = 5
+    region = World.new([ data ]).region("alpha")
+
+    assert_equal [ 1, 2, 3, 4, 5, 6 ], region.weeks.map(&:region_number)
+    assert_equal [ 1, 2, 1, 2, 3, 4 ], region.weeks.map(&:number)
+    assert_equal Date.new(2030, 1, 21), region.weeks.third.starts_on
+    assert_equal [ 5 ], region.weeks.select(&:boss?).map(&:region_number)
+  end
+
+  test "mundo começa com a primeira região" do
+    assert_equal Date.new(2030, 1, 7), @world.starts_on
+  end
+
+  test "acha a região e a semana de uma data" do
+    assert_nil @world.region_on(Date.new(2030, 1, 6))
+    assert_equal "alpha", @world.region_on(Date.new(2030, 1, 7)).key
+    assert_equal "alpha", @world.region_on(Date.new(2030, 2, 3)).key
+    assert_equal "beta", @world.region_on(Date.new(2030, 2, 4)).key
+    assert_nil @world.week_on(Date.new(2030, 1, 6))
+    assert_equal 3, @world.week_on(Date.new(2030, 1, 23)).region_number
+    assert_nil @world.week_on(Date.new(2030, 2, 10)) # beta não tem semanas
+  end
+
+  test "starts_on aceita data ou texto" do
+    [ "2030-01-07", Date.new(2030, 1, 7) ].each do |starts_on|
+      assert_equal Date.new(2030, 1, 7), World.new([ alpha_data.merge("starts_on" => starts_on) ]).starts_on
+    end
+  end
+
+  test "starts_on que não é segunda, ilegível ou ausente é inválido" do
+    [ "2030-01-08", "janeiro", nil ].each do |starts_on|
+      assert_raises(World::Invalid) { World.new([ alpha_data.merge("starts_on" => starts_on) ]) }
+    end
+  end
+
+  test "regiões fora de ordem no calendário são inválidas" do
+    [ "2029-12-31", "2030-01-07" ].each do |starts_on|
+      assert_raises(World::Invalid) { World.new([ alpha_data, beta_data.merge("starts_on" => starts_on) ]) }
+    end
+  end
+
+  test "chefe de fase com semanas exige uma semana da região" do
+    [ nil, 0, 5, "3" ].each do |week|
+      data = alpha_data
+      data["phases"].second["boss"]["week"] = week
+      assert_raises(World::Invalid, "week: #{week.inspect}") { World.new([ data ]) }
+    end
+  end
+
+  test "chefe de fase sem semanas não aceita semana" do
+    data = beta_data
+    data["phases"].first["boss"]["week"] = 1
+    assert_raises(World::Invalid) { World.new([ data ]) }
   end
 
   test "dicas da região" do
@@ -155,6 +231,13 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   private
+    def alpha_data = region_data("01_alpha")
+    def beta_data = region_data("02_beta")
+
+    def region_data(file)
+      YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
+    end
+
     def load_phase(extra)
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, "01.yml"), <<~YAML)
@@ -162,6 +245,7 @@ class WorldTest < ActiveSupport::TestCase
           name: X
           inspired_by: x
           trophy_name: X
+          starts_on: 2030-01-07
           phases:
             - { key: x1, name: A, inspired_by: x, km: 8, symbol: x, #{extra} }
         YAML

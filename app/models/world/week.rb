@@ -1,23 +1,21 @@
 class World::Week
-  attr_reader :number, :phase, :challenges, :km, :short_walks, :long_walk, :load, :stairs, :start_km
+  attr_reader :number, :region_number, :phase, :challenges, :short_walks, :long_walk, :load, :stairs, :note
 
-  def initialize(data, number:, start_km:, light:, phase:)
-    @short_walks, @long_walk, @load, @stairs = data.values_at("short_walks", "long_walk", "load", "stairs")
-    @km = BigDecimal(data.fetch("km").to_s)
+  def initialize(data, number:, region_number:, phase:)
+    @short_walks, @long_walk, @load, @stairs, @note = data.values_at("short_walks", "long_walk", "load", "stairs", "note")
+    @light = data.fetch("light", false)
     @number = number
-    @start_km = start_km
-    @light = light
+    @region_number = region_number
     @phase = phase
     @challenges = build_challenges(data["challenges"] || {})
   end
 
-  def end_km = start_km + km
-  def light? = @light
+  def starts_on = phase.region.starts_on + (region_number - 1).weeks
+  def ends_on = starts_on + 6
+  def covers?(date) = date.between?(starts_on, ends_on)
 
-  # O trecho termina no marco que fica no km do fim dele; o último é onde o chefe espera.
-  def landmark
-    phase.landmarks.find { it.at_km == end_km }
-  end
+  def light? = @light
+  def boss? = phase.boss&.week == region_number
   def stairs? = stairs.present? && stairs != "não"
 
   private

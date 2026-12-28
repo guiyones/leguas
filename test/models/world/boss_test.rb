@@ -40,6 +40,20 @@ class World::BossTest < ActiveSupport::TestCase
     assert_not boss.defeated_on?(today, log: log(today - 1 => [ walk(5) ], today => [ walk(5, 5) ]), since: today - 1)
   end
 
+  test "chefe aparece na segunda da semana dele" do
+    boss = test_world.phase("a2").boss
+
+    assert_equal 3, boss.week
+    assert_equal Date.new(2030, 1, 21), boss.appears_on
+  end
+
+  test "chefe sem semana aparece no começo da região" do
+    boss = test_world.phase("b2").boss
+
+    assert_nil boss.week
+    assert_equal Date.new(2030, 2, 4), boss.appears_on
+  end
+
   private
     def today = Date.new(2026, 10, 21)
 

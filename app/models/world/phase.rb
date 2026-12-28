@@ -4,7 +4,7 @@ class World::Phase
   attr_reader :key, :name, :inspired_by, :symbol, :rarity, :number, :region, :start_km, :km, :landmarks,
     :boss, :weeks, :focus, :note, :insignia_name, :bonus
 
-  def initialize(data, region:, number:, start_km:)
+  def initialize(data, region:, number:, start_km:, first_week:)
     @key, @name, @inspired_by, @symbol = data.values_at("key", "name", "inspired_by", "symbol")
     @rarity = data.fetch("rarity", "common")
     @km = BigDecimal(data.fetch("km").to_s)
@@ -16,7 +16,7 @@ class World::Phase
     @focus, @note, @insignia_name = data.values_at("focus", "note", "insignia_name")
     @bonus = data["bonus"]
     @boss = data["boss"] && World::Boss.new(data["boss"], phase: self)
-    @weeks = build_weeks(Array(data["weeks"]))
+    @weeks = build_weeks(Array(data["weeks"]), first_week: first_week)
 
     validate
   end
@@ -36,11 +36,9 @@ class World::Phase
       boss? ? [ World::Milestone.new(key: "boss:#{key}", kind: :boss, at_km: end_km, xp: 0, subject: self) ] : []
     end
 
-    def build_weeks(weeks_data)
-      week_start = BigDecimal(0)
-
-      weeks_data.map.with_index(1) do |data, number|
-        World::Week.new(data, number: number, start_km: week_start, light: number == weeks_data.size, phase: self).tap { week_start = it.end_km }
+    def build_weeks(weeks_data, first_week:)
+      weeks_data.map.with_index do |data, index|
+        World::Week.new(data, number: index + 1, region_number: first_week + index, phase: self)
       end
     end
 
@@ -51,10 +49,6 @@ class World::Phase
 
       if landmarks.any? { !(it.at_km > 0 && it.at_km <= km) }
         raise World::Invalid, "fase #{key}: marco precisa ficar depois do km 0 e até o km #{km.to_s("F")}"
-      end
-
-      if weeks.any? && weeks.sum(&:km) != km
-        raise World::Invalid, "fase #{key}: as semanas somam #{weeks.sum(&:km).to_s("F")} km, mas a fase tem #{km.to_s("F")} km"
       end
     end
 end
