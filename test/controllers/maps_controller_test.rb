@@ -246,7 +246,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
 
   private
     def world_with(file = "01_alpha")
-      data = YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
+      data = world_data(file)
       yield data
       World.new([ data ])
     end

@@ -125,7 +125,7 @@ class User::LongWalkSuggestionTest < ActiveSupport::TestCase
 
     # A semana 2 da região Alfa, que começa em MONDAY, com outros desafios.
     def week_with(challenges)
-      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+      data = world_data("01_alpha")
       data["phases"].second["weeks"].second["challenges"] = challenges.to_h { |kind, km| [ kind.to_s, { "km" => km }.compact ] }
 
       World.new([ data ]).week_on(MONDAY)

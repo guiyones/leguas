@@ -77,6 +77,11 @@ module ActiveSupport
         World.load(Rails.root.join("test/world"))
       end
 
+      # O YAML de uma região do mundo pequeno, para o teste mudar antes de montar o mundo.
+      def world_data(file)
+        YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
+      end
+
       def day_from(days_ago, on)
         if on.nil? && days_ago.nil?
           raise ArgumentError, "diga o dia: days_ago antes da quantidade ou on: com a data"

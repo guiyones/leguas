@@ -65,7 +65,7 @@ class User::JourneyTest < ActiveSupport::TestCase
   end
 
   test "completar os km planejados chega exatamente no fim, mesmo com escala em dízima" do
-    data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+    data = world_data("01_alpha")
     data["planned_km"] = 560
     data["phases"].second["km"] = 174                # 184 km de mapa
     @world = World.new([ data ])
@@ -315,7 +315,7 @@ class User::JourneyTest < ActiveSupport::TestCase
   end
 
   test "longa sugerida olha as caminhadas de antes do começo do jogo" do
-    @world = world_with_long_walk(20)
+    @world = world_with(week: 1, long_walk: 20)
     on "2030-01-07"
     walk "2030-01-05", 12
     suggestion = journey.week_progress(@world.regions.first.weeks.first).suggestion
@@ -522,18 +522,12 @@ class User::JourneyTest < ActiveSupport::TestCase
       World.new([ { "key" => "plain", "name" => "Plana", "starts_on" => "2030-01-07", "phases" => phases } ])
     end
 
-    def world_with_long_walk(km)
-      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
-      data["phases"].second["weeks"].first["challenges"]["long_walk"]["km"] = km
-      World.new([ data ])
-    end
-
-    # O mundo de teste com outra semana 3, a do chefe da a2.
-    def world_with(long_walk:, next_day_walk: nil, boss: nil)
-      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+    # O mundo de teste com outros desafios numa semana da a2, por padrão a 3, a do chefe.
+    def world_with(week: 3, long_walk:, next_day_walk: nil, boss: nil)
+      data = world_data("01_alpha")
       a2 = data["phases"].second
       a2["boss"] = boss if boss
-      a2["weeks"].third["challenges"] = { "long_walk" => long_walk, "next_day_walk" => next_day_walk }.compact.transform_values { { "km" => it } }
+      a2["weeks"][week - 1]["challenges"] = { "long_walk" => long_walk, "next_day_walk" => next_day_walk }.compact.transform_values { { "km" => it } }
       World.new([ data ])
     end
 end

@@ -277,12 +277,8 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   private
-    def alpha_data = region_data("01_alpha")
-    def beta_data = region_data("02_beta")
-
-    def region_data(file)
-      YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
-    end
+    def alpha_data = world_data("01_alpha")
+    def beta_data = world_data("02_beta")
 
     def load_phase(extra)
       Dir.mktmpdir do |dir|

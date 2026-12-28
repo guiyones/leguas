@@ -49,7 +49,7 @@ class World::WeekTest < ActiveSupport::TestCase
   end
 
   test "semana do mundo de teste tem os desafios na ordem" do
-    a2 = World.load(Rails.root.join("test/world")).phases.find { it.key == "a2" }
+    a2 = test_world.phase("a2")
 
     assert_equal %i[ long_walk walks ], a2.weeks.first.challenges.map(&:kind)
     assert_equal %i[ long_walk next_day_walk walks stairs ], a2.weeks.second.challenges.map(&:kind)

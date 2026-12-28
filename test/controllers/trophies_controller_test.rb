@@ -146,11 +146,8 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
   private
     def short(date) = I18n.l(date, format: :short)
 
-    def alpha_data = world_data("01_alpha")
-    def world_data(file) = YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
-
     def world_with_nine_phases
-      World.new([ alpha_data, world_data("02_beta") ].zip([ 2, 3 ]).map do |data, extra|
+      World.new([ world_data("01_alpha"), world_data("02_beta") ].zip([ 2, 3 ]).map do |data, extra|
         added = Array.new(extra) { { "key" => "#{data["key"]}_#{it}", "name" => "Extra #{it}", "km" => 5 } }
         data.merge("phases" => data["phases"] + added)
       end)

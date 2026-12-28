@@ -510,7 +510,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     end
 
     def change_a2
-      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+      data = world_data("01_alpha")
       yield data["phases"].second
       World.current = World.new([ data ])
     end
