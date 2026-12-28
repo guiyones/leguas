@@ -36,6 +36,9 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 - Etapa 7 (origem: km oficiais, 2026-12-28): a Planilha 21 da AACF dá 25, 21 e 14 km nos três primeiros dias da viagem; o jogo usa 24, 20 e 14, o menor da faixa. Decidir na spec da viagem se segue a planilha ou o menor da faixa.
 - Etapa 7 (origem: revisão de 2026-12-28): em 3/5 o Mapa passa a desenhar só a viagem, e um chefe do treino não vencido some dele.
 
+### Redesenho (etapa 3b)
+- A tela Mapa só mostra a região atual (hoje, o treino), então as cidades da viagem, como Luminosa, não aparecem nela antes de 3/5; só no painel. O usuário procurou Luminosa ali e não achou (origem: roteiro da etapa 3, 2026-12-28). No mockup da tela nova, mostrar o caminho inteiro, até Aparecida.
+
 ### Painel (origem: revisão de 2026-12-28, para a etapa 5)
 - Quando a busca automática não acha nada novo, "Última busca no Strava" só se atualiza ao recarregar a página. Ideia: devolver o texto no JSON do sync e o controller Stimulus trocar a linha.
 - Painel aberto de um dia para o outro: "hoje", "Faltam N dias" e a semana ficam parados, e a busca não roda de novo. Ideia: recarregar quando a aba volta a ficar visível e o dia mudou.
