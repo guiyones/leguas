@@ -229,7 +229,8 @@ class WorldContentTest < ActiveSupport::TestCase
     paraisopolis, *others = @training.landmarks.reverse
 
     assert_short_text paraisopolis.sleep, "sleep de paraisopolis", max: 200
-    assert_match(%r{\ANoite de domingo, 2/5: .+em nov/2026}, paraisopolis.sleep)
+    assert_match(%r{\ANoite de domingo, 2/5: Pousada Verissimu's}, paraisopolis.recommended)
+    assert_match(%r{Praça \(R\$ 150 a R\$ 200, com café\) ou Pousada da Fé \(a partir de R\$ 150\).+em nov/2026}, paraisopolis.sleep)
     assert_equal [ nil, nil ], [ paraisopolis.support, paraisopolis.altitude ]
     others.each { assert_equal [ nil, nil, nil ], [ it.sleep, it.support, it.altitude ], it.key }
   end
@@ -248,7 +249,11 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "a Panorâmica avisa que muda os dias" do
-    assert_match(/9 km adiante.*segunda a uns 33 km e deixa a terça com uns 13 km/, @world.landmark("luminosa").recommended)
+    assert_match(/9 km adiante.*segunda a uns 33 km, com parte da subida, e deixa a terça com uns 13/, @world.landmark("luminosa").recommended)
+  end
+
+  test "na Dona Palmira, o jantar e o café são para perguntar" do
+    assert_match(/pergunte se há jantar e se o café está incluído/, @world.landmark("pedrinhas").recommended)
   end
 
   test "avatar em svg" do
