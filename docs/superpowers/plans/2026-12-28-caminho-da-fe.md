@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md`. Leia inteira antes de começar: este plano não repete as tabelas dela.
 
+**Execução (decisão do Guilherme, 2026-12-28):** um subagente por tarefa, em todas as etapas (`superpowers:subagent-driven-development`). A conversa principal coordena, confere o que volta e roda os testes antes da tarefa seguinte. Modelo de cada subagente pela tabela de `~/.claude/skills/metodo/modelos.md`: Opus nas tarefas com regra do jogo ou Strava (1.1 a 1.5, 5.1 a 5.3); Sonnet só em tarefa mecânica com teste que prova.
+
 ## Global Constraints
 
 - TDD sempre: `bin/rails test` (e `bin/rails test:system` a partir da etapa 2). Testes de lógica usam o mundo pequeno de `test/world/`, nunca o conteúdo real.
