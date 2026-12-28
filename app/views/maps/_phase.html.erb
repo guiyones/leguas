@@ -49,7 +49,7 @@
 
     <% if phase.boss? %>
       <div data-boss="<%= journey.boss_status(phase) %>">
-        <% if status == :upcoming %>
+        <% if journey.boss_status(phase) == :hidden %>
           <p class="caption">Chefe: ???</p>
         <% else %>
           <p class="caption">Chefe: <span class="text-ember"><%= phase.boss.name %></span></p>

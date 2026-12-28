@@ -68,6 +68,13 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Chefe B1", response.body
   end
 
+  test "fase atual antes da semana do chefe não conta quem ele é" do
+    get map_url
+
+    assert_select "#atual[data-phase=a2] [data-boss=hidden]", text: "Chefe: ???"
+    assert_no_match "Chefe A2", response.body
+  end
+
   test "mundo completo não tem fase atual" do
     travel_whole_world @user
 
