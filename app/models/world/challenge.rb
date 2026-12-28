@@ -9,8 +9,8 @@ class World::Challenge < Data.define(:kind, :count, :min_minutes, :km, :load_kg)
   def label(km: self.km)
     case kind
     when :walks then "#{count} caminhadas de #{min_minutes} min"
-    when :long_walk then "Longa de #{format_km(km)} km"
-    when :next_day_walk then "No dia seguinte, #{format_km(km)} km"
+    when :long_walk then "Longa de #{format_number(km)} km"
+    when :next_day_walk then "No dia seguinte, #{format_number(km)} km"
     when :stairs then "#{count} #{count == 1 ? "sessão" : "sessões"} de escada"
     end
   end
@@ -18,7 +18,7 @@ class World::Challenge < Data.define(:kind, :count, :min_minutes, :km, :load_kg)
   def max_xp = User::WeekProgress.xp_per(self) * (count || 1)
 
   private
-    def format_km(km)
+    def format_number(km)
       ActiveSupport::NumberHelper.number_to_rounded(km, precision: 1, strip_insignificant_zeros: true)
     end
 end

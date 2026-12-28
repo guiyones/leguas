@@ -32,12 +32,12 @@
         <% phase.weeks.each do |week| %>
           <li class="py-2 border-t border-ridge text-sm" data-week="<%= week.number %>">
             <p class="font-bold mb-1">
-              Semana <%= week.region_number %><%= tag.span " · #{week_span(week)}", class: "caption" %><%= tag.span " · leve", class: "caption" if week.light? %><%= tag.span " ✓", class: "text-gold", title: "conquistada" if journey.week_progress(week).conquered? %>
+              Semana <%= week.region_number %><%= tag.span " · #{week_span(week)}", class: "caption" %><%= tag.span " · alívio", class: "caption" if week.light? %><%= tag.span " ✓", class: "text-gold", title: "conquistada" if journey.week_progress(week).conquered? %>
             </p>
             <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
               <dt class="caption">Curtas</dt><dd><%= week.short_walks %></dd>
-              <dt class="caption">Longão</dt><dd><%= week.long_walk %></dd>
-              <dt class="caption">Carga</dt><dd><%= week.load %></dd>
+              <dt class="caption">Longa</dt><dd><%= week.long_walk %></dd>
+              <dt class="caption">Mochila</dt><dd><%= week.load %></dd>
               <% if week.stairs? %>
                 <dt class="caption">Escada</dt><dd><%= week.stairs %></dd>
               <% end %>

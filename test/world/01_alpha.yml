@@ -25,7 +25,6 @@ phases:
     rarity: rare
     symbol: teste
     focus: Foco A2
-    note: Nota A2
     insignia_name: Insígnia A2
     bonus: { name: Bônus A2, description: x }
     boss: { name: Chefe A2, description: x, kind: distance, km: 12, week: 3 }

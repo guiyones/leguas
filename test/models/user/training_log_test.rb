@@ -29,6 +29,18 @@ class User::TrainingLogTest < ActiveSupport::TestCase
     assert_equal 2, log.stair_sessions_on(Date.current - 1).size
   end
 
+  test "as caminhadas vêm por data e, no mesmo dia, pela ordem em que foram registradas" do
+    today = walk_on @user, 0, 5
+    second = walk_on @user, 1, 5
+    first = walk_on @user, 1, 5
+    first.update_column(:created_at, second.created_at - 1.minute)
+
+    log = User::TrainingLog.new(@user)
+
+    assert_equal [ first, second, today ], log.walks
+    assert_equal [ first, second ], log.walks_on(Date.current - 1)
+  end
+
   test "longest_km é a caminhada mais longa do período, não a soma do dia" do
     today = Date.current
     # insert! pula os callbacks de Walk: aqui só interessa o que o diário lê do banco.

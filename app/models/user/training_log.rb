@@ -2,7 +2,7 @@ class User::TrainingLog
   attr_reader :walks, :stair_sessions
 
   def initialize(user)
-    @walks = user.walks.reload.to_a
+    @walks = user.walks.order(:walked_on, :created_at, :id).to_a
     @stair_sessions = user.stair_sessions.reload.to_a
     @walks_by_date = walks.group_by(&:walked_on)
     @stair_sessions_by_date = stair_sessions.group_by(&:climbed_on)

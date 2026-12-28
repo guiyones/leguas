@@ -129,7 +129,7 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal phase, phase.boss.phase
     assert_not @world.phase("a1").boss?
     assert_nil @world.phase("a1").boss
-    assert_equal [ "Foco A2", "Nota A2", "Insígnia A2" ], [ phase.focus, phase.note, phase.insignia_name ]
+    assert_equal [ "Foco A2", "Insígnia A2" ], [ phase.focus, phase.insignia_name ]
     assert_equal "Bônus A2", phase.bonus["name"]
     assert phase.rare?
     assert_not @world.phase("a1").rare?

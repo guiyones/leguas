@@ -2,7 +2,7 @@ class World::Phase
   RARITIES = %w[ common rare legendary ].freeze
 
   attr_reader :key, :name, :inspired_by, :symbol, :rarity, :number, :region, :start_km, :km, :landmarks,
-    :boss, :weeks, :focus, :note, :insignia_name, :bonus
+    :boss, :weeks, :focus, :insignia_name, :bonus
 
   def initialize(data, region:, number:, start_km:, first_week:)
     @key, @name, @inspired_by, @symbol = data.values_at("key", "name", "inspired_by", "symbol")
@@ -13,7 +13,7 @@ class World::Phase
     @start_km = start_km
     @landmarks = Array(data["landmarks"]).map { World::Landmark.new(it, phase: self) }.sort_by(&:at_km)
 
-    @focus, @note, @insignia_name = data.values_at("focus", "note", "insignia_name")
+    @focus, @insignia_name = data.values_at("focus", "insignia_name")
     @bonus = data["bonus"]
     @boss = data["boss"] && World::Boss.new(data["boss"], phase: self)
     @weeks = build_weeks(Array(data["weeks"]), first_week: first_week)
