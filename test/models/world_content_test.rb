@@ -205,13 +205,18 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "os gargalos pedem reserva cedo" do
-    early = @trip.phases.flat_map(&:landmarks).select { it.sleep.match?(/reserve em janeiro/i) }
+    early = @trip.phases.flat_map(&:landmarks).select { it.sleep.match?(/reserve o quanto antes/i) }
 
     assert_equal %w[ luminosa campista aparecida ], early.map(&:key)
   end
 
   test "a descida para Pedrinhas começa no Horto, de circular" do
     assert_match(/circular até o Horto/, @world.landmark("pedrinhas").support)
+  end
+
+  test "as dicas dizem as distâncias da Planilha 21" do
+    assert_match(/Dona Inês \(4 km adiante\)/, @world.landmark("luminosa").sleep)
+    assert_match(/quase 16 km sem nada/, @world.landmark("pedrinhas").support)
   end
 
   test "no treino, só Paraisópolis tem dica: onde dormir na véspera da largada" do

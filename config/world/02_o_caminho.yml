@@ -19,8 +19,8 @@ phases:
         name: Luminosa
         at_km: 24
         story: Distrito de Brazópolis onde agricultores familiares plantam banana. O caminho até aqui entra em São Paulo, pelo Canta Galo, e volta a Minas. Logo depois começa a subida da serra.
-        sleep: "Casa da Família, Hospedaria Serra de Minas ou Dona Inês (3 km adiante): R$ 130 a R$ 200 por pessoa, com jantar e café, em nov/2026. São poucas camas: reserve em janeiro."
-        support: "Não há trecho longo sem apoio: o bairro das Areias tem pontos de apoio, a uns 10 km da saída, e o Canta Galo tem comida e pousadas. Em Luminosa há padaria."
+        sleep: "Casa da Família, Hospedaria Serra de Minas ou Dona Inês (4 km adiante): R$ 130 a R$ 200 por pessoa, com jantar e café, em nov/2026. São poucas camas: reserve o quanto antes."
+        support: "Não há trecho longo sem apoio: no bairro das Areias, a uns 10 km da saída, a Dona Garapa (o pesqueiro fecha na segunda); no Canta Galo, comida e pousadas. Em Luminosa há padaria."
         altitude: 659 m de subida e 667 m de descida no dia.
 
   - key: dia_campista
@@ -36,7 +36,7 @@ phases:
         name: Campista
         at_km: 20
         story: "O ponto mais alto de todo o Caminho da Fé, a 1.820 m. Chega-se pela Serra da Luminosa: 13,5 km de subida, com 100 m a mais de 22%."
-        sleep: "Refúgio Campista, Pousada da Aline ou Refúgio São José: R$ 150 a R$ 200 por pessoa, em nov/2026. Só há 4 lugares no bairro: reserve em janeiro."
+        sleep: "Refúgio Campista, Pousada da Aline ou Refúgio São José: R$ 150 a R$ 200 por pessoa, em nov/2026. Só há 4 pousadas no bairro: reserve o quanto antes."
         support: "O último apoio são as pousadas da subida, até a Panorâmica, a 9 km de Luminosa. Depois são uns 8 km sem nada, até a Pousada Montês. Leve de 1,5 a 2 litros de água e o almoço."
         altitude: 1.820 m. Cerca de 1.100 m de subida no dia.
 
@@ -71,8 +71,8 @@ phases:
         at_km: 28
         story: Bairro rural de Guaratinguetá, no pé da serra. A estrada que desce até aqui, a do Gomeral, já era passagem de tropeiros e romeiros a caminho de Aparecida. Nos restaurantes da serra, a especialidade é truta.
         sleep: "Pousada do Agenor, Leão de Judá ou Sabor Caipira: R$ 160 a R$ 200 por pessoa, em nov/2026. As duas primeiras já incluem jantar e café."
-        support: "Vá de circular até o Horto: os km do dia contam de lá. Entre o Horto e o Gomeral são de 12 a 15 km sem apoio. Leve de 1,5 a 2 litros de água e o almoço."
-        altitude: 540 m de subida e 1.430 m de descida no dia.
+        support: "Vá de circular até o Horto: os km do dia contam de lá. Do último apoio, perto do Horto, até o Gomeral são quase 16 km sem nada. Leve de 1,5 a 2 litros de água e o almoço."
+        altitude: Cerca de 540 m de subida e 1.430 m de descida no dia.
 
   - key: dia_aparecida
     name: Dia da Chegada
@@ -87,6 +87,6 @@ phases:
         name: Aparecida
         at_km: 20
         story: Em 1717, três pescadores tiraram do rio Paraíba do Sul o corpo de uma imagem e, no lance seguinte da rede, a cabeça. Ela está no Santuário Nacional, onde terminam os seus cinco dias a pé.
-        sleep: "Libertador Hotel, Pousada São Benedito ou Hostel Utopía: R$ 49 a R$ 160 por pessoa, em nov/2026. É fim de semana do Dia das Mães: reserve em janeiro e confirme o preço de sexta."
+        sleep: "Libertador Hotel, Pousada São Benedito ou Hostel Utopía: R$ 49 a R$ 160 por pessoa, em nov/2026. É fim de semana do Dia das Mães: reserve o quanto antes e confirme o preço de sexta."
         support: "Não há trecho longo sem apoio: há bares e áreas de descanso entre Pedrinhas, Potim e Aparecida. Leve água, porque a sexta no vale é quente."
-        altitude: 580 m. 80 m de subida e 180 m de descida no dia.
+        altitude: 580 m. Cerca de 80 m de subida e 180 m de descida no dia.
