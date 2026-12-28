@@ -4,7 +4,6 @@ class World::WeekTest < ActiveSupport::TestCase
   test "rótulos dos desafios" do
     assert_equal "3 caminhadas de 40 min", challenge(:walks, count: 3, min_minutes: 40).label
     assert_equal "Longa de 8 km", challenge(:long_walk, km: 8).label
-    assert_equal "Longa de 15 km", challenge(:long_walk, km: 15, load_kg: 8).label
     assert_equal "Longa de 14,5 km", challenge(:long_walk, km: 14.5).label
     assert_equal "Longa de 14 km", challenge(:long_walk, km: 19).label(km: 14)
     assert_equal "No dia seguinte, 6 km", challenge(:next_day_walk, km: 6).label
@@ -54,7 +53,6 @@ class World::WeekTest < ActiveSupport::TestCase
 
     assert_equal %i[ long_walk walks ], a2.weeks.first.challenges.map(&:kind)
     assert_equal %i[ long_walk next_day_walk walks stairs ], a2.weeks.second.challenges.map(&:kind)
-    assert_equal 5, a2.weeks.second.challenges.first.load_kg
     assert_equal 2, a2.weeks.second.challenges.second.km
     assert_same a2, a2.weeks.first.phase
   end
@@ -81,7 +79,7 @@ class World::WeekTest < ActiveSupport::TestCase
     def alpha = test_world.region("alpha")
 
     def challenge(kind, **attrs)
-      World::Challenge.new(kind:, count: nil, min_minutes: nil, km: nil, load_kg: nil, **attrs)
+      World::Challenge.new(kind:, count: nil, min_minutes: nil, km: nil, **attrs)
     end
 
     def build_week(challenges, region_number: 1)

@@ -42,14 +42,6 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     assert_equal [ 14, 7.5 ], week.challenges.first(2).map { enough.target_km(it) }
   end
 
-  test "nenhum desafio olha a carga" do
-    progress = progress(@week2, walks: [ walk(3, load_kg: nil), walk(2, day: 1, load_kg: nil) ])
-
-    assert_equal 5, challenge(@week2, :long_walk).load_kg
-    assert progress.done?(challenge(@week2, :long_walk))
-    assert progress.done?(challenge(@week2, :next_day_walk))
-  end
-
   test "dia seguinte só conta no dia logo depois da longa" do
     next_day = challenge(@week2, :next_day_walk)
 
@@ -227,8 +219,8 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     end
 
     # day conta da segunda-feira: 0 é segunda, 6 é domingo.
-    def walk(km, day: 0, minutes: nil, load_kg: nil)
-      Walk.new(km: km, walked_on: @week1.starts_on + day, load_kg: load_kg, duration_s: (minutes * 60 if minutes))
+    def walk(km, day: 0, minutes: nil)
+      Walk.new(km: km, walked_on: @week1.starts_on + day, duration_s: (minutes * 60 if minutes))
     end
 
     def challenge(week, kind) = week.challenges.find { it.kind == kind }

@@ -1,8 +1,8 @@
-class World::Challenge < Data.define(:kind, :count, :min_minutes, :km, :load_kg)
+class World::Challenge < Data.define(:kind, :count, :min_minutes, :km)
   KINDS = %i[ long_walk next_day_walk walks stairs ].freeze
 
   def self.from(kind, data)
-    new(kind: kind.to_sym, count: data["count"], min_minutes: data["min_minutes"], km: data["km"], load_kg: data["load_kg"])
+    new(kind: kind.to_sym, count: data["count"], min_minutes: data["min_minutes"], km: data["km"])
   end
 
   # The screens pass the km the week really asks for, which may be less than the plan's.

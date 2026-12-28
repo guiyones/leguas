@@ -120,8 +120,7 @@ class WorldContentTest < ActiveSupport::TestCase
     @trip.phases.each { assert_equal it.km, it.landmarks.sole.at_km }
   end
 
-  test "nenhum desafio exige peso de mochila" do
-    assert @training.weeks.flat_map(&:challenges).none?(&:load_kg)
+  test "nenhum chefe exige peso de mochila" do
     assert @training.phases.map(&:boss).none? { it.load_kg&.positive? }
   end
 
