@@ -101,6 +101,74 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     assert progress.done?(challenge(@week2, :next_day_walk))
   end
 
+  test "caminhada maior no dia seguinte não desfaz a longa" do
+    week = uncapped_week_of(long_walk: 14.5, next_day_walk: 6, walks: 3)
+    progress = progress(week, walks: [ walk(14.5, day: 5, minutes: 170), walk(15, day: 6, minutes: 180) ])
+
+    assert_equal [ 1, 1, 0 ], done(progress)
+  end
+
+  test "o par cumprido vale mais que uma caminhada maior depois dele" do
+    week = uncapped_week_of(long_walk: 14.5, next_day_walk: 6, walks: 1)
+    pair = [ walk(14.5, day: 2, minutes: 170), walk(6, day: 3, minutes: 70) ]
+    progress = progress(week, walks: pair + [ walk(15, day: 5, minutes: 180) ])
+
+    assert_equal [ 1, 1, 1 ], done(progress)
+    assert progress.conquered?
+  end
+
+  test "entre dois pares cumpridos, a longa é a maior" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 3)
+    progress = progress(week, walks: [ walk(10, minutes: 120), walk(5, day: 1, minutes: 60),
+      walk(12, day: 3, minutes: 140), walk(6, day: 4, minutes: 30) ])
+
+    assert_equal [ 1, 1, 2 ], done(progress)       # as duas primeiras; a de 30 min é o dia seguinte
+  end
+
+  test "sem longa, a mais comprida conta nas caminhadas da semana" do
+    week = week_of(long_walk: 10, walks: 2)
+
+    assert_equal [ 0, 1 ], done(progress(week, walks: [ walk(4.5, day: 1, minutes: 45) ]))
+  end
+
+  test "semana que fecha sem longa conta todas as caminhadas" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 3)
+    walks = [ 1, 3, 5 ].map { walk(4.5, day: it, minutes: 45) }
+
+    assert_equal [ 0, 0, 3 ], done(progress(week, walks: walks))
+  end
+
+  test "dia seguinte abaixo do pedido conta nas caminhadas da semana" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 3)
+    progress = progress(week, walks: [ walk(10, minutes: 120), walk(4.5, day: 1, minutes: 45) ])
+
+    assert_equal [ 1, 0, 1 ], done(progress)
+  end
+
+  test "caminhada nova nunca tira desafio já feito" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 2)
+
+    [ nil, 4.5, 6, 10, 12 ].repeated_permutation(5) do |kms|
+      walks = kms.each_with_index.filter_map { |km, day| walk(km, day: day, minutes: km * 12) if km }
+      steps = (0..walks.size).map { done(progress(week, walks: walks.first(it))) }
+
+      steps.each_cons(2) do |before, after|
+        assert before.zip(after).all? { |had, has| has >= had }, "#{kms.inspect}: #{steps.inspect}"
+      end
+    end
+  end
+
+  test "carimbo ganho fica, mesmo com a caminhada nova sendo de um dia anterior" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 2)
+    walks = [ walk(10, minutes: 120), walk(5, day: 1, minutes: 60), walk(5, day: 3, minutes: 60), walk(6, day: 5, minutes: 70) ]
+    assert progress(week, walks: walks).conquered?
+
+    7.times do |day|
+      later = walk(12, day: day, minutes: 140)
+      assert progress(week, walks: (walks + [ later ]).sort_by(&:walked_on)).conquered?, "dia #{day}"
+    end
+  end
+
   test "caminhadas contam pelo tempo, até o count" do
     long = walk(3)
     few = [ long, walk(2, minutes: 40), walk(2, minutes: 39), walk(2) ]
@@ -157,8 +225,19 @@ class User::WeekProgressTest < ActiveSupport::TestCase
 
     def challenge(week, kind) = week.challenges.find { it.kind == kind }
 
-    def week_of(long_walk:, next_day_walk:)
-      challenges = { "long_walk" => { "km" => long_walk }, "next_day_walk" => { "km" => next_day_walk } }
+    # Os desafios na ordem da semana: longa, dia seguinte (se houver) e caminhadas.
+    def done(progress) = progress.week.challenges.map { progress.done(it) }
+
+    # Com uma caminhada comprida antes da semana, a sugerida é a do plano.
+    def uncapped_week_of(**challenges)
+      walk_on @user, 20, on: @week1.starts_on - 5
+      week_of(**challenges)
+    end
+
+    def week_of(long_walk:, next_day_walk: nil, walks: nil)
+      challenges = { "long_walk" => { "km" => long_walk } }
+      challenges["next_day_walk"] = { "km" => next_day_walk } if next_day_walk
+      challenges["walks"] = { "count" => walks, "min_minutes" => 45 } if walks
       World::Week.new({ "challenges" => challenges }, number: 1, region_number: 1, phase: @phase)
     end
 end

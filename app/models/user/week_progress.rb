@@ -1,9 +1,10 @@
 # What a week's challenges got from the walks and stair sessions of its days.
 # The week is conquered as soon as all of them are done.
 #
-# Each walk plays one role: the longest is the long walk, the longest of the day right after
-# it is the next day's, and only the others count as the week's walks. A role exists only in
-# a week that asks for it.
+# Each walk plays one role, and only one that reaches the km asked can be the long walk or the
+# next day's. The long walk is the longest of them, preferring those already followed by the
+# next day's walk, so that a longer walk later doesn't undo a pair. All the others count as
+# the week's walks. A role exists only in a week that asks for it.
 class User::WeekProgress
   WALK_XP = 15
   LONG_WALK_XP = 30
@@ -40,8 +41,8 @@ class User::WeekProgress
   def done(challenge)
     case challenge.kind
     when :walks then [ other_walks.count { long_enough?(it, challenge) }, challenge.count ].min
-    when :long_walk then reached?(long_walk, challenge) ? 1 : 0
-    when :next_day_walk then long_walk_done? && reached?(next_day_walk, challenge) ? 1 : 0
+    when :long_walk then long_walk ? 1 : 0
+    when :next_day_walk then next_day_walk ? 1 : 0
     when :stairs then [ @stair_sessions.size, challenge.count ].min
     end
   end
@@ -62,27 +63,33 @@ class User::WeekProgress
 
   private
     def long_walk
-      @long_walk ||= longest(@walks) if challenge(:long_walk)
+      @long_walk ||= longest(long_walk_candidates.select { next_day_walk_after(it) }.presence || long_walk_candidates)
     end
 
     def next_day_walk
-      if long_walk && challenge(:next_day_walk)
-        @next_day_walk ||= longest(@walks.select { it.walked_on == long_walk.walked_on + 1 })
-      end
+      @next_day_walk ||= next_day_walk_after(long_walk) if long_walk
     end
 
+    def next_day_walk_after(walk)
+      longest(next_day_candidates.select { it.walked_on == walk.walked_on + 1 })
+    end
+
+    def long_walk_candidates = @long_walk_candidates ||= walks_reaching(:long_walk)
+    def next_day_candidates = @next_day_candidates ||= walks_reaching(:next_day_walk)
     def other_walks = @walks - [ long_walk, next_day_walk ]
 
     # The first one, when tied.
     def longest(walks) = walks.max_by(&:km)
 
-    def long_walk_done? = challenge(:long_walk).present? && done?(challenge(:long_walk))
+    def walks_reaching(kind)
+      if challenge = challenge(kind)
+        @walks.select { it.km >= target_km(challenge) }
+      else
+        []
+      end
+    end
 
     def challenge(kind) = week.challenges.find { it.kind == kind }
-
-    def reached?(walk, challenge)
-      walk.present? && walk.km >= target_km(challenge)
-    end
 
     def long_enough?(walk, challenge)
       walk.duration_s.present? && walk.duration_s >= challenge.min_minutes * 60
