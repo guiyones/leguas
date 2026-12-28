@@ -2,13 +2,14 @@ require "application_system_test_case"
 
 class DashboardTest < ApplicationSystemTestCase
   BLOCKS = %w[ week days map weeks ].freeze
+  SCREENS = [ [ 1366, 768 ], [ 1920, 1080 ] ].freeze
 
   setup { sign_in_at Date.new(2027, 1, 6) }
 
   # O tamanho emulado fica no navegador e valeria para os testes seguintes.
   teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
 
-  [ [ 1366, 768 ], [ 1920, 1080 ] ].each do |width, height|
+  SCREENS.each do |width, height|
     test "em #{width}x#{height} os quatro blocos aparecem sem rolagem horizontal, com a semana acima da dobra" do
       resize_viewport width, height
       visit root_url
@@ -29,7 +30,7 @@ class DashboardTest < ApplicationSystemTestCase
     assert_equal left_of("week"), left_of("map")
   end
 
-  [ [ 1366, 768 ], [ 1920, 1080 ] ].each do |width, height|
+  SCREENS.each do |width, height|
     test "em #{width}x#{height} a cidade abre a história e as dicas, uma por vez, sem rolagem horizontal" do
       resize_viewport width, height
       visit root_url
