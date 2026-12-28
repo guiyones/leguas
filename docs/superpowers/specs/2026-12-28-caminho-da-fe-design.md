@@ -36,7 +36,6 @@ Outras regras dele:
 - Treino de força, escada e qualquer atividade que não seja caminhada ou trilha.
 - Escrever qualquer coisa no Strava.
 - Outros jogadores.
-- Redesenhar Troféus, Diário, Histórico e Perfil. Eles continuam como páginas à parte, com o conteúdo novo.
 
 ## O que estragaria tudo
 
@@ -197,6 +196,7 @@ Em seguida, enquanto ele não assina o Strava:
 Quando ele assinar o Strava (por volta de 10/1):
 5. Strava de verdade. O código pode ser escrito antes, com o Strava de mentira dos testes; a etapa só fecha com o teste na conta dele. Se a assinatura sair no meio da etapa 3 ou 4, o Strava entra assim que a etapa em andamento terminar.
 6. Limpeza do que saiu.
+   Em seguida, etapa 6b: as outras telas (Fase, Mapa, Diário, Troféus, Histórico, Menu, Perfil) no estilo do painel, com mockup aprovado antes (decisão dele em 2026-12-28).
 
 Até abril:
 7. A viagem (região 2 completa).

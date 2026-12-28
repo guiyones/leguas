@@ -475,6 +475,30 @@ Só começa quando a etapa 5 passou no roteiro, porque a tela antiga de registra
 
 ---
 
+# Etapa 6b: as outras telas no estilo do painel
+
+Decisão do Guilherme em 2026-12-28 ("estou gostando mais do estilo painel"). Vem depois da limpeza, para não redesenhar o que vai sair, e antes da viagem. O número 6b mantém a etapa 7 com o mesmo nome.
+
+Hoje as cores e as fontes já são as do painel. Fase e Mapa já usam a tela larga; Diário, Troféus, Histórico, Menu e Perfil são uma coluna estreita. Todas usam o menu de baixo, e não o topo do painel.
+
+- [ ] **6b.1 Proposta:** mockup renderizado de cada tela, antes e depois, em artifact com link, um por mensagem (`superpowers:brainstorming`). Só construa a tela com o ok dele.
+- [ ] **6b.2 Topo:** o topo do painel (`dashboards/_topbar`) em todas as telas, no lugar do menu de baixo, com a tela atual marcada.
+- [ ] **6b.3 Telas estreitas:** Diário, Troféus, Histórico, Menu e Perfil na tela larga, em blocos como os do painel. Se o Menu ficar sem função própria com o topo novo, a proposta diz para onde vai o que sobrou nele.
+- [ ] **6b.4 Fase e Mapa:** só o topo e os ajustes que ele pedir no mockup.
+- [ ] Testes: cada tela sem rolagem horizontal em 1366 e 1920 de largura; os links do topo abrem a tela certa. Commit e push por tela.
+
+**Roteiro de teste (etapa 6b):**
+1. No painel, abra Diário e depois Troféus pelo topo.
+   Esperado: as duas usam a largura da tela, com o mesmo topo do painel, como no mockup aprovado.
+2. Abra Histórico, Perfil e Menu.
+   Esperado: o mesmo topo e o mesmo estilo de blocos.
+3. Abra Fase e Mapa.
+   Esperado: o mesmo topo; o desenho da trilha e o da fase continuam lá.
+4. Controle: volte ao painel e clique em "Buscar agora".
+   Esperado: o painel e a busca continuam iguais, e XP, nível e posição não mudaram.
+
+---
+
 # Etapa 7: a viagem (até abril)
 
 - [ ] Spec curta própria, com `superpowers:brainstorming`, partindo da recomendação da spec: uma fase por dia, cada dia com seu chefe (`distance` com os km do dia; a Serra da Luminosa pode pedir um tipo novo por subida acumulada, `elevation`, lido de `elevation_gain_m`), comemoração de chegada a Aparecida e certificado. Depois, plano e construção pelo método.
