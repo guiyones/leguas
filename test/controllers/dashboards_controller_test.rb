@@ -109,6 +109,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-day][aria-current=date]", 0
     assert_select "[data-day]", text: /km/, count: 0
     assert_select "[data-testid=map]", text: /Você andou 0 km/
+    assert_select "[data-place='Marco A1']", text: /próximo marco, faltam 8 km/
   end
 
   test "depois da última semana não quebra" do
@@ -316,6 +317,20 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-place='Marco A2'][aria-current=location][data-reached=false]"
+    assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
+  end
+
+  test "no fim da região 1 antes da viagem, o primeiro marco dela mostra só o dia e os km" do
+    6.times { walk_on @user, 10, on: Date.new(2030, 1, 7 + it) }
+
+    open_dashboard
+
+    assert_select "[data-place='Marco A2'][aria-current=location][data-reached=true]"
+    assert_select "[data-place='Marco B2'] .place__notes", text: "ter 5/2, 40 km"
+    assert_select "[data-testid=map]", text: /próximo marco/, count: 0
+
+    travel_to Date.new(2030, 2, 4).noon
+    open_dashboard
     assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
   end
 

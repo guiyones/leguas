@@ -99,7 +99,7 @@ module DashboardsHelper
       region = landmark.phase.region
       notes = [
         ("você está aqui" if here),
-        ("próximo marco, faltam #{format_km(journey.km_to_next)}" if landmark == journey.next_milestone&.subject),
+        ("próximo marco, faltam #{format_km(journey.km_to_next)}" if region == journey.current_region && landmark == journey.next_milestone&.subject),
         ("chegada na semana #{region.weeks.size}, largada em #{day_and_month(region.next.starts_on)}" if goal && region.next&.trip?),
         ("#{short_day(landmark.phase.trip_day)}, #{format_km(landmark.phase.km)}" if region.trip?)
       ].compact.join(" · ")
