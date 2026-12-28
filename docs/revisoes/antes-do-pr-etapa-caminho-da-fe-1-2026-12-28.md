@@ -1,7 +1,7 @@
 # Revisão guiada: achados da etapa 1 do Caminho da Fé (revisar-antes-do-pr etapa e0b30da)
 atualizado: 2026-12-28
 
-1. [pendente] Quem cumpre o plano inteiro não chega a Paraisópolis: planned_km 560 (comportamento, alta)
+1. [corrigir: planned_km 520, com teste que soma o plano] Quem cumpre o plano inteiro não chega a Paraisópolis: planned_km 560 (comportamento, alta)
 2. [pendente] Qual caminhada é a longa: caminhar mais tira carimbo, e a mais comprida some do contador (comportamento, alta)
 3. [pendente] A região conclui com os 4 chefes, antes de chegar a Paraisópolis (comportamento, alta; depende do 1)
 4. [pendente] 9,96 km aparece como 10 km e não cumpre a longa de 10 (comportamento, média)
