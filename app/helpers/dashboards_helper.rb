@@ -20,12 +20,12 @@ module DashboardsHelper
     end
   end
 
-  # "sábado 9/1", ou "por fazer" quando não há mais um dia certo na semana para ela.
+  # "sábado 9/1" ou "quinta 11/2", ou "por fazer" quando não há mais um dia certo na semana para ela.
   def suggested_day(week, challenge, progress)
     date = suggested_date(week, challenge, progress)
 
     if date && week.covers?(date) && !date.past?
-      "#{l(date, format: "%A")} #{day_and_month(date)}"
+      "#{l(date, format: "%A").delete_suffix("-feira")} #{day_and_month(date)}"
     else
       "por fazer"
     end

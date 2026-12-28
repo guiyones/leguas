@@ -179,17 +179,17 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     open_dashboard
 
-    assert_challenge_states "quinta-feira 17/1", "sexta-feira 18/1"
+    assert_challenge_states "quinta 17/1", "sexta 18/1"
   end
 
   test "com a longa feita na quarta, o dia seguinte é quinta, até a quinta passar" do
     walk_on @user, 4, on: Date.new(2030, 1, 16)
     open_dashboard
-    assert_challenge_states "feito", "quinta-feira 17/1"
+    assert_challenge_states "feito", "quinta 17/1"
 
     travel_to Date.new(2030, 1, 17).noon
     open_dashboard
-    assert_challenge_states "feito", "quinta-feira 17/1"
+    assert_challenge_states "feito", "quinta 17/1"
 
     travel_to Date.new(2030, 1, 18).noon
     open_dashboard
