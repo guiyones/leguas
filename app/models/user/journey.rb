@@ -53,7 +53,7 @@ class User::Journey
     started? ? world.week_on(Date.current) : weeks.first
   end
 
-  # The traveler leaves the map only when the whole world is done.
+  # The traveler leaves the map only at the end of the last region.
   def traveler_in?(phase)
     phase == current_phase && !finished?
   end
@@ -94,7 +94,7 @@ class User::Journey
     phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
   end
 
-  def finished? = world.phases.all? { phase_completed?(it) }
+  def finished? = region_completed?(world.regions.last)
 
   def km_in_phase
     (position_km - current_phase.start_km).clamp(0, current_phase.km)
@@ -120,12 +120,10 @@ class User::Journey
     @reached_milestones ||= world.milestones.select { reached?(it) }
   end
 
-  def region_completed?(region) = region.phases.all? { phase_completed?(it) }
+  # On arrival: a boss still waiting keeps only its insignia.
+  def region_completed?(region) = walked_to?(region.end_km, region)
 
-  # Bosses may fall after the region's dates, with nothing walked in them.
-  def region_begun_on(region)
-    dates_in(region).first || region.starts_on
-  end
+  def region_begun_on(region) = dates_in(region).first
 
   def region_status(region)
     if region_completed?(region)

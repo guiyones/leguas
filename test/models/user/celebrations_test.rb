@@ -76,13 +76,13 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     travel_to Date.new(2030, 1, 21).noon
     @user.reload
 
-    assert_equal "boss:a2", pending_places.last
+    assert_equal %w[ boss:a2 region:alpha ], pending_places.last(2)
     assert_not_includes pending_places, "phase:a2"
 
     celebrate_all
     walk_on @user, 0, 12
 
-    assert_equal %w[ phase:a2 region:alpha ], pending_places
+    assert_equal %w[ phase:a2 ], pending_places
   end
 
   test "diminuir os degraus esquece o chefe de escada" do

@@ -319,6 +319,16 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=boss]", text: /Chefe vencido em/
   end
 
+  test "fim do mundo conhecido na chegada, com o chefe ainda esperando" do
+    travel_to Date.new(2030, 2, 10).noon
+    walk_on @user, 1, 70
+
+    get phase_url
+
+    assert_select "[data-testid=phase]", text: /fim do mundo conhecido/
+    assert_select "[data-testid=boss]", text: /Ele espera o tempo que for preciso/
+  end
+
   test "desafios seguem a semana da data, não os km andados" do
     walk_on @user, 1, 40
     travel_to Date.new(2030, 1, 15).noon

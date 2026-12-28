@@ -79,13 +79,13 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=certificate]", count: 0
   end
 
-  test "certificado só da região concluída" do
-    walk_on @user, 2, 60
-    walk_on @user, 1, 12
+  test "certificado só da região concluída, com a insígnia do chefe ainda faltando" do
+    walk_on @user, 60, on: Date.new(2030, 1, 10)   # antes de o chefe aparecer
 
     get trophies_url
 
     assert_select "[data-region=alpha] [data-testid=certificate]", text: /Região Alfa/
+    assert_select "[data-insignia=a2][data-won=false]", text: /ainda não conquistada/
     assert_select "[data-region=beta] [data-testid=certificate]", 0
     assert_select "[data-region=beta] [disabled]", text: /ao completar a região/
   end
@@ -109,14 +109,22 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
 
   test "certificado sem a data final enquanto a região não acaba no calendário" do
     walk_on @user, 2, 60
-    walk_on @user, 1, 12
 
     get trophies_url
 
     assert_select "[data-region=alpha] [data-testid=certificate] p", text: "De #{short Date.new(2030, 1, 21)}"
   end
 
-  test "região concluída depois das datas dela: km e datas param no fim dela" do
+  test "sem certificado com os chefes vencidos e a chegada ainda por vir" do
+    walk_on @user, 1, 20               # fim da A1 e o feito da A2, no km 10 de 30
+
+    get trophies_url
+
+    assert_select "[data-region=alpha] [data-won=true]", 2
+    assert_select "[data-testid=certificate]", 0
+  end
+
+  test "chefe vencido depois das datas da região: km e datas do certificado param no fim dela" do
     walk_on @user, 60, on: Date.new(2030, 1, 8)
     travel_to Date.new(2030, 2, 6).noon
     walk_on @user, 0, 12               # derruba o Chefe A2 já na Beta
@@ -127,16 +135,6 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".stat", text: /60\s+km/
       assert_select "p", text: /\ADe #{short Date.new(2030, 1, 8)}\s+a #{short Date.new(2030, 2, 3)}\z/
     end
-  end
-
-  test "região vencida sem nenhuma caminhada nas datas dela conta do começo dela" do
-    World.current = World.new([ alpha_data.merge("phases" => [ alpha_data["phases"].last ]), world_data("02_beta") ])
-    travel_to Date.new(2030, 2, 6).noon
-    walk_on @user, 0, 12
-
-    get trophies_url
-
-    assert_select "[data-region=alpha] [data-testid=certificate] p", text: /\ADe #{short Date.new(2030, 1, 7)}\s+a #{short Date.new(2030, 2, 3)}\z/
   end
 
   test "menu leva aos troféus" do

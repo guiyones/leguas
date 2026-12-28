@@ -422,6 +422,41 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_not journey.traveler_in?(phase("a1"))
   end
 
+  test "a região conclui na chegada, mesmo com o chefe esperando" do
+    on "2030-01-22"
+    walk "2030-01-08", 60
+
+    assert journey.region_completed?(@alpha)
+    assert_equal :completed, journey.region_status(@alpha)
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_includes journey.achievement_keys, "region:alpha"
+    assert_not_includes journey.achievement_keys, "phase:a2"
+    assert_not journey.finished?
+  end
+
+  test "chefes vencidos antes da chegada não concluem a região" do
+    on "2030-01-23"
+    walk "2030-01-22", 20                            # fim da A1 e o feito da A2, no km 10 de 30
+
+    assert @alpha.phases.all? { journey.phase_completed?(it) }
+    assert_not journey.region_completed?(@alpha)
+    assert_equal :current, journey.region_status(@alpha)
+    assert_not_includes journey.achievement_keys, "region:alpha"
+  end
+
+  test "o mundo termina na chegada da última região, com chefes esperando e a primeira incompleta" do
+    on "2030-02-10"
+    walk "2030-02-05", 69
+    assert_not journey.finished?
+    assert journey.traveler_in?(phase("b1"))
+
+    walk "2030-02-06", 1
+    assert journey.finished?
+    assert_not journey.region_completed?(@alpha)
+    assert_equal :waiting, journey.boss_status(phase("b1"))
+    assert_not journey.traveler_in?(phase("b1"))
+  end
+
   test "mundo completo" do
     travel_whole_world @user, world: @world
 

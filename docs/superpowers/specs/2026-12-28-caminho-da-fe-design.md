@@ -144,6 +144,7 @@ O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai n
 - Derrubar o chefe dá a insígnia da fase. Chefe que não caiu fica esperando, sem prazo e sem consequência.
 - O jogo nunca manda fazer o chefe. O que o painel pede na semana é a longa sugerida. Se a sugerida estiver abaixo do feito do chefe, o painel diz que o chefe espera ("o chefe pede 24 km em dois dias; sua longa sugerida ainda é 12 km").
 - A fase atual do painel é a da data de hoje. A fase conta como concluída (insígnia) quando o chefe cai, não importa a data.
+- A região conta como concluída (comemoração, certificado e "Concluída" no mapa) quando o viajante chega ao fim dela: Paraisópolis no treino, Aparecida na viagem. Chefe que ainda espera não segura a chegada; só deixa a insígnia dele faltando.
 - Saem do `User::Journey` a trava no fim da fase e os km guardados. Os tipos de chefe de escada saem.
 Por que mudar: com a trava de hoje, um chefe perdido seguraria o viajante e todos os chefes seguintes, e o chefe com km fixo cobraria mais do que a regra dos 30 dias permite.
 

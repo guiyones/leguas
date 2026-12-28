@@ -79,6 +79,16 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-world-phase]", text: /você está aqui/, count: 0
   end
 
+  test "região concluída na chegada, com o chefe ainda esperando" do
+    travel_to Date.new(2030, 1, 22).noon
+    walk_on @user, 60, on: Date.new(2030, 1, 10)   # antes de o chefe aparecer
+
+    get map_url
+
+    assert_select "[data-region=alpha][data-status=completed]", text: /Concluída/
+    assert_select "#atual[data-phase=a2][data-status=boss]"
+  end
+
   test "fase com chefe esperando" do
     travel_to Date.new(2030, 1, 21).noon
 
