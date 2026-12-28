@@ -3,6 +3,7 @@ name: Região Alfa
 inspired_by: Trilha de teste A
 trophy_name: Alfa
 start_name: Partida Alfa
+start_story: História da partida.
 starts_on: 2030-01-07
 planned_km: 60
 phases:

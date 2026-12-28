@@ -1,12 +1,13 @@
 class World::Region
   XP = 500
 
-  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :start_name, :phases, :start_km, :starts_on, :planned_km
+  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :start_name, :start_story,
+    :phases, :start_km, :starts_on, :planned_km
 
   def initialize(data, world:, number:, start_km:)
     @world = world
     @key, @name, @inspired_by, @trophy_name = data.values_at("key", "name", "inspired_by", "trophy_name")
-    @start_name = data["start_name"]
+    @start_name, @start_story = data.values_at("start_name", "start_story")
     @number = number
     @start_km = start_km
     @starts_on = parse_monday(data["starts_on"])

@@ -1,11 +1,13 @@
 # O treino: 17 semanas, de 4/1 a 2/5/2027, sobre o mapa do ramal de Águas da Prata a
 # Paraisópolis. Os números cobrados ficam em challenges; o resto é texto para a tela.
-# Km entre as cidades: provisórios, a conferir nas planilhas da AACF (etapa do mapa).
+# Km entre as cidades: Planilha 15 da AACF, edição 19.3. Fontes dos km e das histórias em
+# docs/fontes-do-mundo.md.
 key: rumo_a_paraisopolis
 name: Rumo a Paraisópolis
 inspired_by: Caminho da Fé, de Águas da Prata a Paraisópolis
 trophy_name: Chegada a Paraisópolis
 start_name: Águas da Prata
+start_story: Em 1876, um caçador notou que os bichos preferiam beber numa nascente do Ribeirão da Prata. Provou a água, gostou, e a fama das fontes fez nascer a estância. O Caminho da Fé foi inaugurado aqui, em 2003.
 starts_on: 2027-01-04
 # O plano a 5 km/h soma 524 km; 520 dá folga para chegar a Paraisópolis cumprindo só ele.
 planned_km: 520
@@ -14,7 +16,7 @@ phases:
     name: Até Andradas
     focus: Aumentar a longa aos poucos
     inspired_by: Águas da Prata → Andradas
-    km: 32
+    km: 30
     rarity: rare
     symbol: placa de divisa entre São Paulo e Minas numa estrada de terra
     insignia_name: Divisa de Minas
@@ -57,8 +59,8 @@ phases:
     landmarks:
       - key: andradas
         name: Andradas
-        at_km: 32
-        story: Águas da Prata fica em São Paulo, Andradas já é Minas Gerais. São 32 km entre as duas.
+        at_km: 30
+        story: Aqui você já está em Minas, a 30 km de Águas da Prata. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
 
   - key: ate_ouro_fino
     name: Até Ouro Fino
@@ -112,19 +114,19 @@ phases:
       - key: serra_dos_lima
         name: Serra dos Lima
         at_km: 16
-        story: Fica 16 km depois de Andradas.
+        story: Os últimos 4 km antes do bairro são de subida íngreme, conhecida como morro do Pinga-Fogo. No alto da serra há sítios de café, um deles a cerca de 1.400 m de altitude.
       - key: barra
         name: Barra
         at_km: 22
-        story: Uma parada só 6 km depois da Serra dos Lima, antes dos 14 km até Crisólia.
+        story: Do alto da serra já se vê o vilarejo, e a estrada desce até ele. É um bairro de lavouras de café e milho. Daqui até Crisólia são 14 km.
       - key: crisolia
         name: Crisólia
         at_km: 36
-        story: Distrito de Ouro Fino. A cidade fica a 6 km daqui.
+        story: "A igreja fica bem no centro, ao lado de um jardim com bancos e sombra: bom lugar para descansar os pés. É distrito de Ouro Fino, e a cidade está a 6 km."
       - key: ouro_fino
         name: Ouro Fino
         at_km: 42
-        story: Cidade do sul de Minas, a 74 km de Águas da Prata.
+        story: O nome vem do ouro que aparecia nas bateias dos mineradores. Na entrada da cidade, à beira da MG-290, fica o monumento ao Menino da Porteira, o da moda de viola.
 
   - key: ate_tocos_do_moji
     name: Até Tocos do Moji
@@ -179,15 +181,15 @@ phases:
       - key: inconfidentes
         name: Inconfidentes
         at_km: 10
-        story: A primeira cidade depois de Ouro Fino, 10 km adiante.
+        story: A cidade começou como colônia agrícola, dividida em 205 lotes para italianos, alemães, russos, estonianos e gente de outros países. O nome homenageia os participantes da Inconfidência Mineira.
       - key: borda_da_mata
         name: Borda da Mata
         at_km: 30
-        story: Daqui até Paraisópolis faltam 80 km de mapa. Mais da metade do ramal ficou para trás.
+        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo, e daí o nome. Até Paraisópolis faltam 80 km de mapa.
       - key: tocos_do_moji
         name: Tocos do Moji
         at_km: 48
-        story: Depois de 18 km desde Borda da Mata, faltam 62 km de mapa até Paraisópolis.
+        story: Cidade cercada de montanhas de até 1.600 m. É a primeira banhada pelo rio Moji-Guaçu, bem perto da nascente. Nas roças em volta se plantam café, morango e batata.
 
   - key: ate_paraisopolis
     name: Até Paraisópolis
@@ -251,12 +253,12 @@ phases:
       - key: estiva
         name: Estiva
         at_km: 22
-        story: A 22 km de Tocos do Moji, no trecho mais longo desta fase.
+        story: Os tropeiros perdiam burros de carga nos atoleiros daqui. A solução foi uma estiva, uma passagem de 210 metros feita de toras roliças, e a cidade ficou com o nome. Hoje ela é a Terra do Morango.
       - key: consolacao
         name: Consolação
         at_km: 41
-        story: A última cidade antes de Paraisópolis, que fica a 21 km.
+        story: Na entrada da cidade há uma fábrica de farinha, e a mandioca seca ao sol dos dois lados da estrada. É a última cidade antes de Paraisópolis, que fica a 21 km.
       - key: paraisopolis
         name: Paraisópolis
         at_km: 62
-        story: A 949 m de altitude. É aqui que se tira a credencial e é daqui que a viagem sai, em 3/5.
+        story: A “terra do vento” é a cidade natal do escultor Amílcar de Castro. Uma obra dele, de ferro dobrado, fica na praça Coronel José Vieira. É aqui que se tira a credencial, e daqui a viagem sai, em 3/5.

@@ -23,3 +23,6 @@ phases:
         name: Marco B2
         at_km: 10
         story: História do marco B2.
+        sleep: Pousada B2
+        support: Bar B2
+        altitude: 900 m

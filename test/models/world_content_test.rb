@@ -87,9 +87,9 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal [ 5, 6, 7, 11 ], notes.each_index.select { notes[it].match?(/descida/i) }.map(&:next)
   end
 
-  test "mapa da região 1 tem 184 km e fases em 32, 74, 122 e 184" do
-    assert_equal 184, @training.km
-    assert_equal [ 32, 74, 122, 184 ], @training.phases.map(&:end_km)
+  test "mapa da região 1 tem 182 km e fases em 30, 72, 120 e 182" do
+    assert_equal 182, @training.km
+    assert_equal [ 30, 72, 120, 182 ], @training.phases.map(&:end_km)
     assert_equal 520, @training.planned_km
   end
 
@@ -105,8 +105,8 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "marcos da região 1 na ordem do ramal" do
-    expected = { "andradas" => 32, "serra_dos_lima" => 48, "barra" => 54, "crisolia" => 68, "ouro_fino" => 74,
-      "inconfidentes" => 84, "borda_da_mata" => 104, "tocos_do_moji" => 122, "estiva" => 144, "consolacao" => 163, "paraisopolis" => 184 }
+    expected = { "andradas" => 30, "serra_dos_lima" => 46, "barra" => 52, "crisolia" => 66, "ouro_fino" => 72,
+      "inconfidentes" => 82, "borda_da_mata" => 102, "tocos_do_moji" => 120, "estiva" => 142, "consolacao" => 161, "paraisopolis" => 182 }
 
     assert_equal expected, @training.phases.flat_map(&:landmarks).to_h { [ it.key, it.world_km ] }
   end
@@ -178,10 +178,35 @@ class WorldContentTest < ActiveSupport::TestCase
     @world.landmarks.each { assert_svg :stamps, it.key }
   end
 
-  test "todo marco tem história, sem travessão" do
-    @world.landmarks.each do |landmark|
-      assert landmark.story.present?, "#{landmark.key} sem história"
-      assert_no_match(/—/, landmark.story)
+  test "todo marco tem história curta, sem travessão" do
+    @world.landmarks.each { assert_short_text it.story, "história de #{it.key}", max: 280 }
+  end
+
+  test "Águas da Prata tem história; a viagem parte de Paraisópolis, que já tem a dela" do
+    assert_short_text @training.start_story, "história da partida", max: 280
+    assert_nil @trip.start_story
+  end
+
+  test "toda parada da viagem diz onde dormir, o apoio do dia e o relevo" do
+    @trip.phases.flat_map(&:landmarks).each do |landmark|
+      %i[ sleep support altitude ].each { assert_short_text landmark.public_send(it), "#{it} de #{landmark.key}", max: 200 }
+      assert_match(/em nov\/2026/, landmark.sleep, "#{landmark.key}: preço sem data")
+    end
+  end
+
+  test "os gargalos pedem reserva cedo" do
+    early = @trip.phases.flat_map(&:landmarks).select { it.sleep.match?(/reserve em janeiro/i) }
+
+    assert_equal %w[ luminosa campista aparecida ], early.map(&:key)
+  end
+
+  test "a descida para Pedrinhas começa no Horto, de circular" do
+    assert_match(/circular até o Horto/, @world.landmark("pedrinhas").support)
+  end
+
+  test "as dicas de viagem são só da viagem" do
+    @training.phases.flat_map(&:landmarks).each do |landmark|
+      assert_equal [ nil, nil, nil ], [ landmark.sleep, landmark.support, landmark.altitude ], landmark.key
     end
   end
 
@@ -191,6 +216,12 @@ class WorldContentTest < ActiveSupport::TestCase
 
   private
     def challenge(week, kind) = week.challenges.find { it.kind == kind }
+
+    def assert_short_text(text, label, max:)
+      assert text.present?, "falta #{label}"
+      assert_operator text.length, :<=, max, label
+      assert_no_match(/—/, text, label)
+    end
 
     def assert_svg(kind, key)
       path = art_path_for(kind, key)

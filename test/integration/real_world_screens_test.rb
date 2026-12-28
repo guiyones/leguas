@@ -52,7 +52,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     get phase_url
     assert_select "[data-testid=hud]", text: /\b0 XP/
-    assert_select "[data-testid=phase]", text: %r{0 / 32 km no mapa}
+    assert_select "[data-testid=phase]", text: %r{0 / 30 km no mapa}
     assert_select "[data-testid=challenges]" do
       assert_select ".eyebrow", text: "Semana 1 de 17 · 4/1 a 10/1 · começa em 4/1"
       assert_select "li", text: /Longa de 10 km/

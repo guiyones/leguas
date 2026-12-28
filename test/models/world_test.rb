@@ -47,6 +47,18 @@ class WorldTest < ActiveSupport::TestCase
     assert_nil @world.region("beta").start_name
   end
 
+  test "a história da partida é opcional" do
+    assert_equal "História da partida.", @world.region("alpha").start_story
+    assert_nil @world.region("beta").start_story
+  end
+
+  test "onde dormir, apoio e altitude do marco são opcionais" do
+    with_tips, without_tips = @world.landmark("b2_mark"), @world.landmark("a1_mark")
+
+    assert_equal [ "Pousada B2", "Bar B2", "900 m" ], [ with_tips.sleep, with_tips.support, with_tips.altitude ]
+    assert_equal [ nil, nil, nil ], [ without_tips.sleep, without_tips.support, without_tips.altitude ]
+  end
+
   test "região sem semanas é viagem: um dia por fase" do
     assert_not @world.region("alpha").trip?
     assert_nil @world.phase("a2").trip_day
