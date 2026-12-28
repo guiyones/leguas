@@ -27,34 +27,35 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 | Caminhadas | `caminhadas.html` | https://claude.ai/artifact/7mULiHMZDyKS7d34EBDoU9 |
 | Peregrinações feitas | `peregrinacoes-feitas.html` | https://claude.ai/artifact/EFr1SysuKdZ8BF7qbcLpFC |
 
-`semana.html` e `credencial.html` são de antes de duas decisões. Neles, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
+`semana.html` e `credencial.html` são de antes de duas decisões. Neles, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. `peregrinacoes-feitas.html` mostra "Próxima peregrinação" no topo; vale a regra de "Várias peregrinações". Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
 
 ## As telas
 
-**Topo, igual nas quatro.** Seta, Rumo, a peregrinação, o menu das quatro telas, "Faltam N dias para a largada" e "Buscar no Strava" (ou "Conectar com Strava", sem conexão). O horário da última busca fica em Caminhadas.
+**Topo, igual nas quatro.** Seta, Rumo, a peregrinação, o menu das quatro telas, "Faltam N dias para a largada" (some depois da largada, como hoje) e "Buscar no Strava" (ou "Conectar com Strava", sem conexão). O horário da última busca fica em Caminhadas.
 
-**Semana** (página inicial). O perfil de altitude da rota inteira, com onde ele está; clicar numa cidade abre a tela Caminho nela. Os itens da semana, os sete dias, a próxima parada, o próximo ensaio e a fila das 17 semanas. Três coisas do painel de hoje não aparecem no mockup e ficam: o peso da mochila da semana, a nota da semana e o aviso de quando a regra dos 30 dias reduz a longa. O perfil substitui a lista de cidades que hoje fica à direita.
+**Semana** (página inicial). O perfil de altitude da rota inteira, com onde ele está; clicar numa cidade abre a tela Caminho nela. Os itens da semana, os sete dias, a próxima parada, o próximo ensaio e a fila das 17 semanas. Cinco coisas do painel de hoje não aparecem no mockup e ficam: o peso da mochila da semana, a nota da semana, o aviso de quando a regra dos 30 dias reduz a longa, o aviso de que o ensaio pede mais do que o sugerido e por isso espera, e os ensaios atrasados. "Próximo ensaio" é o do trecho atual; os atrasados aparecem abaixo dele, em uma linha cada. O perfil substitui a lista de cidades que hoje fica à direita.
 
-**Caminho.** Junta Mapa e Fase: o perfil, o quadro da cidade escolhida (história, onde dormir com a indicada em destaque, apoio e relevo; só o que houver) e embaixo os quatro trechos do treino e os dias da viagem. Sem escolha, abre na próxima parada.
+**Caminho.** Junta Mapa e Fase: o perfil, o quadro da cidade escolhida (história, onde dormir com a indicada em destaque, apoio e relevo; só o que houver) e embaixo os quatro trechos do treino e os dias da viagem. Sem escolha, abre na próxima parada; com a rota completa, em Aparecida (a última cidade). A placa "Próxima parada" da Semana segue a mesma regra.
 
 **Credencial.** Junta Diário e Troféus: a capa, um carimbo por cidade com a data em que ele chegou nela, o quadrado vazio das que faltam, o certificado e os ensaios. Embaixo, "Peregrinações feitas", que só aparece quando houver uma.
 
-**Caminhadas.** Junta Histórico, Menu e Perfil: as caminhadas por semana, da mais nova para a mais antiga, com o que cada uma cumpriu (longa, dia seguinte, caminhada de 45 min, ensaio, carimbo de cidade). As da viagem ficam sob "A viagem". Ao lado, os totais, "Outras caminhadas" (as de fora de qualquer peregrinação), o Strava e a conta. Registrar, Editar e Excluir continuam aqui até a etapa 6 do plano.
+**Caminhadas.** Junta Histórico, Menu e Perfil: as caminhadas por semana, da mais nova para a mais antiga, com o que cada uma cumpriu (longa, dia seguinte, caminhada de 45 min, ensaio, carimbo de cidade). As da viagem ficam sob "A viagem". Ao lado, os totais, "Outras caminhadas" (as de fora de qualquer peregrinação), o Strava e a conta. Registrar, Editar e Excluir continuam aqui até a etapa 6 do plano. A meta diária sai da conta e do primeiro acesso, porque a missão do dia sai; os degraus da escada passam para o formulário de registrar escada, até ela sair.
 
 **As outras** (entrar, primeiro acesso, registrar, rotas, escada) só recebem as cores, as letras e o nome novos. Registrar, rotas e escada saem na etapa 6.
 
 ## As recompensas
 
-- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Somem os avisos de "o chefe apareceu" e de título novo.
+- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Somem os avisos de "o chefe apareceu" e de título novo, e a festa e o certificado do fim do treino: em Consolação sai o carimbo da cidade.
 - **Ensaio:** a regra é a do chefe de hoje. Vale da semana dele em diante, sem prazo, então dá para cumprir atrasado.
 - **O que não foi alcançado** fica em branco, sem punição e sem cobrança. A semana seguinte abre do mesmo jeito.
 - **Carimbos das cidades:** os 16 desenhos, no estilo de linha do mockup, são feitos na parte 3. Com isso a etapa 4 do plano (arte nova) deixa de existir: insígnias, troféus e arte de chefe saem do app.
 
 ## Várias peregrinações
 
-- Cada peregrinação é uma pasta em `config/world/` com os arquivos de hoje mais um com o nome, o ano, o último dia da viagem e o perfil de altitude. Hoje só existe a do Caminho da Fé.
-- **A do momento** é a que já começou e não terminou. Se nenhuma estiver em curso, é a próxima já montada. Se também não houver próxima, é a última terminada, com o aviso "Peregrinação terminada".
+- Cada peregrinação é uma pasta em `config/world/` com os arquivos de hoje mais um com o nome, o ano, o último dia da viagem e o perfil de altitude. Hoje só existe a do Caminho da Fé. Esse arquivo nasce na parte 1, porque o topo e o perfil já precisam dele; a parte 5 traz a pasta por peregrinação e a escolha da do momento.
+- **A do momento** é a que já começou e não terminou. Se nenhuma estiver em curso, é a próxima já montada. Se também não houver próxima, é a última terminada, com o aviso "Peregrinação terminada" no topo; nesse caso a Credencial a mostra só em "Peregrinações feitas", sem repetir em cima.
 - Ela termina no último dia da viagem (7/5/2027). No dia seguinte aparece em "Peregrinações feitas", e as caminhadas seguintes vão para "Outras caminhadas" até a próxima começar.
+- As chaves (cidades, trechos, ensaios) não se repetem entre peregrinações; ao carregar, o app recusa repetição. Assim, a festa de Aparecida numa rota futura não se confunde com a de 2027, e nenhuma comemoração guardada é apagada.
 - Tudo continua calculado das caminhadas. Nada novo é gravado no banco.
 
 ## Limites
@@ -78,7 +79,7 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 4. **Caminhadas.** Saem Histórico, Menu e Perfil.
 5. **Limpeza e várias peregrinações.** Saem o cálculo de XP, níveis, missão, léguas e a arte sem uso; entram a pasta por peregrinação e "Peregrinações feitas".
 
-Cada parte termina com revisão, cartões e um roteiro de 3 a 5 passos. O XP some das telas novas à medida que elas entram, e o cálculo sai na parte 5.
+Cada parte termina com revisão, cartões e um roteiro de 3 a 5 passos. A parte 1 atualiza o `CLAUDE.md` e a linha "tom de jogo" do `STYLE.md`. Ao escrever as tarefas, o plano é acertado: a etapa 4 sai, e da 5.1 e da 6 sai o que já foi feito aqui (missão, XP e a escrita no Strava). O XP some das telas novas à medida que elas entram, e o cálculo sai na parte 5.
 
 ## Caminhos considerados
 
