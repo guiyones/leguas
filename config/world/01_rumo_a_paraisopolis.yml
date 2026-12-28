@@ -60,7 +60,7 @@ phases:
       - key: andradas
         name: Andradas
         at_km: 30
-        story: Aqui você já está em Minas, a 30 km de Águas da Prata. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
+        story: Andradas já é Minas Gerais, a 30 km de mapa de Águas da Prata. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
 
   - key: ate_ouro_fino
     name: Até Ouro Fino
@@ -118,11 +118,11 @@ phases:
       - key: barra
         name: Barra
         at_km: 22
-        story: Do alto da serra já se vê o vilarejo, e a estrada desce até ele. É um bairro de lavouras de café e milho. Daqui até Crisólia são 14 km.
+        story: Do alto da serra já se vê o vilarejo, e a estrada desce até ele. É um bairro de lavouras de café e milho. Daqui até Crisólia são 14 km de mapa.
       - key: crisolia
         name: Crisólia
         at_km: 36
-        story: "A igreja fica bem no centro, ao lado de um jardim com bancos e sombra: bom lugar para descansar os pés. É distrito de Ouro Fino, e a cidade está a 6 km."
+        story: "A igreja fica bem no centro, ao lado de um jardim com bancos e sombra: bom lugar para descansar os pés. É distrito de Ouro Fino, e a cidade está a 6 km de mapa."
       - key: ouro_fino
         name: Ouro Fino
         at_km: 42
@@ -257,7 +257,7 @@ phases:
       - key: consolacao
         name: Consolação
         at_km: 41
-        story: Na entrada da cidade há uma fábrica de farinha, e a mandioca seca ao sol dos dois lados da estrada. É a última cidade antes de Paraisópolis, que fica a 21 km.
+        story: Na entrada da cidade há uma fábrica de farinha, e a mandioca seca ao sol dos dois lados da estrada. É a última cidade antes de Paraisópolis, que fica a 21 km de mapa.
       - key: paraisopolis
         name: Paraisópolis
         at_km: 62

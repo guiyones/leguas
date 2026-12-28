@@ -182,6 +182,16 @@ class WorldContentTest < ActiveSupport::TestCase
     @world.landmarks.each { assert_short_text it.story, "história de #{it.key}", max: 280 }
   end
 
+  test "as histórias servem antes, na chegada e depois: não contam o que o viajante já fez" do
+    @world.landmarks.each { assert_no_match(/você (já está|entrou|voltou|venceu|desceu)/, it.story, it.key) }
+  end
+
+  test "distância entre cidades nas histórias é km de mapa" do
+    { "andradas" => 30, "barra" => 14, "crisolia" => 6, "consolacao" => 21 }.each do |key, km|
+      assert_match(/\b#{km} km de mapa/, @world.landmark(key).story)
+    end
+  end
+
   test "Águas da Prata tem história; a viagem parte de Paraisópolis, que já tem a dela" do
     assert_short_text @training.start_story, "história da partida", max: 280
     assert_nil @trip.start_story

@@ -18,7 +18,7 @@ phases:
       - key: luminosa
         name: Luminosa
         at_km: 24
-        story: Distrito de Brazópolis onde agricultores familiares plantam banana. No caminho até aqui você entrou em São Paulo, pelo Canta Galo, e voltou a Minas. Logo depois começa a subida da serra.
+        story: Distrito de Brazópolis onde agricultores familiares plantam banana. O caminho até aqui entra em São Paulo, pelo Canta Galo, e volta a Minas. Logo depois começa a subida da serra.
         sleep: "Casa da Família, Hospedaria Serra de Minas ou Dona Inês (3 km adiante): R$ 130 a R$ 200 por pessoa, com jantar e café, em nov/2026. São poucas camas: reserve em janeiro."
         support: "Não há trecho longo sem apoio: o bairro das Areias tem pontos de apoio, a uns 10 km da saída, e o Canta Galo tem comida e pousadas. Em Luminosa há padaria."
         altitude: 659 m de subida e 667 m de descida no dia.
@@ -35,7 +35,7 @@ phases:
       - key: campista
         name: Campista
         at_km: 20
-        story: "O ponto mais alto de todo o Caminho da Fé, a 1.820 m. Para chegar aqui você venceu a Serra da Luminosa: 13,5 km de subida, com rampas acima de 20%."
+        story: "O ponto mais alto de todo o Caminho da Fé, a 1.820 m. Chega-se pela Serra da Luminosa: 13,5 km de subida, com 100 m a mais de 22%."
         sleep: "Refúgio Campista, Pousada da Aline ou Refúgio São José: R$ 150 a R$ 200 por pessoa, em nov/2026. Só há 4 lugares no bairro: reserve em janeiro."
         support: "O último apoio são as pousadas da subida, até a Panorâmica, a 9 km de Luminosa. Depois são uns 8 km sem nada, até a Pousada Montês. Leve de 1,5 a 2 litros de água e o almoço."
         altitude: 1.820 m. Cerca de 1.100 m de subida no dia.
@@ -69,7 +69,7 @@ phases:
       - key: pedrinhas
         name: Pedrinhas
         at_km: 28
-        story: Bairro rural de Guaratinguetá, no pé da serra. A estrada por onde você desceu, a do Gomeral, já era passagem de tropeiros e romeiros a caminho de Aparecida. Nos restaurantes da serra, a especialidade é truta.
+        story: Bairro rural de Guaratinguetá, no pé da serra. A estrada que desce até aqui, a do Gomeral, já era passagem de tropeiros e romeiros a caminho de Aparecida. Nos restaurantes da serra, a especialidade é truta.
         sleep: "Pousada do Agenor, Leão de Judá ou Sabor Caipira: R$ 160 a R$ 200 por pessoa, em nov/2026. As duas primeiras já incluem jantar e café."
         support: "Vá de circular até o Horto: os km do dia contam de lá. Entre o Horto e o Gomeral são de 12 a 15 km sem apoio. Leve de 1,5 a 2 litros de água e o almoço."
         altitude: 540 m de subida e 1.430 m de descida no dia.

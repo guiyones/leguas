@@ -37,7 +37,7 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 | Luminosa | Agricultores familiares que plantam banana | [IFSULDEMINAS, trabalho de Dario Ramos](https://portal.ifs.ifsuldeminas.edu.br/arquivos/paginas/menu_institucional/departamentos/Biblioteca/tcc/Dario_Carvalho_Ramos.pdf) |
 | Luminosa | Canta Galo fica em São Bento do Sapucaí/SP, e Luminosa em Brazópolis/MG | [AACF, Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf) |
 | Campista | 1.820 m, o ponto mais alto do perfil | [AACF, perfil altimétrico](https://caminhodafe.com.br/ptbr/wp-content/uploads/2018/03/altimetria.jpg) |
-| Campista | Serra da Luminosa: 13,5 km, rampa máxima de 22,7% | [Climbfinder](https://climbfinder.com/en/climbs/serra-da-luminosa-caminho-da-fe) |
+| Campista | Serra da Luminosa: 13,5 km; o trecho de 100 m mais íngreme tem 22,7% | [Climbfinder](https://climbfinder.com/en/climbs/serra-da-luminosa-caminho-da-fe) |
 | Campos do Jordão | Sede de município mais alta do Brasil, a 1.628 m | [Estado de Minas](https://www.em.com.br/emfoco/2026/05/01/a-cidade-mais-alta-do-brasil-que-virou-refugio-de-quem-busca-qualidade-de-vida-e-clima-europeu/) |
 | Campos do Jordão | Os três pinheiros do brasão e o túmulo de Inácio Caetano | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/saopaulo/camposdojordao.pdf) |
 | Pedrinhas | Bairro rural de Guaratinguetá que dá acesso ao Gomeral; restaurantes de truta | [Prefeitura, Plano Diretor de Turismo](https://guaratingueta.sp.gov.br/wp-content/uploads/2023/11/PDTR-Guaratingueta-2022-Nova-versao-Finalizada.pdf) |
