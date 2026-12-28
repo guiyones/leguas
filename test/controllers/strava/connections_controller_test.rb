@@ -46,7 +46,7 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
   test "interruptor desliga a escrita" do
     patch strava_connection_url, params: { strava_connection: { write_back: "0" } }
 
-    assert_redirected_to root_path
+    assert_redirected_to menu_path
     assert_not @connection.reload.write_back?
   end
 end
