@@ -53,6 +53,24 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     assert_includes @user.celebrations.pluck(:key), "phase:a1"
   end
 
+  test "salvar caminhada não apaga comemoração de outro mundo" do
+    @user.celebrations.create!(key: "phase:primeiros_passos")   # do Vento Austral
+    @user.celebrations.create!(key: "week:primeiros_passos:1")
+    @user.celebrations.create!(key: "landmark:a1_mark")         # do mundo atual, não alcançado
+
+    walk_on @user, 0, 1
+
+    assert_equal %w[ phase:primeiros_passos week:primeiros_passos:1 ], @user.celebrations.order(:id).pluck(:key)
+  end
+
+  test "título não alcançado é esquecido, para ser comemorado de novo" do
+    @user.celebrations.create!(key: "title:andarilho")
+
+    @user.forget_unreached_celebrations
+
+    assert_not @user.celebrations.exists?(key: "title:andarilho")
+  end
+
   test "chefe que apareceu vem antes da insígnia" do
     walk_on @user, 1, 60                          # fim da região no mapa
     travel_to Date.new(2030, 1, 21).noon

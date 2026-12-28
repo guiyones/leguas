@@ -1,0 +1,83 @@
+require "test_helper"
+
+# As telas com o conteúdo de verdade, nas datas que importam: antes do começo, no
+# treino, na viagem e depois dela.
+class RealWorldScreensTest < ActionDispatch::IntegrationTest
+  DATES = [ "2026-12-28", "2027-01-20", "2027-05-05", "2027-06-01" ].freeze
+  SCREENS = %i[ phase map journal trophies menu walks ].freeze
+
+  setup { @user = users(:viajante) }
+
+  DATES.each do |date|
+    test "as telas abrem em #{date} para quem acabou de chegar" do
+      open_all_screens on: date
+    end
+
+    test "as telas abrem em #{date} para quem vem do Vento Austral" do
+      walk_on @user, 12, on: Date.new(2026, 12, 20)
+      walk_on @user, 8, on: Date.new(2026, 11, 2)
+      @user.celebrations.create!(key: "phase:primeiros_passos")
+
+      open_all_screens on: date
+
+      assert_select ".history-list li", 2
+      assert @user.celebrations.exists?(key: "phase:primeiros_passos")
+    end
+  end
+
+  test "as telas abrem com o mundo inteiro vencido" do
+    travel_whole_world @user
+
+    open_all_screens on: Date.current.iso8601
+
+    get trophies_url
+    assert_select "[data-testid=certificate]", 2
+  end
+
+  test "toda comemoração do mundo abre" do
+    travel_whole_world @user
+    2.times { walk_on @user, 5, on: Date.new(2027, 1, 6), minutes: 50 }   # fecham a semana 1
+    sign_in @user
+    kinds = []
+
+    while key = @user.reload.next_celebration_key
+      get celebration_url
+      assert_response :success, key
+      kinds << key.split(":").first
+      @user.celebrate key
+    end
+
+    assert_equal %w[ boss landmark phase region title week ], kinds.uniq.sort
+  end
+
+  test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
+    travel_to Date.new(2026, 12, 28).noon
+    sign_in @user
+    post walks_url, params: { walk: { km: "5", walked_on: "2026-12-28" } }
+
+    get phase_url
+    assert_select "[data-testid=hud]", text: /\b0 XP/
+    assert_select "[data-testid=phase]", text: %r{0 / 32 km no mapa}
+    assert_select "[data-testid=challenges]" do
+      assert_select ".eyebrow", text: "Semana 1 de 17 · 4/1 a 10/1 · começa em 4/1"
+      assert_select "li", text: /Longa de 10 km/
+      assert_select "li", text: /2 caminhadas de 45 min/
+      assert_select ".caption", text: "Mochila: 2–3 kg"
+    end
+
+    get walks_url
+    assert_select ".history-list li", 1
+  end
+
+  private
+    def open_all_screens(on:)
+      travel_to Date.parse(on).noon
+      sign_in @user
+
+      SCREENS.each do |screen|
+        get url_for([ screen ])
+        assert_response :success, "#{screen} em #{on}"
+        assert_no_match(/austral|três torres|patagônia/i, css_select("body").text, "#{screen} em #{on}")
+      end
+    end
+end

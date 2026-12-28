@@ -489,13 +489,6 @@
     text-shadow: 0 0 12px color-mix(in srgb, var(--color-ember) 60%, transparent);
   }
 
-  .trophy__ring {
-    fill: none;
-    stroke: var(--color-gold);
-    stroke-width: 2;
-    stroke-dasharray: 4 3;
-  }
-
   .world-map { margin: 0 -1rem; }
 
   /* No celular o mapa é em pé e a página rola por ele; no computador ele

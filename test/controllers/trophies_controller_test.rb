@@ -7,24 +7,45 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     @user = users(:viajante)
   end
 
-  test "encaixes refletem as fases" do
-    walk_on @user, 1, 12               # derruba o Chefe A2
-    travel_to Date.new(2030, 1, 24).noon
-
+  test "um bloco por região, com o nome do troféu e todas as fases" do
     get trophies_url
 
     assert_response :success
-    assert_select "[data-slot=a2][data-state=filled]"
-    %w[ a1 b1 b2 ].each { assert_select "[data-slot=#{it}][data-state=empty]" }
-    assert_select "svg[aria-label*=?]", "Insígnia A2"
+    assert_select "[data-region]", 2
+    assert_select "[data-region=alpha]" do
+      assert_select "h2", text: "Alfa"
+      assert_select "[data-insignia]", 2
+    end
+    assert_select "[data-region=beta] h2", text: "Beta"
   end
 
-  test "fase atual ganha o anel" do
+  test "sem nenhuma insígnia, todas aparecem como ainda não conquistadas" do
     travel_to Date.new(2030, 1, 10).noon
 
     get trophies_url
 
-    assert_select "[data-slot=a2][data-state=current]"
+    assert_select "[data-insignia][data-won=false]", text: /ainda não conquistada/, count: 4
+    assert_select "[data-insignia] img", 0
+    assert_no_match "Insígnia A2", response.body
+  end
+
+  test "insígnia conquistada com a arte, as outras sem" do
+    walk_on @user, 1, 12               # derruba o Chefe A2
+
+    get trophies_url
+
+    assert_select "[data-insignia=a2][data-won=true] img[src*='art/insignias/a2']"
+    assert_select "[data-insignia][data-won=false]", 3
+  end
+
+  test "nove fases em duas regiões" do
+    World.current = world_with_nine_phases
+
+    get trophies_url
+
+    assert_response :success
+    assert_select "[data-region=alpha] [data-insignia]", 4
+    assert_select "[data-region=beta] [data-insignia]", 5
   end
 
   test "título da página" do
@@ -51,30 +72,60 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Fase 1 vencida"
   end
 
-  test "certificado desabilitado antes do fim" do
+  test "certificado desabilitado antes do fim da região" do
     get trophies_url
 
-    assert_select "[disabled]", text: /ao completar a trilha/
+    assert_select "[disabled]", text: /ao completar a região/, count: 2
     assert_select "[data-testid=certificate]", count: 0
   end
 
-  test "certificado no fim conta do começo do jogo" do
-    walk_on @user, 9, on: Date.new(2030, 1, 2)
-    travel_whole_world @user
-    journey = @user.journey
+  test "certificado só da região concluída" do
+    walk_on @user, 2, 60
+    walk_on @user, 1, 12
 
     get trophies_url
 
-    assert_select "[data-testid=certificate]" do
+    assert_select "[data-region=alpha] [data-testid=certificate]", text: /Região Alfa/
+    assert_select "[data-region=beta] [data-testid=certificate]", 0
+    assert_select "[data-region=beta] [disabled]", text: /ao completar a região/
+  end
+
+  test "cada certificado conta os km e as datas da sua região" do
+    walk_on @user, 9, on: Date.new(2030, 1, 2)
+    travel_whole_world @user
+    last_defeat_on = @user.journey.boss_defeated_on(World.current.phase("b2"))
+
+    get trophies_url
+
+    assert_select "[data-region=alpha] [data-testid=certificate]" do
       assert_select "*", text: /#{@user.name}/
-      assert_select "*", text: /152 km/
-      assert_select "*", text: /#{I18n.l(Date.new(2030, 1, 7), format: :short)}/
-      assert_select "*", text: /#{I18n.l(journey.boss_defeated_on(World.current.phases.last), format: :short)}/
+      assert_select ".stat", text: /72\s+km/
+      assert_select "p", text: "De #{short Date.new(2030, 1, 7)}"   # a A1 não tem chefe, então não há dia final
+    end
+    assert_select "[data-region=beta] [data-testid=certificate]" do
+      assert_select ".stat", text: /80\s+km/
+      assert_select "p", text: /De #{short Date.new(2030, 2, 4)}\s+a #{short last_defeat_on}/
     end
   end
 
-  test "certificado sem a data final quando a última fase não tem chefe" do
-    data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+  test "região concluída depois das datas dela tem certificado com o dia do último chefe" do
+    alpha = alpha_data
+    alpha["phases"].shift              # fica só a A2, com chefe
+    World.current = World.new([ alpha, world_data("02_beta") ])
+    walk_on @user, 60, on: Date.new(2030, 1, 8)
+    travel_to Date.new(2030, 2, 6).noon
+    walk_on @user, 0, 12               # derruba o Chefe A2 já na Beta
+
+    get trophies_url
+
+    assert_select "[data-region=alpha] [data-testid=certificate]" do
+      assert_select ".stat", text: /60\s+km/
+      assert_select "p", text: /De #{short Date.new(2030, 1, 8)}\s+a #{short Date.new(2030, 2, 6)}/
+    end
+  end
+
+  test "certificado sem a data final quando a região tem fase sem chefe" do
+    data = alpha_data
     data["phases"].reverse!            # a A1, sem chefe, fica por último
     World.current = World.new([ data ])
     travel_whole_world @user
@@ -82,7 +133,7 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     get trophies_url
 
     assert_response :success
-    assert_select "[data-testid=certificate] p", text: "De #{I18n.l(Date.new(2030, 1, 7), format: :short)}"
+    assert_select "[data-testid=certificate] p", text: "De #{short Date.new(2030, 1, 7)}"
   end
 
   test "menu leva aos troféus" do
@@ -90,4 +141,17 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", trophies_path, text: "Troféus"
   end
+
+  private
+    def short(date) = I18n.l(date, format: :short)
+
+    def alpha_data = world_data("01_alpha")
+    def world_data(file) = YAML.load_file(Rails.root.join("test/world/#{file}.yml"), permitted_classes: [ Date ])
+
+    def world_with_nine_phases
+      World.new([ alpha_data, world_data("02_beta") ].zip([ 2, 3 ]).map do |data, extra|
+        added = Array.new(extra) { { "key" => "#{data["key"]}_#{it}", "name" => "Extra #{it}", "km" => 5 } }
+        data.merge("phases" => data["phases"] + added)
+      end)
+    end
 end

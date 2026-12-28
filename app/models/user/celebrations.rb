@@ -17,7 +17,9 @@ module User::Celebrations
     celebrations.create_or_find_by!(key: key)
   end
 
+  # Keys from another world stay; titles exist in any world, so an unreached one is celebrated again.
   def forget_unreached_celebrations
-    celebrations.where.not(key: journey.achievement_keys).delete_all
+    unreached_keys = celebrations.pluck(:key) - journey.achievement_keys
+    celebrations.where(key: unreached_keys.select { Achievement.find(it) }).delete_all
   end
 end

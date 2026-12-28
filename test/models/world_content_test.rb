@@ -3,55 +3,123 @@ require "test_helper"
 class WorldContentTest < ActiveSupport::TestCase
   include ArtHelper
 
-  setup { @world = World.load(World::ROOT) }
-
-  test "região e fases" do
-    assert_equal [ [ "vento_austral", 6 ] ], @world.regions.map { [ it.key, it.phases.size ] }
-    assert_equal %w[ primeiros_passos carga_leve a_subida dois_dias o_pico patagonia ], @world.phases.map(&:key)
+  setup do
+    @world = World.load(World::ROOT)
+    @training = @world.region("rumo_a_paraisopolis")
+    @trip = @world.region("o_caminho")
   end
 
-  test "km de cada fase e do mundo" do
-    assert_equal [ 90, 115, 125, 150, 180, 150 ], @world.phases.map { it.km.to_i }
-    assert_equal 810, @world.total_km
+  test "só o treino e a viagem entram no jogo; standby fica de fora" do
+    assert_equal %w[ rumo_a_paraisopolis o_caminho ], @world.regions.map(&:key)
+    assert World::ROOT.join("standby/04_vento_austral.yml").exist?
   end
 
-  test "toda fase tem chefe, 4 semanas e insígnia nomeada" do
+  test "região 1 tem 17 semanas de 4/1 a 2/5/2027" do
+    assert_equal 17, @training.weeks.size
+    assert_equal Date.new(2027, 1, 4), @training.weeks.first.starts_on
+    assert_equal Date.new(2027, 5, 2), @training.weeks.last.ends_on
+    assert_equal [ 4, 4, 4, 5 ], @training.phases.map { it.weeks.size }
+  end
+
+  test "longas do plano" do
+    assert_equal [ 10, 11, 12, 10, 13, 14.5, 16, 12, 17.5, 19, 21, 15, 23, 25, 26, 15, 10 ],
+      @training.weeks.map { challenge(it, :long_walk).km }
+  end
+
+  test "dia seguinte só nas semanas de fim de semana duplo" do
+    next_days = @training.weeks.select { challenge(it, :next_day_walk) }.to_h { [ it.region_number, challenge(it, :next_day_walk).km ] }
+
+    assert_equal({ 6 => 6, 7 => 8, 9 => 10, 10 => 10, 11 => 12, 13 => 15, 14 => 18, 15 => 20 }, next_days)
+  end
+
+  test "caminhadas da semana e minutos" do
+    walks = @training.weeks.map { challenge(it, :walks) }
+
+    assert_equal [ 2, 2, 2, 2, 3, 3, 3, 2, 3, 3, 3, 2, 3, 3, 2, 2, 2 ], walks.map(&:count)
+    assert_equal [ 45 ] * 16 + [ 30 ], walks.map(&:min_minutes)
+  end
+
+  test "mochila, caminhadas e longa por escrito em toda semana" do
+    assert_equal [ "2–3 kg", "3 kg", "3–4 kg", "3–4 kg", "4–5 kg", "4–5 kg", "5 kg", "5 kg", "5–6 kg", "6 kg", "6–7 kg", "6–7 kg",
+      "peso real", "peso real", "kit completo", "peso real", "metade do peso" ], @training.weeks.map(&:load)
+
+    @training.weeks.each do |week|
+      long_km = challenge(week, :long_walk).km.to_s.tr(".", ",")
+      walks = challenge(week, :walks)
+
+      assert week.long_walk.start_with?("#{long_km} km"), "semana #{week.region_number}: #{week.long_walk}"
+      assert_equal "#{walks.count} de #{walks.min_minutes} min", week.short_walks
+      if next_day = challenge(week, :next_day_walk)
+        assert week.long_walk.end_with?("#{next_day.km} km no dia seguinte"), "semana #{week.region_number}: #{week.long_walk}"
+      end
+    end
+  end
+
+  test "semanas de alívio" do
+    assert_equal [ 4, 8, 12, 16, 17 ], @training.weeks.select(&:light?).map(&:region_number)
+  end
+
+  test "lembrete curto em toda semana, sem força" do
+    @training.weeks.each do |week|
+      assert week.note.present?, "semana #{week.region_number} sem lembrete"
+      assert_operator week.note.length, :<=, 140
+      assert_no_match(/força/i, week.note)
+    end
+  end
+
+  test "mapa da região 1 tem 184 km e fases em 32, 74, 122 e 184" do
+    assert_equal 184, @training.km
+    assert_equal [ 32, 74, 122, 184 ], @training.phases.map(&:end_km)
+    assert_equal 560, @training.planned_km
+  end
+
+  test "marcos da região 1 na ordem do ramal" do
+    expected = { "andradas" => 32, "serra_dos_lima" => 48, "barra" => 54, "crisolia" => 68, "ouro_fino" => 74,
+      "inconfidentes" => 84, "borda_da_mata" => 104, "tocos_do_moji" => 122, "estiva" => 144, "consolacao" => 163, "paraisopolis" => 184 }
+
+    assert_equal expected, @training.phases.flat_map(&:landmarks).to_h { [ it.key, it.world_km ] }
+  end
+
+  test "chefes nas semanas 3, 7, 11 e 15" do
+    bosses = @training.phases.map(&:boss)
+
+    assert_equal [ 3, 7, 11, 15 ], bosses.map(&:week)
+    assert_equal %w[ distance consecutive_days consecutive_days consecutive_days ], bosses.map(&:kind)
+    assert_equal [ 12, 24, 33, 46 ], bosses.map(&:km)
+    assert_equal [ nil, 2, 2, 2 ], bosses.map(&:days)
+  end
+
+  test "região 2 começa em 3/5/2027 com 5 fases somando 106 km" do
+    assert_equal Date.new(2027, 5, 3), @trip.starts_on
+    assert_equal [ 24, 20, 14, 28, 20 ], @trip.phases.map(&:km)
+    assert_equal 106, @trip.km
+    assert_equal 1, @trip.scale
+    assert_empty @trip.weeks
+    assert @trip.phases.none?(&:boss?)
+  end
+
+  test "cada dia da viagem termina no marco da cidade de chegada" do
+    assert_equal %w[ luminosa campista campos_do_jordao pedrinhas aparecida ], @trip.phases.map { it.landmarks.sole.key }
+    @trip.phases.each { assert_equal it.km, it.landmarks.sole.at_km }
+  end
+
+  test "nenhum desafio exige peso de mochila" do
+    assert @training.weeks.flat_map(&:challenges).none?(&:load_kg)
+    assert @training.phases.map(&:boss).none? { it.load_kg&.positive? }
+  end
+
+  test "nenhum desafio nem chefe de escada" do
+    assert_empty @training.weeks.flat_map(&:challenges).map(&:kind) - %i[ long_walk next_day_walk walks ]
+    assert @training.weeks.none?(&:stairs?)
+    assert @training.phases.map(&:boss).none?(&:climb?)
+  end
+
+  test "toda fase tem insígnia nomeada e foco, toda região tem troféu nomeado" do
     @world.phases.each do |phase|
-      assert phase.boss?, "#{phase.key} sem chefe"
-      assert_equal 4, phase.weeks.size, "#{phase.key} sem 4 semanas"
       assert phase.insignia_name.present?, "#{phase.key} sem nome de insígnia"
       assert phase.focus.present?, "#{phase.key} sem foco"
     end
-  end
-
-  test "desafios estruturados do plano" do
-    first = @world.phases.first.weeks.first.challenges
-    assert_equal [ :long_walk, :walks ], first.map(&:kind)
-    assert_equal [ 8, 3, 40 ], [ first[0].km, first[1].count, first[1].min_minutes ]
-
-    camp = @world.phases.find { it.key == "dois_dias" }.weeks.first.challenges
-    assert_equal [ 13, 8 ], [ camp[0].km, camp[0].load_kg ]
-    assert_equal 2, camp.find { it.kind == :stairs }.count
-  end
-
-  test "toda semana tem caminhadas e longão" do
-    @world.phases.flat_map(&:weeks).each do |week|
-      assert_includes week.challenges.map(&:kind), :walks
-      assert_includes week.challenges.map(&:kind), :long_walk
-    end
-  end
-
-  test "raridades" do
-    assert_equal %w[ rare rare rare rare rare legendary ], @world.phases.map(&:rarity)
-  end
-
-  test "marcos espaçados" do
-    @world.phases.each do |phase|
-      assert_includes 3..5, phase.landmarks.size, "#{phase.key} com #{phase.landmarks.size} marcos"
-    end
-    stops = ([ 0 ] + @world.landmarks.map(&:world_km) + @world.phases.map(&:end_km)).sort
-    gaps = stops.each_cons(2).map { |a, b| b - a }
-    assert_operator gaps.max, :<=, 55
+    assert @world.regions.all? { it.trophy_name.present? }
   end
 
   test "o mundo inteiro pode ser vencido, chefe por chefe" do
@@ -62,25 +130,28 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal @world.total_km, journey.position_km
   end
 
-  test "troféu em svg" do
-    assert_svg :trophies, "vento_austral"
+  test "caminhada de antes de 4/1 fica no histórico e não move o jogo" do
+    travel_to Date.new(2026, 12, 28).noon
+    walk = walk_on users(:viajante), 0, 5
+    journey = User::Journey.new(users(:viajante), world: @world)
+
+    assert_includes users(:viajante).training_log.entries_newest_first, walk
+    assert_equal 0, journey.xp
+    assert_equal 0, journey.position_km
   end
 
-  test "dicas da região" do
-    assert_operator @world.regions.first.tips.size, :>=, 3
-  end
-
-  test "toda fase tem insígnia e chefe em svg" do
+  test "toda chave de fase, chefe e marco tem arte" do
     @world.phases.each do |phase|
       assert_svg :insignias, phase.key
-      assert_svg :bosses, phase.key
+      assert_svg :bosses, phase.key if phase.boss?
     end
+    @world.landmarks.each { assert_svg :stamps, it.key }
   end
 
-  test "todo marco tem carimbo em svg e história" do
+  test "todo marco tem história, sem travessão" do
     @world.landmarks.each do |landmark|
-      assert_svg :stamps, landmark.key
       assert landmark.story.present?, "#{landmark.key} sem história"
+      assert_no_match(/—/, landmark.story)
     end
   end
 
@@ -89,6 +160,8 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   private
+    def challenge(week, kind) = week.challenges.find { it.kind == kind }
+
     def assert_svg(kind, key)
       path = art_path_for(kind, key)
       assert path.exist?, "falta art/#{kind}/#{key}.svg"

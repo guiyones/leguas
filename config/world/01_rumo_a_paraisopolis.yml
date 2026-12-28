@@ -1,0 +1,259 @@
+# O treino: 17 semanas, de 4/1 a 2/5/2027, sobre o mapa do ramal de Águas da Prata a
+# Paraisópolis. Os números cobrados ficam em challenges; o resto é texto para a tela.
+# Km entre as cidades: provisórios, a conferir nas planilhas da AACF (etapa do mapa).
+key: rumo_a_paraisopolis
+name: Rumo a Paraisópolis
+inspired_by: Caminho da Fé, de Águas da Prata a Paraisópolis
+trophy_name: Chegada a Paraisópolis
+starts_on: 2027-01-04
+planned_km: 560
+phases:
+  - key: ate_andradas
+    name: Até Andradas
+    focus: Aumentar a longa aos poucos
+    inspired_by: Águas da Prata → Andradas
+    km: 32
+    rarity: rare
+    symbol: placa de divisa entre São Paulo e Minas numa estrada de terra
+    insignia_name: Divisa de Minas
+    weeks:
+      - long_walk: 10 km
+        short_walks: 2 de 45 min
+        load: 2–3 kg
+        note: Use o calçado do Caminho desde já.
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk: 11 km
+        short_walks: 2 de 45 min
+        load: 3 kg
+        note: "Cuide dos pés: pare no primeiro ponto quente."
+        challenges:
+          long_walk: { km: 11 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk: 12 km
+        short_walks: 2 de 45 min
+        load: 3–4 kg
+        note: Boa semana para incluir uma subida.
+        challenges:
+          long_walk: { km: 12 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk: 10 km
+        short_walks: 2 de 45 min
+        load: 3–4 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves."
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 3
+      name: A Divisa
+      description: Uma caminhada de 12 km.
+      kind: distance
+      km: 12
+    landmarks:
+      - key: andradas
+        name: Andradas
+        at_km: 32
+        story: Águas da Prata fica em São Paulo, Andradas já é Minas Gerais. São 32 km entre as duas.
+
+  - key: ate_ouro_fino
+    name: Até Ouro Fino
+    focus: Descidas e os primeiros dias seguidos
+    inspired_by: Andradas → Ouro Fino
+    km: 42
+    rarity: rare
+    symbol: sol e lua sobre a mesma estrada, dois dias seguidos
+    insignia_name: Dois Dias de Estrada
+    weeks:
+      - long_walk: 13 km
+        short_walks: 3 de 45 min
+        load: 4–5 kg
+        note: Longa com morros. Começam as descidas, uma vez por semana.
+        challenges:
+          long_walk: { km: 13 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 14,5 km, e 6 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: 4–5 kg
+        note: Primeiro fim de semana duplo. Carnaval na terça, 9/2.
+        challenges:
+          long_walk: { km: 14.5 }
+          next_day_walk: { km: 6 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 16 km, e 8 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: 5 kg
+        note: Continue com uma descida na semana.
+        challenges:
+          long_walk: { km: 16 }
+          next_day_walk: { km: 8 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 12 km
+        short_walks: 2 de 45 min
+        load: 5 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves."
+        challenges:
+          long_walk: { km: 12 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 7
+      name: O Fim de Semana Duplo
+      description: Dois dias seguidos somando 24 km.
+      kind: consecutive_days
+      days: 2
+      km: 24
+      load_kg: 0
+    landmarks:
+      - key: serra_dos_lima
+        name: Serra dos Lima
+        at_km: 16
+        story: O trecho de serra que vem 16 km depois de Andradas.
+      - key: barra
+        name: Barra
+        at_km: 22
+        story: Uma parada só 6 km depois da Serra dos Lima, antes dos 14 km até Crisólia.
+      - key: crisolia
+        name: Crisólia
+        at_km: 36
+        story: Distrito de Ouro Fino. A cidade fica a 6 km daqui.
+      - key: ouro_fino
+        name: Ouro Fino
+        at_km: 42
+        story: Cidade do sul de Minas, a 74 km de Águas da Prata.
+
+  - key: ate_tocos_do_moji
+    name: Até Tocos do Moji
+    focus: Bastões e dias seguidos mais longos
+    inspired_by: Ouro Fino → Tocos do Moji
+    km: 48
+    rarity: rare
+    symbol: dois bastões de caminhada cruzados sobre morros
+    insignia_name: Fôlego de Serra
+    weeks:
+      - long_walk: 17,5 km, e 10 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: 5–6 kg
+        note: Longa com morros. Hora de começar com os bastões.
+        challenges:
+          long_walk: { km: 17.5 }
+          next_day_walk: { km: 10 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 19 km, e 10 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: 6 kg
+        note: "Meça a perda de suor: pese-se antes e depois da longa."
+        challenges:
+          long_walk: { km: 19 }
+          next_day_walk: { km: 10 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 21 km, e 12 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: 6–7 kg
+        note: Leve os bastões na longa e teste o lanche da viagem.
+        challenges:
+          long_walk: { km: 21 }
+          next_day_walk: { km: 12 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 15 km
+        short_walks: 2 de 45 min
+        load: 6–7 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves. Sexta-feira Santa em 26/3, Páscoa em 28/3."
+        challenges:
+          long_walk: { km: 15 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 11
+      name: O Mar de Morros
+      description: Dois dias seguidos somando 33 km.
+      kind: consecutive_days
+      days: 2
+      km: 33
+      load_kg: 0
+    landmarks:
+      - key: inconfidentes
+        name: Inconfidentes
+        at_km: 10
+        story: A primeira cidade depois de Ouro Fino, 10 km adiante.
+      - key: borda_da_mata
+        name: Borda da Mata
+        at_km: 30
+        story: Daqui até Paraisópolis faltam 80 km de mapa. Mais da metade do ramal ficou para trás.
+      - key: tocos_do_moji
+        name: Tocos do Moji
+        at_km: 48
+        story: Depois de 18 km desde Borda da Mata, faltam 62 km de mapa até Paraisópolis.
+
+  - key: ate_paraisopolis
+    name: Até Paraisópolis
+    focus: Subidas longas, ensaio geral e redução
+    inspired_by: Tocos do Moji → Paraisópolis
+    km: 62
+    rarity: rare
+    symbol: mochila pronta na porta, com a serra ao fundo
+    insignia_name: Ensaio Cumprido
+    weeks:
+      - long_walk: 23 km, e 15 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: peso real
+        note: Na longa, busque 600 m de subida e anote seu ritmo nela.
+        challenges:
+          long_walk: { km: 23 }
+          next_day_walk: { km: 15 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 25 km, e 18 km no dia seguinte
+        short_walks: 3 de 45 min
+        load: peso real
+        note: Na longa, busque de 800 a 1.000 m de subida.
+        challenges:
+          long_walk: { km: 25 }
+          next_day_walk: { km: 18 }
+          walks: { count: 3, min_minutes: 45 }
+      - long_walk: 26 km, e 20 km no dia seguinte
+        short_walks: 2 de 45 min
+        load: kit completo
+        note: Ensaio geral, com tudo como na viagem. É o último fim de semana duplo.
+        challenges:
+          long_walk: { km: 26 }
+          next_day_walk: { km: 20 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk: 15 km
+        short_walks: 2 de 45 min
+        load: peso real
+        light: true
+        note: Semana de redução, com 25% menos volume. Tiradentes na quarta, 21/4.
+        challenges:
+          long_walk: { km: 15 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk: 10 km
+        short_walks: 2 de 30 min
+        load: metade do peso
+        light: true
+        note: Longa leve na segunda, 26/4. Descanse no sábado, 1/5; domingo é dia de viagem.
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 30 }
+    boss:
+      week: 15
+      name: O Ensaio Geral
+      description: Dois dias seguidos somando 46 km.
+      kind: consecutive_days
+      days: 2
+      km: 46
+      load_kg: 0
+    landmarks:
+      - key: estiva
+        name: Estiva
+        at_km: 22
+        story: A 22 km de Tocos do Moji, no trecho mais longo desta fase.
+      - key: consolacao
+        name: Consolação
+        at_km: 41
+        story: A última cidade antes de Paraisópolis, que fica a 21 km.
+      - key: paraisopolis
+        name: Paraisópolis
+        at_km: 62
+        story: A 949 m de altitude. É aqui que se tira a credencial e é daqui que a viagem sai, em 3/5.

@@ -21,5 +21,17 @@
 - Celular e app Android: por enquanto, só PC.
 - Cobrar desnível nas semanas 13 a 15 pela subida que o Strava informa.
 
+### Arte provisória (trocar na etapa 4)
+Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/images/art/`:
+- `insignias/`: as 9 fases (`ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_paraisopolis`, `dia_luminosa`, `dia_campista`, `dia_campos_do_jordao`, `dia_pedrinhas`, `dia_aparecida`).
+- `bosses/`: `ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_paraisopolis`.
+- `stamps/`: os 16 marcos (`andradas`, `serra_dos_lima`, `barra`, `crisolia`, `ouro_fino`, `inconfidentes`, `borda_da_mata`, `tocos_do_moji`, `estiva`, `consolacao`, `paraisopolis`, `luminosa`, `campista`, `campos_do_jordao`, `pedrinhas`, `aparecida`).
+- As duas regiões ainda não têm arte de troféu: a tela Troféus mostra só o nome. `trophies/vento_austral.svg` ficou guardada, sem uso.
+- O fundo do menu, do mapa e da fase ainda é o das torres da Patagônia.
+
+### Conteúdo
+- Km entre as cidades da região 1: provisórios, a conferir nas planilhas da AACF (etapa 3). Algumas histórias dos marcos citam esses km e mudam junto.
+
 ## Ambiente
 - Os 14 testes de sistema dão erro antes de começar (`Selenium::WebDriver::Error::InvalidArgumentError: * is not a valid URL`, Chrome 159). Já acontece no `main`. Origem: construção, 2026-12-12.
+- `test/system/journey_flow_test.rb` e `test/system/map_test.rb` ainda citam fases do Vento Austral. Passar para o mundo de teste quando o ambiente voltar (começo da etapa 2).

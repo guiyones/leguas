@@ -40,8 +40,8 @@ class StairSessionTest < ActiveSupport::TestCase
 
   test "mudar os degraus esquece celebrações que deixaram de valer" do
     user = users(:viajante)
-    user.celebrations.create!(key: "inexistente")
+    user.celebrations.create!(key: "title:andarilho")
     user.update!(stair_steps: 60)
-    assert_not user.celebrations.exists?(key: "inexistente")
+    assert_not user.celebrations.exists?(key: "title:andarilho")
   end
 end

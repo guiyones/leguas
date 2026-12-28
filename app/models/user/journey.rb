@@ -25,10 +25,12 @@ class User::Journey
   def accomplished_missions = user.missions.accomplished.where(date: world.starts_on..)
 
   def progress_km(region)
-    @progress_km[region.key] ||= begin
-      walked_km = km_on(dates.select { it.between?(region.starts_on, region.ends_on || it) })
-      [ region.map_km(walked_km), region.km ].min
-    end
+    @progress_km[region.key] ||= [ region.map_km(walked_km(region)), region.km ].min
+  end
+
+  # Real km, walked in the region's dates.
+  def walked_km(region)
+    km_on(dates.select { it.between?(region.starts_on, region.ends_on || it) })
   end
 
   # When a region starts the traveler is at its beginning, having finished the one before or not.
@@ -113,8 +115,21 @@ class User::Journey
     @reached_milestones ||= world.milestones.select { reached?(it) }
   end
 
+  def region_completed?(region) = region.phases.all? { phase_completed?(it) }
+
+  # Bosses may fall after the region's dates, so the first day has no upper limit.
+  def region_begun_on(region)
+    dates.find { it >= region.starts_on }
+  end
+
+  # Nil when a phase has no boss: only bosses leave a date.
+  def region_completed_on(region)
+    defeats = region.phases.map { boss_defeated_on(it) }
+    defeats.max if defeats.all?
+  end
+
   def region_status(region)
-    if region.phases.all? { phase_completed?(it) }
+    if region_completed?(region)
       :completed
     elsif region == current_region
       :current
@@ -200,7 +215,7 @@ class User::Journey
       when :landmark then landmark_reached?(milestone.subject)
       when :boss then boss_appeared_on(milestone.subject).present?
       when :phase then phase_completed?(milestone.subject)
-      when :region then milestone.subject.phases.all? { phase_completed?(it) }
+      when :region then region_completed?(milestone.subject)
       end
     end
 end

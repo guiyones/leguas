@@ -49,6 +49,12 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "Menu · Léguas"
   end
 
+  test "a região atual embaixo do logo" do
+    get root_url
+
+    assert_select "header .eyebrow", text: "Região Alfa"
+  end
+
   test "cartão com nível e fase atual" do
     get root_url
 
@@ -57,7 +63,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=menu-card] img[alt=?][src*='art/avatar/portrait']", "Tião"
   end
 
-  test "paisagem do pôr do sol nas Três Torres" do
+  test "paisagem do pôr do sol na serra" do
     get root_url
 
     assert_select "img[alt=''][src*='art/scenes/menu']:not([role])"

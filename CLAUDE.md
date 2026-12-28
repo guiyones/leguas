@@ -1,6 +1,9 @@
 # Léguas
 
-Jogo de caminhada com visual pintado em SVG (Crepúsculo austral). Spec: `docs/superpowers/specs/2026-09-25-leguas-design.md`. Estilo: `STYLE.md`.
+Jogo de caminhada que acompanha o treino para o Caminho da Fé (viagem de 3 a 7/5/2027), com visual pintado em SVG (serra ao entardecer). Spec vigente: `docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md`. Estilo: `STYLE.md`.
+
+- Só PC. Nada de celular nem app Android por enquanto.
+- O jogo conta de 4/1/2027 em diante. Caminhadas anteriores ficam no histórico, sem XP nem posição.
 
 - Rails 8 + SQLite + Hotwire + Tailwind 4. JS em `app/frontend/`.
 - Conteúdo do mundo em `config/world/*.yml`, arte em SVG em `app/assets/images/art/`. Nada disso vai pro banco.

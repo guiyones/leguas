@@ -2,9 +2,9 @@ require "test_helper"
 
 class SceneHelperTest < ActionView::TestCase
   test "seis paletas distintas" do
-    palettes = World.current.regions.first.phases.map { scene_palette(it) }
+    phase = Data.define(:number)
+    palettes = (1..6).map { scene_palette(phase.new(number: it)) }
 
-    assert_equal 6, palettes.size
     assert_equal 6, palettes.uniq.size
   end
 

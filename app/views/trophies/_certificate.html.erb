@@ -1,0 +1,13 @@
+<div class="panel text-center" role="group" data-testid="certificate" aria-label="Certificado de <%= region.name %>">
+  <p class="eyebrow">Certificado</p>
+  <p class="font-display text-gold text-xl mt-1"><%= Current.user.name %></p>
+  <p class="caption">completou</p>
+  <p class="font-display text-lg"><%= region.name %></p>
+  <%= stat journey.walked_km(region), unit: "km" %>
+  <p class="caption mt-1">
+    De <%= trophy_short_date journey.region_begun_on(region) %>
+    <% if completed_on = journey.region_completed_on(region) %>
+      a <%= trophy_short_date completed_on %>
+    <% end %>
+  </p>
+</div>

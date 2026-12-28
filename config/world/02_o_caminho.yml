@@ -1,0 +1,77 @@
+# A viagem: de 3 a 7/5/2027, um dia por fase, cada km caminhado é um km no mapa.
+# Chefes e dicas de cada dia entram na etapa da viagem.
+key: o_caminho
+name: O Caminho
+inspired_by: Caminho da Fé, de Paraisópolis a Aparecida
+trophy_name: Santuário de Aparecida
+starts_on: 2027-05-03
+phases:
+  - key: dia_luminosa
+    name: Dia de Luminosa
+    focus: Segunda, 3/5, sobe e desce por estrada de terra
+    inspired_by: Paraisópolis → Luminosa
+    km: 24
+    rarity: rare
+    symbol: estrada de terra entre dois morros
+    insignia_name: Ida e Volta a Minas
+    landmarks:
+      - key: luminosa
+        name: Luminosa
+        at_km: 24
+        story: Distrito de Brazópolis. O caminho entra em São Paulo por Canta Galo e volta a Minas aqui.
+
+  - key: dia_campista
+    name: Dia da Serra
+    focus: Terça, 4/5, a subida da Serra da Luminosa
+    inspired_by: Luminosa → Campista
+    km: 20
+    rarity: rare
+    symbol: estrada em zigue-zague subindo a serra
+    insignia_name: Teto do Caminho
+    landmarks:
+      - key: campista
+        name: Campista
+        at_km: 20
+        story: A 1.820 m de altitude, o ponto mais alto de todo o Caminho da Fé.
+
+  - key: dia_campos_do_jordao
+    name: Dia de Campos
+    focus: Quarta, 5/5, um dia curto entre a serra e a descida
+    inspired_by: Campista → Campos do Jordão
+    km: 14
+    rarity: rare
+    symbol: araucária ao amanhecer
+    insignia_name: Alto da Mantiqueira
+    landmarks:
+      - key: campos_do_jordao
+        name: Campos do Jordão
+        at_km: 14
+        story: O fim do dia mais curto da viagem, 14 km depois de Campista.
+
+  - key: dia_pedrinhas
+    name: A Grande Descida
+    focus: Quinta, 6/5, do Horto ao Vale do Paraíba
+    inspired_by: Horto de Campos do Jordão → Pedrinhas
+    km: 28
+    rarity: rare
+    symbol: estrada descendo da serra para o vale
+    insignia_name: Vale do Paraíba
+    landmarks:
+      - key: pedrinhas
+        name: Pedrinhas
+        at_km: 28
+        story: O pé da serra, depois de um dia com cerca de 1.430 m de descida.
+
+  - key: dia_aparecida
+    name: Dia da Chegada
+    focus: Sexta, 7/5, quase plano até a Basílica
+    inspired_by: Pedrinhas → Aparecida
+    km: 20
+    rarity: legendary
+    symbol: a Basílica de Aparecida ao meio-dia
+    insignia_name: Cinco Dias a Pé
+    landmarks:
+      - key: aparecida
+        name: Aparecida
+        at_km: 20
+        story: A Basílica, a 580 m de altitude. Aqui terminam os cinco dias desde Paraisópolis.
