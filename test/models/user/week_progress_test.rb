@@ -205,10 +205,10 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     walks.each { |missing| assert_not progress(@week2, walks: walks - [ missing ], stair_sessions: stairs).conquered? }
   end
 
-  test "semana sem desafios nunca fica completa" do
+  test "semana sem desafios nunca é conquistada" do
     week = World::Week.new({}, number: 1, region_number: 1, phase: @phase)
 
-    assert_not progress(week).complete?
+    assert_not progress(week).conquered?
     assert_equal 0, progress(week).xp
   end
 

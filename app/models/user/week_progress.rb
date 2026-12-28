@@ -51,11 +51,9 @@ class User::WeekProgress
     done(challenge) >= (challenge.count || 1)
   end
 
-  def complete?
+  def conquered?
     week.challenges.any? && week.challenges.all? { done?(it) }
   end
-
-  def conquered? = complete?
 
   def xp
     week.challenges.sum { done(it) * self.class.xp_per(it) } + (conquered? ? COMPLETE_XP : 0)
