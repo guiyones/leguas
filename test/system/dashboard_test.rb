@@ -5,6 +5,9 @@ class DashboardTest < ApplicationSystemTestCase
 
   setup { sign_in_at Date.new(2027, 1, 6) }
 
+  # O tamanho emulado fica no navegador e valeria para os testes seguintes.
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+
   [ [ 1366, 768 ], [ 1920, 1080 ] ].each do |width, height|
     test "em #{width}x#{height} os quatro blocos aparecem sem rolagem horizontal, com a semana acima da dobra" do
       resize_viewport width, height
