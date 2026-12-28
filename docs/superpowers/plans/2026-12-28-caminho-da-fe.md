@@ -403,11 +403,32 @@ Decisão do Guilherme em 2026-12-28: "deixa Consolação então, que eu quero an
 
 Quando: de preferência antes de 4/1, quando o jogo começa a contar, porque a posição no mapa é calculada da escala do treino e mudaria de lugar depois.
 
-- [ ] **3c.1 Desenho curto:** decidir com ele onde o treino termina no mapa (hoje, em Paraisópolis, no km 182; Consolação fica no km 161) e como fica a escala dos 520 km.
-- [ ] **3c.2 Mundo:** dia novo na região 2, com data, km, dicas e fontes; datas da viagem a partir de 2/5; textos que citam Paraisópolis como largada, a credencial, a noite de 2/5, "cinco dias" e a nota da semana 17; contagem de dias para a largada; barra da viagem no painel (127 km).
-- [ ] **3c.3 Arte e jogo:** insígnia provisória do dia novo, enquanto a etapa 3b não tira as insígnias.
-- [ ] **3c.4 Documentos:** spec, `CLAUDE.md` ("viagem de 3 a 7/5/2027") e etapa 7 passam a dizer 2 a 7/5, em 6 dias.
-- [ ] Testes e roteiro de teste definidos em 3c.1.
+**Desenho (3c.1), decidido em 2026-12-28.** Ele escolheu a opção A ("pode ser A"): o treino termina em Consolação, na semana 17, e a viagem sai dali. A opção B, terminar em Paraisópolis e voltar para Consolação na largada, repetia o trecho no mapa.
+
+- Região 1, "Rumo a Consolação": 161 km de mapa (fases em 30, 72, 120 e 161). Os 520 km planejados ficam.
+- Região 2: começa em 2/5, com 6 dias (21, 24, 20, 14, 28 e 20 km, 127 no total). O dia novo é "Dia de Paraisópolis".
+- A viagem começa num domingo: só a região com semanas de treino precisa começar na segunda.
+- A semana 17 vai de 26/4 a 1/5. O domingo 2/5 já conta para a viagem, e os desafios da semana não mudam.
+- As dicas de dormir em Consolação (sábado 1/5) entram no treino; as de Paraisópolis passam para o dia 1, com apoio e relevo.
+- Chaves novas: região `rumo_a_consolacao`, fase `ate_consolacao`, fase `dia_paraisopolis`. Pode trocar porque nada do jogo começa antes de 4/1.
+- Insígnia do dia novo: provisória, repetida como as outras da viagem, até a etapa 3b.
+
+- [x] **3c.2 Regra do calendário**, com teste.
+- [x] **3c.3 Mundo**, arte provisória, fontes e testes de conteúdo.
+- [x] **3c.4 Documentos:** spec, `CLAUDE.md` e a etapa 7.
+- [ ] **3c.5** Revisão, correções e cartões.
+
+**Roteiro de teste** (tudo na tela do Painel):
+1. Olhe a contagem para a largada, no alto.
+   Esperado: a largada é em "dom 2/5".
+2. No quadro do mapa à direita, veja o fim da lista e clique em Consolação.
+   Esperado: "chegada na semana 17, largada em 2/5", com a credencial e onde dormir no sábado 1/5.
+3. Clique em Paraisópolis.
+   Esperado: "dom 2/5, 21 km", com a Verissimu's em destaque, o apoio no trecho e o relevo.
+4. Olhe a última barra do quadro das 17 semanas.
+   Esperado: "127 km" e "viagem, 2/5 a 7/5".
+5. Controle: olhe a semana 1 e as cidades depois de Paraisópolis.
+   Esperado: longa de 10 km e 2 caminhadas de 45 min; Luminosa continua "seg 3/5, 24 km" e Aparecida "sex 7/5, 20 km".
 
 ---
 
@@ -417,7 +438,7 @@ A arte é decisão dele. Antes de produzir, a skill `superpowers:brainstorming` 
 
 - [ ] **4.1 Proposta:** um mockup com 1 insígnia, 2 carimbos de cidade, 1 chefe e o selo da semana, no estilo de `docs/superpowers/specs/2026-10-21-visual-crepusculo-austral-design.md`, com tema do Caminho (seta amarela, serra, Basílica). Mande o link e espere o ok.
 - [ ] **4.2 Produção:** com o ok, os SVG definitivos no lugar das cópias provisórias da Tarefa 1.5: 9 insígnias (4 fases do treino e 5 dias), 4 chefes, 16 carimbos de cidade, e os dois troféus (placa com 4 encaixes para o treino e com 5 para a viagem), com as insígnias que faltam em silhueta. `TrophiesHelper::SLOT_CENTERS` passa a ser por troféu. O teste "toda chave tem arte" já existe; acrescente um que proíbe dois arquivos idênticos (pega cópia provisória esquecida).
-- [ ] **4.3 Comemorações:** revise os textos de `app/views/celebrations/*` para o mundo novo (semana com carimbo, chefe, fase, chegada a Paraisópolis).
+- [ ] **4.3 Comemorações:** revise os textos de `app/views/celebrations/*` para o mundo novo (semana com carimbo, chefe, fase, chegada a Consolação).
 - [ ] Commit e push por lote.
 
 **Roteiro de teste (etapa 4):**

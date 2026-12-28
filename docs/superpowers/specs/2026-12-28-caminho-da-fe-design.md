@@ -2,6 +2,11 @@
 
 Data: 2026-12-28. Substitui o conteúdo do mundo atual (Trilha do Vento Austral) e muda o relógio do jogo. A lógica de fases, desafios, carimbos, chefes, marcos e insígnias continua.
 
+> **Mudança em 2026-12-28 (etapa 3c do plano): a largada passou de Paraisópolis para Consolação.** Vale o que está aqui onde o texto abaixo disser outra coisa:
+> - A viagem vai de domingo 2/5 a 7/5/2027: Consolação → Paraisópolis (21 km) e depois os cinco dias de antes, 127 km em 6 dias. São 6 fases na região 2, que começa em 2027-05-02.
+> - O treino termina em Consolação: a região 1 é "Rumo a Consolação", com 161 km de mapa, e a fase 4 vai até o km 161. Os 520 km planejados ficam.
+> - A semana 17 vai de 26/4 a 1/5; o domingo 2/5 já é da viagem.
+
 ## Para que serve
 
 O Guilherme vai fazer a pé o Caminho da Fé, de Paraisópolis (MG) a Aparecida (SP), de 3 a 7/5/2027. O treino tem 17 semanas, de 4/1 a 2/5/2027, e está descrito em `~/Projects/reports/Caminho da Fé Paraisópolis Aparecida.md`, seção "Dezessete semanas levam a caminhada longa de 10 para 28 km".
