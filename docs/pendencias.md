@@ -36,6 +36,10 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 - Etapa 7 (origem: km oficiais, 2026-12-28): a Planilha 21 da AACF dá 25, 21 e 14 km nos três primeiros dias da viagem; o jogo usa 24, 20 e 14, o menor da faixa. Decidir na spec da viagem se segue a planilha ou o menor da faixa.
 - Etapa 7 (origem: revisão de 2026-12-28): em 3/5 o Mapa passa a desenhar só a viagem, e um chefe do treino não vencido some dele.
 
+### Viagem, para o Guilherme confirmar antes de reservar
+- Transporte até Consolação no sábado 1/5 (feriado): a AACF cita só a Auto Viação Cambuí, e não achamos horários. Alternativa: ônibus até Paraisópolis e táxi de lá, a combinar com a pousada (origem: largada em Consolação, 2026-12-28).
+- Horário do Santo Sabor, em Consolação, para tirar a credencial no sábado 1/5 ou no domingo cedo.
+
 ### Redesenho (etapa 3b)
 - A tela Mapa só mostra a região atual (hoje, o treino), então as cidades da viagem, como Luminosa, não aparecem nela antes de 3/5; só no painel. O usuário procurou Luminosa ali e não achou (origem: roteiro da etapa 3, 2026-12-28). No mockup da tela nova, mostrar o caminho inteiro, até Aparecida.
 

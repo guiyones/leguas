@@ -392,6 +392,25 @@ O que muda nas etapas seguintes depende dessa spec: a etapa 4 (arte) perde o que
 
 ---
 
+# Etapa 3c: largada em Consolação
+
+Decisão do Guilherme em 2026-12-28: "deixa Consolação então, que eu quero andar um pouco mais". A viagem passa de 106 km em 5 dias para 127 km em 6 dias. Nada foi mudado no app ainda.
+
+- **Sábado 1/5 (feriado):** viagem até Consolação e noite lá. A credencial sai no Santo Sabor, em Consolação (ligar antes; a página da AACF não dá horário).
+- **Domingo 2/5:** Consolação a Paraisópolis, 21 km. É o novo primeiro dia; a noite em Paraisópolis já estava prevista.
+- **Segunda 3/5 a sexta 7/5:** iguais (24, 20, 14, 28 e 20 km), com chegada em Aparecida em 7/5.
+- **Treino:** as 17 semanas ficam iguais. Na última, o descanso passa de sábado 1/5 para sexta 30/4. A subida da serra, na terça, vira o terceiro dia seguido.
+
+Quando: de preferência antes de 4/1, quando o jogo começa a contar, porque a posição no mapa é calculada da escala do treino e mudaria de lugar depois.
+
+- [ ] **3c.1 Desenho curto:** decidir com ele onde o treino termina no mapa (hoje, em Paraisópolis, no km 182; Consolação fica no km 161) e como fica a escala dos 520 km.
+- [ ] **3c.2 Mundo:** dia novo na região 2, com data, km, dicas e fontes; datas da viagem a partir de 2/5; textos que citam Paraisópolis como largada, a credencial, a noite de 2/5, "cinco dias" e a nota da semana 17; contagem de dias para a largada; barra da viagem no painel (127 km).
+- [ ] **3c.3 Arte e jogo:** insígnia provisória do dia novo, enquanto a etapa 3b não tira as insígnias.
+- [ ] **3c.4 Documentos:** spec, `CLAUDE.md` ("viagem de 3 a 7/5/2027") e etapa 7 passam a dizer 2 a 7/5, em 6 dias.
+- [ ] Testes e roteiro de teste definidos em 3c.1.
+
+---
+
 # Etapa 4: arte nova (enquanto ele não assina o Strava)
 
 A arte é decisão dele. Antes de produzir, a skill `superpowers:brainstorming` com mockup renderizado (regra dele: imagem de verdade, com link).
