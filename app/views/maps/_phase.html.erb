@@ -66,22 +66,20 @@
       <ul class="flex flex-col gap-2">
         <% phase.landmarks.each do |landmark| %>
           <li class="flex items-start gap-2" data-landmark="<%= landmark.key %>">
-            <% if journey.landmark_reached?(landmark) %>
+            <% reached = journey.landmark_reached?(landmark) %>
+            <% if reached %>
               <%= art_tag :stamps, landmark.key, label: "Carimbo #{landmark.name}", size: 40, class: "shrink-0" %>
-              <div>
-                <p><%= landmark.name %></p>
-                <p class="caption"><%= landmark.story %></p>
-              </div>
             <% else %>
               <span class="stamp-unknown" aria-hidden="true">?</span>
-              <div>
-                <p>
-                  <span class="sr-only">Marco ainda não alcançado,</span>
-                  <%= landmark.name %> <span class="caption">· km <%= format_number landmark.at_km %> no mapa</span>
-                </p>
-                <p class="caption"><%= landmark.story %></p>
-              </div>
             <% end %>
+            <div>
+              <p>
+                <%= tag.span "Marco ainda não alcançado,", class: "sr-only" unless reached %>
+                <%= landmark.name %>
+                <%= tag.span "· km #{format_number landmark.at_km} no mapa", class: "caption" unless reached %>
+              </p>
+              <p class="caption"><%= landmark.story %></p>
+            </div>
           </li>
         <% end %>
       </ul>
