@@ -1,5 +1,5 @@
 # Revisão guiada: docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md
-hash: 3cf3250ded993020d51307d0697dbe4989ef689a
+hash: 0c538d7d7e6687d37cc5dc03e8e311af34c31fbe
 leitor: 2026-12-28
 atualizado: 2026-12-28 11:53
 

@@ -147,7 +147,7 @@ O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai n
 - Saem do `User::Journey` a trava no fim da fase e os km guardados. Os tipos de chefe de escada saem.
 Por que mudar: com a trava de hoje, um chefe perdido seguraria o viajante e todos os chefes seguintes, e o chefe com km fixo cobraria mais do que a regra dos 30 dias permite.
 
-**Comemorações antigas.** Hoje, a cada caminhada salva, o Léguas apaga as comemorações cuja chave não está na jornada atual (`User::Celebrations`). Com o mundo trocado isso apagaria as do Vento Austral. A limpeza passa a apagar só chaves que existem no mundo atual.
+**Comemorações antigas.** Hoje, a cada caminhada salva, o Léguas apaga as comemorações cuja chave não está na jornada atual (`User::Celebrations`). Com o mundo trocado isso apagaria as do Vento Austral. A limpeza passa a apagar só chaves que existem no mundo atual. Os títulos de nível são a exceção: valem em qualquer mundo, então com o jogo zerado eles voltam a ser comemorados quando forem reconquistados.
 
 **XP e nível.** Como hoje, menos o que saiu: 10 XP por km real, marcos, fases, desafios da semana e carimbo. Saem o XP de escada e o da missão do dia. Tudo zerado em 4/1.
 

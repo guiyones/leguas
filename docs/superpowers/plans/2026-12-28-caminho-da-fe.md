@@ -63,15 +63,15 @@ Começa no commit atual da branch. Ao fim, a página da Fase de hoje mostra a se
 **Interfaces (Produces):**
 - YAML da região: chaves novas `starts_on` (data ISO, obrigatória, tem de ser segunda-feira) e `planned_km` (opcional).
 - YAML da semana: sai `km`. Ficam `short_walks`, `long_walk`, `load` (textos), entra `note` (texto livre de lembrete) e `light: true` para semana de alívio. `challenges` aceita `walks`, `long_walk`, `next_day_walk: { km: }` e ainda `stairs` (sai na etapa 6).
-- YAML do chefe: chave nova `week` (número da semana na região, obrigatória quando a fase tem semanas).
+- YAML do chefe: chave nova `week` (número da semana na região). Obrigatória quando a fase tem semanas; em fase sem semanas não se usa, e o chefe aparece no `starts_on` da região (vale para o Beta de teste e para a viagem, na etapa 7).
 - `World::Region#starts_on -> Date`, `#planned_km -> BigDecimal | nil`, `#scale -> BigDecimal` (`km / planned_km`, ou `1` sem `planned_km`), `#weeks -> [World::Week]` (todas as das fases, em ordem), `#ends_on -> Date | nil` (véspera do `starts_on` da próxima região).
 - `World#starts_on -> Date` (da primeira região), `#region_on(date) -> World::Region | nil` (a última região com `starts_on <= date`; `nil` antes do começo), `#week_on(date) -> World::Week | nil`.
 - `World::Week#number` (dentro da fase, como hoje), `#region_number` (1 a 17 na região), `#starts_on`, `#ends_on` (`starts_on + 6`), `#covers?(date)`, `#light?` (do YAML), `#boss?` (o chefe da fase tem `week == region_number`), `#note`. Saem `km`, `start_km`, `end_km`, `landmark`.
-- `World::Boss#week -> Integer | nil`, `#appears_on -> Date | nil` (segunda da semana dele).
+- `World::Boss#week -> Integer | nil`, `#appears_on -> Date` (segunda da semana dele; sem `week`, o `starts_on` da região).
 - `World::Challenge::KINDS = %i[ long_walk next_day_walk walks stairs ]`; `label` de `next_day_walk`: `"No dia seguinte, #{km} km"`.
 - `World::Phase`: sai a validação `weeks.sum == km`. `km` continua sendo km de mapa.
 
-- [ ] **Step 1:** Reescreva `test/world/01_alpha.yml` e `02_beta.yml` no formato novo. Alpha: `starts_on: 2030-01-07`, `planned_km: 60`, fases `a1` (10 km, sem semanas, sem chefe) e `a2` (20 km, 4 semanas, chefe `distance` 12 km com `week: 3`; semana 2 com `next_day_walk: { km: 2 }`; semana 4 com `light: true`). Beta: `starts_on: 2030-02-04`, sem `planned_km`. Mantenha chaves e marcos que os outros testes usam.
+- [ ] **Step 1:** Reescreva `test/world/01_alpha.yml` e `02_beta.yml` no formato novo. Alpha: `starts_on: 2030-01-07`, `planned_km: 60`, fases `a1` (10 km, sem semanas, sem chefe) e `a2` (20 km, 4 semanas, chefe `distance` 12 km com `week: 3`; semana 2 com `next_day_walk: { km: 2 }`; semana 4 com `light: true`). Beta: `starts_on: 2030-02-04`, sem `planned_km`, sem semanas; os dois chefes ficam, sem `week`. Mantenha chaves e marcos que os outros testes usam.
 - [ ] **Step 2:** Testes que falham, em `world_test.rb` e `world/week_test.rb`:
 
 ```ruby
@@ -110,7 +110,7 @@ end
 ```
 
 - [ ] **Step 3:** `bin/rails test test/models/world_test.rb test/models/world` → falha.
-- [ ] **Step 4:** Implemente as interfaces acima. `World` valida que os `starts_on` das regiões estão em ordem crescente. `World::Boss` valida `week` entre 1 e o número de semanas da região.
+- [ ] **Step 4:** Implemente as interfaces acima. `World` valida que os `starts_on` das regiões estão em ordem crescente. `World::Boss` valida: fase com semanas exige `week` entre 1 e o número de semanas da região; fase sem semanas não aceita `week`.
 - [ ] **Step 5:** Os mesmos testes passam. Os testes de `Journey` e de telas ainda vão quebrar: é esperado até a Tarefa 1.3.
 - [ ] **Step 6:** Commit e push: `feat: mundo com semanas por data, escala e chefe com semana`.
 
@@ -143,7 +143,7 @@ test "caminhada do próprio dia da segunda não entra na janela"
 ```
 Cada teste afirma `suggestion.km`, e os dois últimos também `next_day_km` e a janela.
 
-- [ ] **Step 2:** Rode e veja falhar. **Step 3:** Implemente. Arredondamento: `(valor * 2).round / 2`. **Step 4:** Passa.
+- [ ] **Step 2:** Rode e veja falhar. **Step 3:** Implemente. Arredondamento para 0,5: `(valor * 2).round / BigDecimal(2)` (dividir por inteiro truncaria). **Step 4:** Passa.
 - [ ] **Step 5:** Commit e push: `feat: longa sugerida pela mais longa dos últimos 30 dias`.
 
 ### Tarefa 1.3: jornada por data, chefes sem trava
@@ -163,8 +163,8 @@ Cada teste afirma `suggestion.km`, e os dois últimos também `next_day_km` e a 
 - Marco alcançado: pelo `progress_km` da região dele, não por `position_km` (o salto de 3/5 não carimba cidades puladas).
 - `week_progress(week)`: caminhadas das datas da semana + `User::LongWalkSuggestion`.
 - `xp`: como hoje, mas missões e escada contam só de `world.starts_on` em diante.
-- Saem: `banked_km`, `landmark_conquered?`, o `gate` do replay, `week_at`. Remova os usos nas views (`journals/show`, `maps/_phase`, `phases/*`, `maps_helper`): onde havia carimbo dourado fica o carimbo comum; onde havia "km guardados" não fica nada.
-- `test_helper`: `travel_whole_world` passa a viajar no tempo por data (uma caminhada por dia a partir de `world.starts_on`), e `walk_on` aceita `on:` (data absoluta) além de `days_ago`.
+- Saem: `banked_km`, `landmark_conquered?`, o `gate` do replay, `week_at`. Remova os usos em `journals/show`, `maps/_phase`, `phases/*`, `maps_helper`, `celebrations/_week.html.erb` (que chama `week.landmark`: passa a falar da semana e das datas) e `app/models/strava/game_line.rb` (tire a parte do marco da semana; o arquivo todo sai na etapa 5). Onde havia carimbo dourado fica o carimbo comum; onde havia "km guardados" não fica nada.
+- `test_helper`: `travel_whole_world` passa a viajar no tempo por data (uma caminhada por dia a partir de `world.starts_on`), derruba cada chefe depois que ele aparece e aguenta fase sem chefe (as da região 2 real não têm). `walk_on` aceita `on:` (data absoluta) além de `days_ago`.
 
 - [ ] **Step 1:** Testes que falham (mundo de teste; `travel_to` para cada cenário):
 
@@ -213,6 +213,11 @@ test "desafio de longa usa a sugerida quando ela é menor que o plano"
 ```
 - [ ] **Step 2:** Falha. **Step 3:** Implemente.
 - [ ] **Step 4:** Tela da Fase (`_challenges`): cabeçalho `Semana <region_number> de <total da região> · <d/m> a <d/m>`; antes do começo, `começa em 4/1`; em semana de alívio, `· alívio`. Linha da longa: `Longa de <sugerida> km`; quando `capped?`, legenda `plano: <planejada> km; sugerida pela sua mais longa do mês`. Abaixo dos desafios: `Mochila: <load>` e o `note` da semana. Teste de controller afirma esses textos para a semana 1 do mundo de teste.
+- [ ] **Step 4b:** O chefe na Fase (`phases/show.html.erb`, `_boss.html.erb`, `_scene.html.erb`). Hoje o painel do chefe só aparece quando não há semana, e os textos falam em km até o chefe. Passa a ser: os desafios da semana aparecem sempre que há semana, e o chefe da fase aparece junto, conforme o estado:
+  - `:hidden`: uma linha, `O chefe desta fase aparece na semana <N>, em <d/m>`.
+  - `:waiting`: o painel do chefe com nome e feito, sem prazo. Se o feito está acima do que a semana pede, o aviso da spec: `O chefe pede <feito>; sua longa sugerida ainda é <km> km. Ele espera.` Condição: chefe `distance` com `boss.km > suggestion.km`; chefe `consecutive_days` com `boss.km > suggestion.km + (suggestion.next_day_km || 0)`. Sem semana atual (ou semana sem longa), sem aviso.
+  - `:defeated`: `Chefe vencido em <d/m>`.
+  Saem os textos "O chefe da fase aparece em X km", o "km X" do ponto do chefe na cena e o uso de `banked_km`. Exponha a condição do aviso num método só (`User::Journey#boss_out_of_reach?(phase)`), que o painel da etapa 2 reusa. Testes de controller: um por estado, mais o do aviso.
 - [ ] **Step 5:** Passa. Commit e push: `feat: desafios da semana por data, com longa sugerida`.
 
 ### Tarefa 1.5: conteúdo do Caminho da Fé, jogo zerado
@@ -264,6 +269,8 @@ test "salvar caminhada não apaga comemoração de outro mundo" do
 end
 ```
 Implemente: `forget_unreached_celebrations` só apaga chaves que `Achievement.find(key)` resolve no mundo atual.
+Títulos (`title:*`) são a exceção combinada: valem em qualquer mundo, então com o jogo zerado a marca de "já comemorado" deles é apagada e o título volta a ser comemorado quando for reconquistado. Acrescente o caso ao teste (`title:` não alcançado é apagado) e um comentário de uma linha no método.
+- [ ] **Step 4c:** Troféus (`trophies/show.html.erb`, `_trophy.html.erb`, `trophies_helper.rb`, `trophies_controller.rb`). A tela está presa ao Vento Austral (nome fixo, placa com 6 encaixes, "Troféu das Três Torres"). Até a arte nova (etapa 4): um bloco por região, com o título `region.trophy_name`; a placa em SVG com encaixes não é desenhada; a lista de insígnias mostra todas as fases da região, as conquistadas com a arte e a data (`boss_defeated_on`, omitida em fase sem chefe) e as outras como "ainda não conquistada"; o certificado usa `region.name` e só aparece para região concluída. `art/trophies/vento_austral.svg` fica no lugar, sem uso. Testes de controller: a página abre com 9 fases, com fase sem chefe concluída e sem nenhuma insígnia.
 - [ ] **Step 5:** `bin/rails test` inteiro verde. Atualize o `CLAUDE.md` do projeto (spec vigente, "só PC", "o jogo conta de 4/1/2027").
 - [ ] **Step 6:** Commit e push: `feat: mundo do Caminho da Fé com as 17 semanas do plano`.
 
@@ -273,11 +280,11 @@ Implemente: `forget_unreached_celebrations` só apaga chaves que `Achievement.fi
 2. Olhe o nível e o XP no topo.
    Esperado: nível inicial e 0 XP, mesmo com as caminhadas antigas no histórico.
 3. Abra o Mapa.
-   Esperado: as cidades reais, de Águas da Prata a Paraisópolis, e depois Luminosa até Aparecida; o viajante no começo.
+   Esperado: a região "Rumo a Paraisópolis" com as 4 fases e o viajante no começo. (A lista de cidades, de Águas da Prata até Aparecida, vem no painel, na etapa 2.)
 4. Registre uma caminhada de hoje pela tela antiga (por exemplo 5 km) e volte à Fase.
    Esperado: ela aparece no Histórico, mas XP e posição continuam em zero, porque o jogo só conta de 4/1.
 5. Controle: abra Troféus, Diário e Histórico.
-   Esperado: abrem sem erro; as caminhadas antigas continuam no Histórico.
+   Esperado: abrem sem erro. Troféus mostra as duas regiões com as insígnias ainda não conquistadas; as caminhadas antigas continuam no Histórico.
 
 ---
 
@@ -304,6 +311,8 @@ Implemente: `forget_unreached_celebrations` só apaga chaves que `Achievement.fi
 - Mapa: todos os marcos das duas regiões em lista; o próximo marco e os já alcançados marcados; `Você andou X km` com os km reais (`journey.total_km`); a região 2 com a data de cada dia.
 - 17 semanas: uma coluna por semana com a longa do plano (altura proporcional), alívio em tom escuro, semana de chefe marcada, semana atual com contorno, selo nas que têm carimbo; no fim, a coluna da viagem.
 - `data-controller="strava-sync"` na página, como na Fase, e tire-o do Menu e da Fase para não buscar duas vezes.
+- Depois de conectar, desconectar ou "Buscar agora", o usuário volta ao painel: troque `menu_path` por `root_path` em `strava/syncs_controller.rb`, `strava/authorizations_controller.rb` e `strava/connections_controller.rb`, e nos testes deles.
+- Aviso do chefe fora de alcance (Tarefa 1.4, Step 4b) também no bloco Semana.
 
 - [ ] **Step 1:** Testes de controller que falham (mundo de teste, `travel_to`):
 
@@ -316,6 +325,8 @@ test "mostra a caminhada no dia certo"                 # caminhada de 5,2 km na 
 test "conta os dias para a largada"                    # 2030-01-16 → "Faltam 19 dias" (até 2030-02-04)
 test "avisa quando a longa foi reduzida"               # cenário capped → "plano: … km"
 test "sem Strava ligado mostra o botão de conectar"
+test "Buscar agora volta para o painel"                # post strava_sync_path(force: 1) → redirect root_path
+test "avisa quando o chefe está acima da longa sugerida"
 ```
 - [ ] **Step 2:** Falha. **Step 3:** Implemente. O controller só monta `@journey`, `@week`, `@week_progress`; contas de apresentação ficam no helper. **Step 4:** Passa.
 - [ ] **Step 5:** Teste de sistema: em 1366×768 e 1920×1080, os quatro blocos aparecem sem rolagem horizontal e a Semana fica acima da dobra. (Se a Tarefa 2.0 não resolveu o ambiente, pule e registre.)
@@ -329,8 +340,9 @@ test "sem Strava ligado mostra o botão de conectar"
    Esperado: "Semana 1 de 17", os desafios da semana e, embaixo, os sete dias de segunda a domingo.
 3. Olhe a direita e a faixa de baixo.
    Esperado: a lista de cidades até Paraisópolis e depois até Aparecida; 17 barras com a longa de cada semana, com as de alívio e as de chefe diferentes das outras.
-4. A partir de 4/1: registre pela tela antiga uma caminhada de 50 min e volte ao painel.
+4. Só a partir de 4/1 (antes disso o jogo não conta a caminhada): registre pela tela antiga uma caminhada de 50 min e volte ao painel.
    Esperado: ela aparece no dia certo e "caminhadas da semana" passa a 1 de 2.
+   Se a etapa terminar antes de 4/1, este passo fica pendente e não segura a etapa 3; ele é feito no primeiro treino. Até lá, os testes automáticos cobrem a marcação.
 5. Controle: clique em Fase, Mapa, Diário e Troféus pelos links do topo.
    Esperado: todas abrem como antes.
 
@@ -345,14 +357,14 @@ test "sem Strava ligado mostra o botão de conectar"
 - [ ] Confira os trechos de Águas da Prata a Paraisópolis na planilha oficial mais recente da AACF (Planilha 15, Ramal Principal Águas da Prata, edição 19.0, de 30/9/2026, em caminhodafe.com.br) e os de Paraisópolis a Aparecida na Planilha 21 (edição 19.2). Corrija `km` e `at_km` no YAML. Se o total da região 1 mudar, ajuste os testes de conteúdo; as fases continuam terminando em Andradas, Ouro Fino, Tocos do Moji e Paraisópolis.
 - [ ] Escreva a `story` de cada marco da região 1 (2 a 3 frases, fato real, com a fonte anotada em `docs/fontes-do-mundo.md`: marco, fato, link). Nada inventado: sem fonte, a história fala só do trecho (distância, relevo).
 - [ ] Marcos da região 2: acrescente os campos `sleep`, `support` e `altitude` (textos curtos) com o que o relatório traz nas seções "Terça é o dia da serra…" e "Luminosa, Campista e a sexta em Aparecida lotam primeiro". `World::Landmark` ganha os três leitores (opcionais).
-- [ ] Painel e Mapa mostram a história do próximo marco e, nos marcos da região 2, as três dicas.
+- [ ] Painel: cada cidade da lista abre a história dela e, nas da região 2, as três dicas; o próximo marco mostra uma linha da história sem clicar. Mapa (`maps/_phase.html.erb`): marco não alcançado deixa de aparecer como "???" e mostra nome e história, sem o carimbo. A página do Mapa continua desenhando só a região atual.
 - [ ] Testes: todo marco tem `story`; todo marco da região 2 tem `sleep` e `support`; as telas mostram a dica de Luminosa.
 - [ ] Commit e push: `feat: mapa com km oficiais, histórias e dicas do Caminho`.
 
 **Roteiro de teste (etapa 3):**
-1. Abra o Mapa.
-   Esperado: as cidades com os km conferidos, e um texto de história em cada uma.
-2. Clique ou passe em Luminosa.
+1. No painel, olhe a lista de cidades e clique em Andradas.
+   Esperado: os km conferidos e a história da cidade. No Mapa, ao abrir uma fase, as cidades dela aparecem com nome e história (hoje as não alcançadas aparecem como "???"; passam a aparecer com nome, e só o carimbo fica para quando ele chegar).
+2. No painel, na lista de cidades, clique em Luminosa.
    Esperado: onde dormir, o trecho sem apoio e a altitude, como no relatório.
 3. No painel, olhe o bloco do mapa.
    Esperado: o próximo marco com uma linha da história dele.
@@ -366,17 +378,17 @@ test "sem Strava ligado mostra o botão de conectar"
 A arte é decisão dele. Antes de produzir, a skill `superpowers:brainstorming` com mockup renderizado (regra dele: imagem de verdade, com link).
 
 - [ ] **4.1 Proposta:** um mockup com 1 insígnia, 2 carimbos de cidade, 1 chefe e o selo da semana, no estilo de `docs/superpowers/specs/2026-10-21-visual-crepusculo-austral-design.md`, com tema do Caminho (seta amarela, serra, Basílica). Mande o link e espere o ok.
-- [ ] **4.2 Produção:** com o ok, os SVG definitivos no lugar das cópias provisórias da Tarefa 1.5: 9 insígnias (4 fases do treino e 5 dias), 4 chefes, 16 carimbos de cidade. O teste "toda chave tem arte" já existe; acrescente um que proíbe dois arquivos idênticos (pega cópia provisória esquecida).
+- [ ] **4.2 Produção:** com o ok, os SVG definitivos no lugar das cópias provisórias da Tarefa 1.5: 9 insígnias (4 fases do treino e 5 dias), 4 chefes, 16 carimbos de cidade, e os dois troféus (placa com 4 encaixes para o treino e com 5 para a viagem), com as insígnias que faltam em silhueta. `TrophiesHelper::SLOT_CENTERS` passa a ser por troféu. O teste "toda chave tem arte" já existe; acrescente um que proíbe dois arquivos idênticos (pega cópia provisória esquecida).
 - [ ] **4.3 Comemorações:** revise os textos de `app/views/celebrations/*` para o mundo novo (semana com carimbo, chefe, fase, chegada a Paraisópolis).
 - [ ] Commit e push por lote.
 
 **Roteiro de teste (etapa 4):**
 1. Abra Troféus.
-   Esperado: as insígnias novas, cada fase com a sua, as não conquistadas em silhueta.
+   Esperado: dois troféus, o do treino com 4 encaixes e o da viagem com 5; as insígnias não conquistadas em silhueta.
 2. Abra o Mapa e o Diário.
    Esperado: cada cidade com o seu carimbo, todos diferentes entre si.
 3. Abra a Fase.
-   Esperado: o chefe da fase 1 com a arte nova, esperando a semana 3.
+   Esperado: o chefe da fase 1 com a arte nova (antes de 18/1, só o aviso de que ele aparece na semana 3).
 4. Controle: o painel abre igual, só com a arte trocada.
    Esperado: nenhum quadro vazio nem imagem quebrada.
 
