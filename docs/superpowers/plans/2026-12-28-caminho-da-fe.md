@@ -388,7 +388,8 @@ Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e 
   - **Próximas peregrinações, decidido em 2026-12-28:** cada uma traz rota e plano de treino próprios (cidades, semanas até a largada, dias da viagem e credencial), montados juntos numa sessão quando ele decidir a próxima. Sem tela de cadastro por enquanto.
   - **Peregrinação terminada, decidido em 2026-12-28:** fica guardada na tela Credencial, em "Peregrinações feitas", com os carimbos e as datas, o certificado, os números e o link para as caminhadas dela. Semana e Caminho ficam só para a peregrinação do momento. Mockup aprovado: https://claude.ai/artifact/EFr1SysuKdZ8BF7qbcLpFC
   - **Tela Caminho, decidido em 2026-12-28:** junta Mapa e Fase numa tela só, com a rota inteira até Aparecida, o quadro da cidade escolhida (história, onde dormir, apoio e relevo) e embaixo os quatro trechos do treino e os dias da viagem. Os itens da semana ficam só na tela Semana. Mockup aprovado: https://claude.ai/artifact/XiuhS52WeUyB4dFWnS6zB1
-  - **Em aberto:** mockup da tela Caminhadas.
+  - **Tela Caminhadas, decidido em 2026-12-28:** junta Histórico, Menu e Perfil. Caminhadas por semana, com o que cada uma cumpriu; ao lado, os totais, as de antes de 4/1, o Strava e a conta. Registrar, Editar e Excluir ficam no app até a etapa 6. Mockup aprovado: https://claude.ai/artifact/7mULiHMZDyKS7d34EBDoU9
+  - **Em aberto:** o jeito de construir (em que ordem as telas trocam).
 - [ ] **3b.2 Spec e plano:** uma spec curta própria com o que ele escolher, incluindo como o app guarda várias peregrinações (rota, plano de treino, dias da viagem e credencial de cada uma), e as tarefas da construção acrescentadas aqui. Nada é construído antes do ok dele na spec.
 - [ ] **3b.3 Construção:** tarefas e roteiro de teste definidos em 3b.2.
 
