@@ -1,7 +1,10 @@
 require "test_helper"
 
 class MenusControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in :viajante }
+  setup do
+    play_test_world on: "2030-01-10"
+    sign_in :viajante
+  end
 
   test "menu é a tela inicial" do
     get root_url
@@ -22,6 +25,16 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", phase_path, text: "Continuar jornada"
   end
 
+  test "o que foi registrado antes do começo do jogo não é jornada" do
+    travel_to Date.new(2030, 1, 5).noon
+    walk_on users(:viajante), 1, 3
+
+    get root_url
+
+    assert_response :success
+    assert_select "a[href=?]", phase_path, text: "Começar jornada"
+  end
+
   test "o cartão do jogador abre o perfil" do
     get root_url
 
@@ -39,8 +52,8 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
   test "cartão com nível e fase atual" do
     get root_url
 
-    assert_select "*", text: /Primeiros Passos/
-    assert_select "*", text: %r{/ 90 km}
+    assert_select "*", text: /Fase A2/
+    assert_select "*", text: %r{/ 20 km no mapa}
     assert_select "[data-testid=menu-card] img[alt=?][src*='art/avatar/portrait']", "Tião"
   end
 

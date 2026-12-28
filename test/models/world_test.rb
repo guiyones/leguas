@@ -40,7 +40,8 @@ class WorldTest < ActiveSupport::TestCase
   test "região conhece a próxima e o xp total dela" do
     assert_equal @world.region("beta"), @world.region("alpha").next
     assert_nil @world.region("beta").next
-    assert_equal 300 + 25 + 100 + 25 + 250 + 500, @world.region("alpha").xp
+    assert_equal 600 + 25 + 100 + 25 + 250 + 500, @world.region("alpha").xp   # 60 km planejados
+    assert_equal 700 + 250 + 25 + 250 + 500, @world.region("beta").xp         # sem planejado, os 70 do mapa
   end
 
   test "marco fora da fase é inválido" do
@@ -154,6 +155,17 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal Date.new(2030, 2, 3), region.ends_on
   end
 
+  test "conversão entre km reais e km de mapa fecha exata nas pontas" do
+    data = alpha_data.merge("planned_km" => 560)
+    data["phases"].second["km"] = 174
+    region = World.new([ data ]).region("alpha")
+
+    assert_equal 184, region.map_km(560)
+    assert_equal 560, region.real_km(184)
+    assert_equal 7, @world.region("beta").map_km(7)
+    assert_equal 7, @world.region("beta").real_km(7)
+  end
+
   test "região sem km planejado anda em escala 1, e a última não tem fim" do
     region = @world.region("beta")
 
@@ -214,7 +226,7 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
-  test "chefe de fase com semanas exige uma semana da região" do
+  test "chefe de fase com semanas exige week válida" do
     [ nil, 0, 5, "3" ].each do |week|
       data = alpha_data
       data["phases"].second["boss"]["week"] = week

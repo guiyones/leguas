@@ -52,25 +52,30 @@
 
     <% world_nodes(region, layout).each do |phase, (x, y)| %>
       <% status = journey.phase_status(phase)
-         caption = world_node_caption(phase, status)
+         here = journey.traveler_in?(phase)
+         caption = world_node_caption(phase, status, here: here)
          label_x, label_y, anchor = world_label(layout, x, y, caption) %>
       <a href="#fase-<%= phase.key %>" data-world-phase="<%= phase.key %>" data-status="<%= status %>"
         data-action="world-map#open"
         class="world-map__node world-map__node--<%= status %> <%= "world-map__node--legend" if phase.legendary? %>">
+        <% if here || status == :boss %>
+          <circle cx="<%= x %>" cy="<%= y %>" r="40" fill="url(#<%= id %>-glow)"
+            class="<%= status == :boss ? "world-map__ember" : "world-map__glow" %>"/>
+        <% end %>
         <% case status %>
         <% when :completed %>
           <circle cx="<%= x %>" cy="<%= y %>" r="14" class="world-map__dot world-map__dot--won"/>
           <image href="<%= asset_path "art/insignias/#{phase.key}.svg" %>" x="<%= x - 11 %>" y="<%= y - 11 %>" width="22" height="22"/>
         <% when :current, :boss %>
-          <circle cx="<%= x %>" cy="<%= y %>" r="40" fill="url(#<%= id %>-glow)"
-            class="<%= status == :boss ? "world-map__ember" : "world-map__glow" %>"/>
           <circle cx="<%= x %>" cy="<%= y %>" r="15" class="world-map__dot world-map__dot--<%= status %>"/>
-          <image href="<%= asset_path "art/avatar/traveler.svg" %>" x="<%= x - 15 %>" y="<%= y - 46 %>" width="30" height="38"/>
         <% else %>
           <% if phase.legendary? %>
             <circle cx="<%= x %>" cy="<%= y %>" r="26" fill="url(#<%= id %>-legend-glow)"/>
           <% end %>
           <circle cx="<%= x %>" cy="<%= y %>" r="11" class="world-map__dot"/>
+        <% end %>
+        <% if here %>
+          <image href="<%= asset_path "art/avatar/traveler.svg" %>" x="<%= x - 15 %>" y="<%= y - 46 %>" width="30" height="38"/>
         <% end %>
         <circle cx="<%= x %>" cy="<%= y %>" r="<%= status == :upcoming ? 16 : 20 %>" class="world-map__focus-ring"/>
         <text class="world-map__label" x="<%= label_x %>" y="<%= label_y %>" text-anchor="<%= anchor %>">

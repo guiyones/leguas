@@ -1,32 +1,39 @@
 require "test_helper"
 
 class Strava::GameLineTest < ActiveSupport::TestCase
-  setup { @user = users(:viajante) }
+  setup do
+    play_test_world on: "2030-01-22"   # semana 3: o Chefe A2 já apareceu
+    @user = users(:viajante)
+  end
 
   test "linha simples" do
-    assert_equal "🥾 Léguas · +5,2 km na Trilha do Vento Austral · Fase 1, km 5", line_for(5.24, days_ago: 1)
+    assert_equal "🥾 Léguas · +5,2 km em Região Alfa · Fase 2, km 0", line_for(5.24, days_ago: 1)
+  end
+
+  test "km da fase são os do mapa" do
+    walk_on @user, 2, 24
+
+    assert_includes line_for(4, days_ago: 1), "Fase 2, km 4"   # 28 km, 14 no mapa
   end
 
   test "km inteiro sai sem casa decimal" do
     assert_match(/\+8 km/, line_for(8, days_ago: 1))
   end
 
-  test "carimbo dourado quando conquista o trecho" do
-    prepare_trecho
+  test "carimbo quando passa do marco" do
+    walk_on @user, 1, 5
 
-    assert line_for(5, days_ago: 0).end_with?(" · Carimbo dourado Ponta das Areias")
+    assert line_for(3, days_ago: 0).end_with?(" · Carimbo Marco A1")
   end
 
-  test "carimbo comum quando passa do marco sem os desafios" do
-    walk_on @user, 1, 17
+  test "chefe à vista entra na linha da caminhada seguinte" do
+    travel_to Date.new(2030, 1, 20).noon
+    keys_before = @user.journey.achievement_keys
+    travel_to Date.new(2030, 1, 21).noon
+    walk = walk_on(@user, 0, 2)
 
-    assert line_for(5, days_ago: 0).end_with?(" · Carimbo Ponta das Areias")
-  end
-
-  test "chefe à vista" do
-    walk_steady @user, 80
-
-    assert_includes line_for(10, days_ago: 0), "Chefe à vista: O Primeiro Horizonte"
+    line = Strava::GameLine.new(walk:, keys_before:, journey: @user.journey).to_s
+    assert_includes line, "Chefe à vista: Chefe A2"
   end
 
   test "artigo da região se contrai" do
@@ -36,11 +43,7 @@ class Strava::GameLineTest < ActiveSupport::TestCase
   end
 
   test "chefe derrotado" do
-    walk_steady @user, 80
-    walk_on @user, 1, 10
-    line = line_for(30, days_ago: 0)
-
-    assert_match(/Chefe derrotado: /, line)
+    assert_includes line_for(12, days_ago: 0), "Chefe derrotado: Chefe A2"
   end
 
   test "novo título" do
@@ -63,11 +66,6 @@ class Strava::GameLineTest < ActiveSupport::TestCase
   end
 
   private
-    def prepare_trecho
-      4.downto(2) { walk_on @user, it, 3, minutes: 40 }
-      walk_on @user, 1, 8
-    end
-
     def line_for(km, days_ago:)
       keys_before = @user.journey.achievement_keys
       walk = walk_on(@user, days_ago, km)

@@ -5,7 +5,7 @@
 
 <header class="flex flex-col items-center gap-1 text-center" data-region="<%= region.key %>" data-status="<%= status %>">
   <h1 class="text-gold">Mapa da trilha</h1>
-  <p class="eyebrow">Região <%= region.number %> · <%= region.name %> · <%= region.km.to_i %> km ·
+  <p class="eyebrow">Região <%= region.number %> · <%= region.name %> · <%= region.km.to_i %> km no mapa ·
     <%= { completed: "Concluída", current: "Em andamento", locked: "Bloqueada" }.fetch(status) %></p>
 </header>
 

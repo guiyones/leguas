@@ -47,14 +47,11 @@ class Strava::GameLine
     end
 
     def conquests
-      landmarks + bosses("boss", "Chefe à vista") + bosses("phase", "Chefe derrotado") + titles
+      stamps + bosses("boss", "Chefe à vista") + bosses("phase", "Chefe derrotado") + titles
     end
 
-    def landmarks
-      golden = new_keys.filter_map { Achievement.find(it).subject.landmark&.key if it.start_with?("week:") }
-      achievements("landmark").map do |achievement|
-        "Carimbo#{" dourado" if golden.include?(achievement.subject.key)} #{achievement.subject.name}"
-      end
+    def stamps
+      achievements("landmark").map { "Carimbo #{it.subject.name}" }
     end
 
     def bosses(kind, label)

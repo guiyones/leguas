@@ -28,20 +28,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "mais degraus que derrubam A Torre de Degraus levam à celebração" do
+  test "mais degraus que derrubam um chefe de escada levam à celebração" do
+    play_test_world on: "2030-02-06"
+    sign_in :viajante
     user = users(:viajante)
-    walk_steady user, 90, until_days_ago: 30      # O Primeiro Horizonte aparece
-    walk_on user, 29, 12                          # e cai (102)
-    walk_steady user, 88, until_days_ago: 20      # 190
-    walk_on user, 19, 15, load_kg: 5              # 205: O Fardo do Caminhante aparece e cai
-    walk_steady user, 125, until_days_ago: 3      # 330: A Torre de Degraus aparece
-    climb_on user, 2, 30                          # 30 × 50 × 0,17 = 255 m
+    climb_on user, 1, 11                          # 11 × 50 × 0,17 = 93,5 m; o Chefe B1 pede 100
     user.journey.achievement_keys.each { user.celebrate(it) }
 
     patch profile_url, params: { user: { name: "Tião", daily_goal_km: "3", stair_steps: "60" } }
 
     assert_redirected_to celebration_url
-    assert_includes user.reload.pending_celebration_keys, "phase:a_subida"
+    assert_includes user.reload.pending_celebration_keys, "phase:b1"
   end
 
   test "não apaga os degraus de quem já registrou escada" do

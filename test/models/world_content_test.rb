@@ -26,11 +26,11 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "desafios estruturados do plano" do
     first = @world.phases.first.weeks.first.challenges
-    assert_equal [ :walks, :long_walk ], first.map(&:kind)
-    assert_equal [ 3, 40, 8 ], [ first[0].count, first[0].min_minutes, first[1].km ]
+    assert_equal [ :long_walk, :walks ], first.map(&:kind)
+    assert_equal [ 8, 3, 40 ], [ first[0].km, first[1].count, first[1].min_minutes ]
 
     camp = @world.phases.find { it.key == "dois_dias" }.weeks.first.challenges
-    assert_equal [ 13, 8 ], [ camp[1].km, camp[1].load_kg ]
+    assert_equal [ 13, 8 ], [ camp[0].km, camp[0].load_kg ]
     assert_equal 2, camp.find { it.kind == :stairs }.count
   end
 
@@ -52,15 +52,6 @@ class WorldContentTest < ActiveSupport::TestCase
     stops = ([ 0 ] + @world.landmarks.map(&:world_km) + @world.phases.map(&:end_km)).sort
     gaps = stops.each_cons(2).map { |a, b| b - a }
     assert_operator gaps.max, :<=, 55
-  end
-
-  test "todo trecho termina num marco, e o último é onde o chefe espera" do
-    @world.phases.each do |phase|
-      phase.weeks.each do |week|
-        assert week.landmark, "#{phase.key}, trecho #{week.number}: sem marco no km #{week.end_km.to_s("F")}"
-      end
-      assert_equal phase.km, phase.weeks.last.landmark.at_km
-    end
   end
 
   test "o mundo inteiro pode ser vencido, chefe por chefe" do

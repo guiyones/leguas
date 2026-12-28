@@ -50,6 +50,9 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 
+  # A arte das chaves do mundo de teste (test/support/test_art.rb).
+  config.assets.paths << Rails.root.join("test/assets")
+
   # Chaves fixas só para teste. As de verdade ficam nas credentials.
   config.active_record.encryption.primary_key = "test" * 8
   config.active_record.encryption.deterministic_key = "test-det" * 4

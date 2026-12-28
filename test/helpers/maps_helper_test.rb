@@ -1,7 +1,10 @@
 require "test_helper"
 
 class MapsHelperTest < ActionView::TestCase
-  setup { @region = World.current.regions.first }
+  setup do
+    play_test_world on: "2030-01-10"
+    @region, @next_region = World.current.regions
+  end
 
   test "um nó por fase, de baixo pra cima na trilha do mundo" do
     nodes = world_nodes(@region)
@@ -27,25 +30,23 @@ class MapsHelperTest < ActionView::TestCase
 
   test "trilha dourada vai até o nó da fase atual" do
     user = users(:viajante)
-    walk_steady user, 90, until_days_ago: 2
-    walk_on user, 1, 12
+    assert_equal 1, world_walked_fraction(@region, user.journey)          # A2, o segundo nó de dois
 
-    assert_in_delta 0.2, world_walked_fraction(@region, user.journey)
+    travel_to Date.new(2030, 2, 5).noon
+    assert_equal 0, world_walked_fraction(@next_region, user.journey)     # B1, o primeiro
   end
 
-  test "região completa tem a trilha toda dourada" do
+  test "região completa ou já passada tem a trilha toda dourada" do
     user = users(:viajante)
-    travel_whole_world user
-
+    travel_to Date.new(2030, 2, 5).noon
     assert_equal 1, world_walked_fraction(@region, user.journey)
+
+    travel_whole_world user
+    assert_equal 1, world_walked_fraction(@next_region, user.journey)
   end
 
-  test "região que não é a atual nem completa fica sem trilha dourada" do
-    with_world(test_world) do
-      region = World.current.regions.last
-
-      assert_equal 0, world_walked_fraction(region, users(:viajante).journey)
-    end
+  test "região que ainda não começou fica sem trilha dourada" do
+    assert_equal 0, world_walked_fraction(@next_region, users(:viajante).journey)
   end
 
   test "rótulo fica do lado livre do nó" do
@@ -54,12 +55,14 @@ class MapsHelperTest < ActionView::TestCase
   end
 
   test "legenda do nó" do
-    phase, legendary = @region.phases.values_at(0, -1)
+    phase, legendary = @next_region.phases
 
-    assert_equal "vencida", world_node_caption(phase, :completed)
-    assert_equal "você está aqui", world_node_caption(phase, :current)
-    assert_equal "o chefe espera", world_node_caption(phase, :boss)
-    assert_nil world_node_caption(phase, :upcoming)
-    assert_equal "lendária", world_node_caption(legendary, :upcoming)
+    assert_equal "vencida", world_node_caption(phase, :completed, here: false)
+    assert_equal "você está aqui", world_node_caption(phase, :completed, here: true)
+    assert_equal "você está aqui", world_node_caption(phase, :current, here: true)
+    assert_equal "o chefe espera", world_node_caption(phase, :boss, here: true)
+    assert_nil world_node_caption(phase, :upcoming, here: false)
+    assert_nil world_node_caption(phase, :passed, here: false)
+    assert_equal "lendária", world_node_caption(legendary, :upcoming, here: false)
   end
 end

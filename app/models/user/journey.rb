@@ -1,30 +1,67 @@
-# Replays walks and stair sessions day by day. The position stops at the end of
-# a phase whose boss is waiting; km walked past it stay banked until the boss falls.
+# Places the traveler by the calendar: the date says the region, the phase and the week,
+# and the km walked in the region's dates move the traveler on its map.
+# Nothing before the world starts counts.
 class User::Journey
   LEAGUE_KM = 6
   XP_PER_KM = 10
   CLIMB_M_PER_XP = 5
 
-  attr_reader :user, :world, :total_km, :position_km
+  attr_reader :user, :world, :dates
 
   def initialize(user, world:)
     @user = user
     @world = world
     @log = user.training_log
-    @boss_appeared_on = {}
+    @dates = @log.dates.select { it >= world.starts_on }
+    @progress_km = {}
     @boss_defeated_on = {}
-    @week_dates = Hash.new { |dates, week| dates[week] = [] }
-
-    replay
+    @week_progress = {}
   end
 
-  def banked_km = total_km - position_km
-  def climbed_m = @log.climbed_m
+  def started? = Date.current >= world.starts_on
+  def total_km = @total_km ||= km_on(dates)
+  def climbed_m = dates.flat_map { @log.stair_sessions_on(it) }.sum(BigDecimal(0), &:climb_m)
   def leagues = (total_km / LEAGUE_KM).floor
-  def started? = @log.dates.any?
+  def accomplished_missions = user.missions.accomplished.where(date: world.starts_on..)
 
-  def boss_appeared_on(phase) = @boss_appeared_on[phase.key]
-  def boss_defeated_on(phase) = @boss_defeated_on[phase.key]
+  def progress_km(region)
+    @progress_km[region.key] ||= begin
+      walked_km = km_on(dates.select { it.between?(region.starts_on, region.ends_on || it) })
+      [ region.map_km(walked_km), region.km ].min
+    end
+  end
+
+  # When a region starts the traveler is at its beginning, having finished the one before or not.
+  def position_km = current_region.start_km + progress_km(current_region)
+
+  def current_region
+    world.region_on(Date.current) || world.regions.first
+  end
+
+  def current_phase
+    current_week&.phase || current_region.phases.find { !phase_completed?(it) } || current_region.phases.last
+  end
+
+  def current_week
+    started? ? world.week_on(Date.current) : world.regions.flat_map(&:weeks).first
+  end
+
+  # The traveler leaves the map only when the whole world is done.
+  def traveler_in?(phase)
+    phase == current_phase && !finished?
+  end
+
+  def boss_appeared_on(phase)
+    phase.boss.appears_on if phase.boss? && phase.boss.appears_on <= Date.current
+  end
+
+  def boss_defeated_on(phase)
+    if appeared_on = boss_appeared_on(phase)
+      @boss_defeated_on[phase.key] ||= dates.find do |date|
+        date >= appeared_on && phase.boss.defeated_on?(date, log: @log, since: appeared_on)
+      end
+    end
+  end
 
   def boss_status(phase)
     if phase_completed?(phase)
@@ -37,16 +74,10 @@ class User::Journey
   end
 
   def phase_completed?(phase)
-    phase.boss? ? boss_defeated_on(phase).present? : phase.end_km <= position_km
+    phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
   end
 
   def finished? = world.phases.all? { phase_completed?(it) }
-
-  def current_phase
-    world.phases.find { !phase_completed?(it) } || world.phases.last
-  end
-
-  def current_region = current_phase.region
 
   def km_in_phase
     (position_km - current_phase.start_km).clamp(0, current_phase.km)
@@ -56,17 +87,15 @@ class User::Journey
     km_in_phase / current_phase.km
   end
 
-  def current_week
-    current_phase.weeks.find { km_in_phase < it.end_km }
-  end
-
   def next_milestone
-    world.milestones.find { it.at_km > position_km }
+    world.landmarks.find { it.world_km > position_km }&.milestone
   end
 
+  # Real km still to walk, not km on the map.
   def km_to_next
     if milestone = next_milestone
-      milestone.at_km - position_km
+      region = milestone.subject.phase.region
+      region.real_km(milestone.at_km - [ position_km, region.start_km ].max)
     end
   end
 
@@ -79,6 +108,8 @@ class User::Journey
       :completed
     elsif region == current_region
       :current
+    elsif region.number < current_region.number
+      :passed
     else
       :locked
     end
@@ -87,40 +118,38 @@ class User::Journey
   def phase_status(phase)
     if phase_completed?(phase)
       :completed
+    elsif boss_status(phase) == :waiting
+      :boss
     elsif phase == current_phase
-      boss_status(phase) == :waiting ? :boss : :current
+      :current
+    elsif phase.start_km < current_phase.start_km
+      :passed
     else
       :upcoming
     end
   end
 
   def landmark_reached?(landmark)
-    landmark.world_km <= position_km
+    walked_to?(landmark.world_km, landmark.phase.region)
   end
 
   def xp
     @xp ||= (total_km * XP_PER_KM).floor + reached_milestones.sum(&:xp) +
-      Mission::XP * user.missions.accomplished.count + (climbed_m / CLIMB_M_PER_XP).floor +
-      @week_dates.keys.sum { week_progress(it).xp }
+      Mission::XP * accomplished_missions.count + (climbed_m / CLIMB_M_PER_XP).floor +
+      weeks.sum { week_progress(it).xp }
   end
 
   def week_progress(week)
-    @week_progress ||= {}
     @week_progress[week] ||= begin
-      dates = @week_dates.fetch(week, [])
-      User::WeekProgress.new(week, walks: dates.flat_map { @log.walks_on(it) },
-        stair_sessions: dates.flat_map { @log.stair_sessions_on(it) },
-        finished: week.phase.start_km + week.end_km <= position_km)
+      week_dates = dates.select { week.covers?(it) }
+      User::WeekProgress.new(week, walks: week_dates.flat_map { @log.walks_on(it) },
+        stair_sessions: week_dates.flat_map { @log.stair_sessions_on(it) },
+        suggestion: User::LongWalkSuggestion.new(week, log: @log))
     end
   end
 
   def completed_weeks
-    world.phases.flat_map(&:weeks).select { week_progress(it).conquered? }
-  end
-
-  # Carimbo dourado: o marco que fecha um trecho conquistado.
-  def landmark_conquered?(landmark)
-    completed_weeks.any? { it.landmark == landmark }
+    weeks.select { week_progress(it).conquered? }
   end
 
   def level
@@ -133,62 +162,18 @@ class User::Journey
   end
 
   private
-    def replay
-      @total_km = BigDecimal(0)
-      gate = boss_phases.first
+    def weeks = world.phases.flat_map(&:weeks)
 
-      @log.dates.each do |date|
-        if week = week_at(gate)
-          @week_dates[week] << date
-        end
+    def km_on(dates) = dates.sum(BigDecimal(0)) { @log.km_on(it) }
 
-        @total_km += @log.km_on(date)
-        gate = advance(gate, on: date) if gate
-      end
-
-      @position_km = [ total_km, gate&.end_km || world.total_km ].min
-    end
-
-    # The gate is the boss phase holding the position. Each date is visited once,
-    # so a boss that shows up on the day another one fell can only fall on a later day.
-    def advance(gate, on:)
-      @boss_appeared_on[gate.key] ||= on if total_km >= gate.end_km
-
-      if boss_falls?(gate, on)
-        @boss_defeated_on[gate.key] = @last_defeat_on = on
-
-        boss_phases[boss_phases.index(gate) + 1].tap do |next_gate|
-          @boss_appeared_on[next_gate.key] = on if next_gate && total_km >= next_gate.end_km
-        end
-      else
-        gate
-      end
-    end
-
-    # The week of the position at the start of the day. While a boss waits, the day has no week.
-    def week_at(gate)
-      position = [ total_km, gate&.end_km || world.total_km ].min
-
-      unless gate && position >= gate.end_km
-        if phase = world.phases.find { position < it.end_km }
-          phase.weeks.find { position - phase.start_km < it.end_km }
-        end
-      end
-    end
-
-    def boss_falls?(phase, date)
-      if appeared_on = boss_appeared_on(phase)
-        phase.boss.defeated_on?(date, log: @log, since: [ appeared_on, @last_defeat_on&.next_day ].compact.max)
-      end
-    end
-
-    def boss_phases
-      @boss_phases ||= world.phases.select(&:boss?)
+    # By the km walked in the region itself: jumping to the next one reaches nothing.
+    def walked_to?(world_km, region)
+      world_km - region.start_km <= progress_km(region)
     end
 
     def reached?(milestone)
       case milestone.kind
-      when :landmark then milestone.at_km <= position_km
+      when :landmark then landmark_reached?(milestone.subject)
       when :boss then boss_appeared_on(milestone.subject).present?
       when :phase then phase_completed?(milestone.subject)
       when :region then milestone.subject.phases.all? { phase_completed?(it) }

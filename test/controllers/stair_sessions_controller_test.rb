@@ -1,7 +1,10 @@
 require "test_helper"
 
 class StairSessionsControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in :viajante }
+  setup do
+    play_test_world on: "2030-01-10"
+    sign_in :viajante
+  end
 
   test "formulário com atalhos e mochila" do
     get new_stair_session_url

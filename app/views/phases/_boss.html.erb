@@ -4,7 +4,4 @@
   <h2 class="text-ember"><%= phase.boss.name %></h2>
   <p><%= phase.boss.description %></p>
   <p class="caption">Ele espera o tempo que for preciso.</p>
-  <% if banked_km > 0 %>
-    <p class="text-gold font-bold"><%= number_with_precision banked_km, precision: 1, strip_insignificant_zeros: true %> km guardados esperando o chefe</p>
-  <% end %>
 </section>

@@ -1,6 +1,6 @@
 class JournalsController < ApplicationController
   def show
     @journey = Current.user.journey
-    @missions_done = Current.user.missions.accomplished.count
+    @missions_done = @journey.accomplished_missions.count
   end
 end

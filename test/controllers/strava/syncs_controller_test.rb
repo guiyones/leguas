@@ -2,6 +2,7 @@ require "test_helper"
 
 class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
   setup do
+    play_test_world on: "2030-01-10"
     sign_in :viajante
     @user = users(:viajante)
     @fake = FakeStravaClient.new
@@ -38,8 +39,8 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
   test "caminhada que passa do marco manda pra celebração" do
     connect
-    walk_on @user, 1, 14
-    @fake.activities_list = [ activity(id: 1, km: 8) ]   # km 22: Ponta das Areias
+    walk_on @user, 1, 5
+    @fake.activities_list = [ activity(id: 1, km: 3) ]   # 8 km, 4 no mapa: Marco A1
 
     post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => phase_url }
 
@@ -61,13 +62,24 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
   test "Buscar agora só ligando avisa sem XP" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
-    @user.walks.create!(km: 5, walked_on: Date.current - 1)
-    @fake.activities_list = [ activity(id: 1, km: 3), activity(id: 2, km: 5, date: Date.current - 1) ]
+    @user.walks.create!(km: 2, walked_on: Date.current - 1)
+    @fake.activities_list = [ activity(id: 1, km: 3), activity(id: 2, km: 2, date: Date.current - 1) ]
 
     post strava_sync_url, params: { force: 1 }
 
     assert_redirected_to menu_path
     assert_equal "Caminhadas ligadas ao Strava.", flash[:notice]
+  end
+
+  test "importar caminhada de antes do começo do jogo avisa sem XP" do
+    connect
+    travel_to Date.new(2030, 1, 5).noon
+    @fake.activities_list = [ activity(id: 1, km: 3) ]
+
+    post strava_sync_url, params: { force: 1 }
+
+    assert_redirected_to menu_path
+    assert_equal "Caminhada importada do Strava.", flash[:notice]
   end
 
   test "nada novo" do

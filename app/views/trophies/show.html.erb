@@ -15,7 +15,7 @@
       <%= art_tag :insignias, phase.key, label: "Insígnia #{phase.insignia_name}", size: 54, class: "shrink-0" %>
       <div>
         <p class="font-display text-gold"><%= phase.insignia_name %></p>
-        <p class="caption">Fase <%= phase.number %> vencida · <%= trophy_short_date @journey.boss_defeated_on(phase) %></p>
+        <p class="caption">Fase <%= phase.number %> vencida<%= " · #{trophy_short_date @journey.boss_defeated_on(phase)}" if phase.boss? %></p>
       </div>
     </li>
   <% end %>
@@ -29,7 +29,7 @@
     <p class="font-display text-lg">A Trilha do Vento Austral</p>
     <%= stat @journey.total_km, unit: "km" %>
     <p class="caption mt-1">
-      De <%= trophy_short_date Current.user.training_log.dates.first %>
+      De <%= trophy_short_date @journey.dates.first %>
       a <%= trophy_short_date @journey.boss_defeated_on(@phases.last) %>
     </p>
   </section>

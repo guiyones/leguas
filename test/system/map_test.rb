@@ -10,7 +10,7 @@ class MapTest < ApplicationSystemTestCase
 
     within "dialog#fase-a_subida[open]" do
       assert_text "A Subida"
-      assert_text "Trecho 1"
+      assert_text /Semana \d+/
       click_on "Fechar"
     end
     assert_no_selector "dialog[open]"

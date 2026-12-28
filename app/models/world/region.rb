@@ -24,12 +24,18 @@ class World::Region
   # Quanto cada km caminhado anda no mapa.
   def scale = planned_km ? km / planned_km : BigDecimal(1)
 
+  # Multiplicam antes de dividir: a escala pode ser dízima, e os km planejados
+  # precisam dar exatamente o fim do mapa.
+  def map_km(real_km) = planned_km ? real_km * km / planned_km : real_km
+  def real_km(map_km) = planned_km ? map_km * planned_km / km : map_km
+
   def milestones
     phases.flat_map(&:milestones) + [ World::Milestone.new(key: "region:#{key}", kind: :region, at_km: end_km, xp: XP, subject: self) ]
   end
 
+  # O XP é por km caminhado, não por km de mapa.
   def xp
-    (km * 10).floor + milestones.sum(&:xp)
+    ((planned_km || km) * User::Journey::XP_PER_KM).floor + milestones.sum(&:xp)
   end
 
   private

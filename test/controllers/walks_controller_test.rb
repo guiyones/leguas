@@ -1,7 +1,10 @@
 require "test_helper"
 
 class WalksControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in :viajante }
+  setup do
+    play_test_world on: "2030-01-10"
+    sign_in :viajante
+  end
 
   test "formulário vem com a data de hoje" do
     get new_walk_url
@@ -25,15 +28,25 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "+20 XP", flash[:notice]
   end
 
-  test "subir de nível aparece no aviso" do
-    post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 30 + missão 20 = 50 xp → nível 2
+  test "caminhada de antes do começo do jogo entra no histórico sem xp" do
+    travel_to Date.new(2030, 1, 5).noon
 
-    assert_equal "+50 XP · Nível 2!", flash[:notice]
+    post walks_url, params: { walk: { km: "5", walked_on: Date.current.iso8601 } }
+
+    assert_redirected_to phase_url
+    assert_equal "+0 XP", flash[:notice]
+    assert_equal 1, users(:viajante).walks.count
+  end
+
+  test "subir de nível aparece no aviso" do
+    post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 30 + missão 20 + longa da semana 30 → nível 2
+
+    assert_equal "+80 XP · Nível 2!", flash[:notice]
   end
 
   test "vencer um marco leva pra celebração" do
-    walk_on users(:viajante), 1, 14
-    post walks_url, params: { walk: { km: "8", walked_on: Date.current.iso8601 } }   # km 22: Ponta das Areias
+    walk_on users(:viajante), 1, 5
+    post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 8 km, 4 no mapa: Marco A1
 
     assert_redirected_to celebration_url
     assert_match(/\A\+\d+ XP/, flash[:notice])

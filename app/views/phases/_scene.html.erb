@@ -4,7 +4,7 @@
    boss_status = journey.boss_status(phase) %>
 
 <svg class="phase-scene" viewBox="0 0 280 420" role="img" data-testid="scene" style="<%= scene_palette_style(phase) %>"
-  aria-label="Mapa da fase: <%= number_with_precision journey.km_in_phase, precision: 1, strip_insignificant_zeros: true %> de <%= phase.km %> km">
+  aria-label="Mapa da fase: <%= number_with_precision journey.km_in_phase, precision: 1, strip_insignificant_zeros: true %> de <%= number_with_precision phase.km, precision: 1, strip_insignificant_zeros: true %> km no mapa">
   <defs>
     <linearGradient id="phase-scene-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" style="stop-color: var(--color-deep)"/>
@@ -83,8 +83,7 @@
        reached = journey.landmark_reached?(landmark) %>
     <g data-landmark="<%= landmark.key %>" data-reached="<%= reached %>">
       <% if reached %>
-        <circle class="phase-scene__mark phase-scene__mark--reached <%= "phase-scene__mark--gold" if journey.landmark_conquered?(landmark) %>"
-          cx="<%= x.round(1) %>" cy="<%= y.round(1) %>" r="5.5"/>
+        <circle class="phase-scene__mark phase-scene__mark--reached" cx="<%= x.round(1) %>" cy="<%= y.round(1) %>" r="5.5"/>
       <% else %>
         <circle class="phase-scene__mark" cx="<%= x.round(1) %>" cy="<%= y.round(1) %>" r="5"/>
       <% end %>

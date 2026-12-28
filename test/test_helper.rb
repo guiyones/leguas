@@ -25,12 +25,15 @@ module ActiveSupport
       kms.each_with_index { |km, days_ago| user.walks.create!(km: km, walked_on: Date.current - days_ago) }
     end
 
-    def walk_on(user, days_ago, km, load_kg: nil, minutes: nil)
-      user.walks.new(km: km, walked_on: Date.current - days_ago, load_kg: load_kg, duration_s: (minutes * 60 if minutes)).tap { it.save!(validate: false) }
+    # O dia vem de days_ago ou de uma data em on: walk_on(user, 2, 5) ou walk_on(user, 5, on: date).
+    def walk_on(user, *days_ago, km, on: nil, load_kg: nil, minutes: nil)
+      walked_on = on || Date.current - days_ago.first
+      user.walks.new(km: km, walked_on: walked_on, load_kg: load_kg, duration_s: (minutes * 60 if minutes)).tap { it.save!(validate: false) }
     end
 
-    def climb_on(user, days_ago, climbs, load_kg: nil)
-      user.stair_sessions.new(climbs: climbs, climbed_on: Date.current - days_ago, load_kg: load_kg).tap { it.save!(validate: false) }
+    def climb_on(user, *days_ago, climbs, on: nil, load_kg: nil)
+      climbed_on = on || Date.current - days_ago.first
+      user.stair_sessions.new(climbs: climbs, climbed_on: climbed_on, load_kg: load_kg).tap { it.save!(validate: false) }
     end
 
     # Caminhadas de no máximo 10 km, uma por dia, terminando em until_days_ago.
@@ -47,46 +50,61 @@ module ActiveSupport
       nil
     end
 
-    # Percorre o mundo inteiro: caminhadas de até 10 km até cada chefe aparecer e,
-    # no dia seguinte, o feito que derruba o chefe. Termina hoje.
+    # Percorre o mundo inteiro pelo calendário e deixa o relógio no último dia: em cada
+    # região, 10 km por dia até o fim dela e depois o feito de cada chefe que já apareceu.
     def travel_whole_world(user, world: World.current)
       user.update!(stair_steps: 100)   # 17 m por subida
-      days = []
-      total = 0
-
-      world.phases.each do |phase|
-        while total < phase.end_km
-          km = [ phase.end_km - total, 10 ].min
-          days << [ :walk, km, nil ]
-          total += km
-        end
-
-        boss = phase.boss
-        case boss.kind
-        when "distance", "distance_with_load"
-          days << [ :walk, boss.km, boss.load_kg ]
-          total += boss.km
-        when "climb", "climb_with_load"
-          days << [ :climb, (boss.climb_m / 17).ceil, boss.load_kg ]
-        when "consecutive_days"
-          boss.days.times do
-            days << [ :walk, (boss.km / boss.days).ceil, boss.load_kg ]
-            total += (boss.km / boss.days).ceil
-          end
-        end
-      end
-
-      days.each_with_index do |(kind, amount, load_kg), index|
-        days_ago = days.size - 1 - index
-        kind == :walk ? walk_on(user, days_ago, amount, load_kg: load_kg) : climb_on(user, days_ago, amount, load_kg: load_kg)
-      end
+      last_day = world.regions.map { cross_region(user, it) }.last
+      travel_to last_day.noon
     end
+
+    # Joga o resto do teste no mundo pequeno, com o relógio na data.
+    def play_test_world(on:)
+      @world_before_test ||= World.current
+      World.current = test_world
+      travel_to Date.parse(on).noon
+    end
+
+    teardown { World.current = @world_before_test if @world_before_test }
 
     private
       # Private so Minitest doesn't auto-discover this as a test case
       # (it grabs public instance methods matching /^test_/).
       def test_world
         World.load(Rails.root.join("test/world"))
+      end
+
+      def cross_region(user, region)
+        day = region.starts_on
+        remaining = region.planned_km || region.km
+
+        while remaining > 0
+          km = [ remaining, 10 ].min
+          walk_on user, km, on: day
+          remaining -= km
+          day += 1
+        end
+
+        region.phases.filter_map(&:boss).each do |boss|
+          day = perform_feat(user, boss, from: [ day, boss.appears_on ].max)
+        end
+
+        day - 1
+      end
+
+      # Devolve o primeiro dia livre depois do feito.
+      def perform_feat(user, boss, from:)
+        case boss.kind
+        when "distance", "distance_with_load"
+          walk_on user, boss.km, on: from, load_kg: boss.load_kg
+          from + 1
+        when "climb", "climb_with_load"
+          climb_on user, (boss.climb_m / 17).ceil, on: from, load_kg: boss.load_kg
+          from + 1
+        when "consecutive_days"
+          boss.days.times { walk_on user, (boss.km / boss.days).ceil, on: from + it, load_kg: boss.load_kg }
+          from + boss.days
+        end
       end
   end
 end

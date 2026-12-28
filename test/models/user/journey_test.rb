@@ -1,351 +1,397 @@
 require "test_helper"
 
+# Mundo de teste: Alfa de 7/1 a 3/2/2030, 60 km reais para 30 de mapa, 4 semanas (todas
+# da fase A2), chefe A2 em 21/1. Beta a partir de 4/2, escala 1, sem semanas.
 class User::JourneyTest < ActiveSupport::TestCase
   setup do
     @user = users(:viajante)   # meta diária 3 km, 50 degraus
     @world = test_world
+    @alpha, @beta = @world.regions
   end
 
-  test "sem caminhadas: início da primeira fase" do
-    journey = @user.journey(world: @world)
+  test "antes do começo: nada conta e a semana 1 espera" do
+    on "2030-01-01"
+    walk "2029-12-31", 9
+    climb "2029-12-31", 12
 
     assert_equal 0, journey.total_km
-    assert_equal "a1", journey.current_phase.key
+    assert_equal 0, journey.climbed_m
+    assert_equal 0, journey.position_km
+    assert_equal 0, journey.xp
+    assert_empty journey.dates
+    assert_empty journey.achievement_keys
+    assert_equal 1, journey.current_week.region_number
+    assert_equal "a2", journey.current_phase.key
+    assert_equal "alpha", journey.current_region.key
+    assert_equal :current, journey.region_status(@alpha)
+    assert_equal :locked, journey.region_status(@beta)
+    assert_not journey.started?
+  end
+
+  test "caminhadas de antes do começo continuam fora depois que o jogo começa" do
+    on "2030-01-08"
+    walk "2030-01-06", 9
+    walk "2030-01-07", 4
+
+    assert journey.started?
+    assert_equal 4, journey.total_km
+    assert_equal 2, journey.position_km
+    assert_equal [ Date.new(2030, 1, 7) ], journey.dates
+    assert_equal 40 + 30 + Mission::XP, journey.xp   # km, longa da semana 1 e o bônus do dia 7
+  end
+
+  test "começou, sem caminhadas: o viajante está no início" do
+    on "2030-01-07"
+
+    assert journey.started?
+    assert_equal 0, journey.position_km
     assert_equal 0, journey.phase_progress
     assert_equal "landmark:a1_mark", journey.next_milestone.key
-    assert_equal 4, journey.km_to_next
-    assert_equal 0, journey.xp
-    assert_equal :current, journey.phase_status(@world.phase("a1"))
-    assert_equal :upcoming, journey.phase_status(@world.phase("a2"))
-    assert_equal :hidden, journey.boss_status(@world.phase("a2"))
-    assert_equal :locked, journey.region_status(@world.region("beta"))
+    assert_equal 8, journey.km_to_next               # 4 km no mapa, 8 de verdade
+    assert_equal :hidden, journey.boss_status(phase("a2"))
   end
 
-  test "fase sem chefe é vencida pelo km e atravessa sem parar" do
-    walk_on @user, 1, 17
+  test "km move o viajante em escala" do
+    on "2030-01-10"
+    walk "2030-01-07", 5
+    walk "2030-01-09", 7
 
-    journey = @user.journey(world: @world)
-
-    assert_equal "a2", journey.current_phase.key
-    assert_equal 7, journey.km_in_phase
-    assert_in_delta 0.35, journey.phase_progress
-    assert_equal :defeated, journey.boss_status(@world.phase("a1"))
-    assert journey.phase_completed?(@world.phase("a1"))
-    assert_equal %w[ landmark:a1_mark phase:a1 landmark:a2_mark ], journey.achievement_keys
+    assert_equal 12, journey.total_km
+    assert_equal 6, journey.position_km
+    assert_equal 6, journey.progress_km(@alpha)
+    assert_equal 0, journey.progress_km(@beta)
+    assert_equal "landmark:a2_mark", journey.next_milestone.key
+    assert_equal 18, journey.km_to_next              # 9 km no mapa
   end
 
-  test "chefe aparece quando o km da fase fecha e espera" do
-    walk_steady @user, 30, until_days_ago: 2     # 3 × 10 km, chega no fim de a2 (30)
-    journey = @user.journey(world: @world)
+  test "completar os km planejados chega exatamente no fim, mesmo com escala em dízima" do
+    data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+    data["planned_km"] = 560
+    data["phases"].second["km"] = 174                # 184 km de mapa
+    @world = World.new([ data ])
+    on "2030-02-03"
+    28.times { |day| walk Date.new(2030, 1, 7) + day, 20 }
 
-    assert_equal :waiting, journey.boss_status(@world.phase("a2"))
-    assert_equal Date.current - 2, journey.boss_appeared_on(@world.phase("a2"))
-    assert_nil journey.boss_defeated_on(@world.phase("a2"))
-    assert_equal :boss, journey.phase_status(@world.phase("a2"))
+    assert_equal 560, journey.total_km
+    assert_equal 184, journey.position_km
+  end
+
+  test "posição para no fim da região e salta quando a próxima começa" do
+    on "2030-01-16"
+    8.times { |day| walk Date.new(2030, 1, 7) + day, 10 }
+
+    assert_equal 80, journey.total_km
+    assert_equal 30, journey.position_km
+
+    @user.walks.destroy_all
+    walk "2030-01-08", 10
+    on "2030-02-03"
+    assert_equal 5, journey.position_km
+
+    on "2030-02-04"
+    assert_equal 30, journey.position_km
+    assert_equal 5, journey.progress_km(@alpha)
+    assert_equal "beta", journey.current_region.key
+  end
+
+  test "só as caminhadas da segunda região movem o viajante nela" do
+    on "2030-02-06"
+    walk "2030-02-03", 80
+    walk "2030-02-04", 7
+
+    assert_equal 37, journey.position_km
+    assert_equal 7, journey.progress_km(@beta)
+    assert_equal 33, journey.km_to_next              # Marco B2, no km 70
+  end
+
+  test "marco pulado pelo salto fica sem carimbo" do
+    on "2030-02-05"
+    walk "2030-01-08", 20                            # km 10 no mapa; o Marco A2 fica no 15
+
+    keys = journey.reached_milestones.map(&:key)
+    assert_includes keys, "landmark:a1_mark"
+    assert_includes keys, "phase:a1"
+    assert_not_includes keys, "landmark:a2_mark"
+    assert_not journey.landmark_reached?(@world.landmark("a2_mark"))
+    assert_equal "landmark:b2_mark", journey.next_milestone.key
+  end
+
+  test "fase sem chefe é vencida pelo km no mapa" do
+    on "2030-01-09"
+    walk "2030-01-07", 19
+    assert_not journey.phase_completed?(phase("a1"))
+
+    walk "2030-01-08", 1
+    assert journey.phase_completed?(phase("a1"))
+    assert_equal :defeated, journey.boss_status(phase("a1"))
+    assert_equal 0, journey.km_in_phase              # a fase de hoje é a A2, que começa no km 10
+  end
+
+  test "chefe aparece na segunda da semana dele, não pelo km" do
+    walk "2030-01-08", 60
+    on "2030-01-20"
+    assert_nil journey.boss_appeared_on(phase("a2"))
+    assert_equal :hidden, journey.boss_status(phase("a2"))
+    assert_equal :current, journey.phase_status(phase("a2"))
+    assert_not_includes journey.achievement_keys, "boss:a2"
+
+    on "2030-01-21"
+    assert_equal Date.new(2030, 1, 21), journey.boss_appeared_on(phase("a2"))
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_equal :boss, journey.phase_status(phase("a2"))
     assert_includes journey.achievement_keys, "boss:a2"
     assert_not_includes journey.achievement_keys, "phase:a2"
-    assert_nil journey.current_week
-    assert_equal "a2", journey.current_phase.key
-    assert_equal 1, journey.phase_progress
   end
 
-  test "a caminhada que fecha o km e cumpre o feito derruba o chefe no mesmo dia" do
-    walk_on @user, 2, 18
-    walk_on @user, 1, 12                          # 30 km, e é uma caminhada de 12
+  test "chefe perdido não segura o viajante nem os outros" do
+    on "2030-02-08"
+    walk "2030-02-05", 5, load_kg: 5
+    walk "2030-02-06", 5, load_kg: 5                 # dois dias, 10 km: derruba B2
 
-    journey = @user.journey(world: @world)
-
-    assert_equal :defeated, journey.boss_status(@world.phase("a2"))
-    assert_equal Date.current - 1, journey.boss_defeated_on(@world.phase("a2"))
-    assert_equal :completed, journey.phase_status(@world.phase("a2"))
-    assert_equal "b1", journey.current_phase.key
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_equal :waiting, journey.boss_status(phase("b1"))
+    assert_equal :defeated, journey.boss_status(phase("b2"))
+    assert_equal 40, journey.position_km
+    assert_equal :boss, journey.phase_status(phase("a2"))
   end
 
-  test "feito antes do chefe aparecer não vale" do
-    walk_on @user, 5, 12
-    walk_on @user, 4, 9
-    walk_on @user, 4, 9                           # chefe aparece aqui (30), nenhuma caminhada de 12 depois
+  test "o mesmo dia pode derrubar mais de um chefe" do
+    on "2030-02-08"
+    walk "2030-02-07", 12
+    climb "2030-02-07", 12                           # 12 × 50 × 0,17 = 102 m
 
-    assert_equal :waiting, @user.journey(world: @world).boss_status(@world.phase("a2"))
+    assert_equal Date.new(2030, 2, 7), journey.boss_defeated_on(phase("a2"))
+    assert_equal Date.new(2030, 2, 7), journey.boss_defeated_on(phase("b1"))
   end
 
-  test "km guardados esperam o chefe e entram de uma vez" do
-    walk_steady @user, 40, until_days_ago: 2     # 10 km guardados, 4 missões cumpridas
-    journey = @user.journey(world: @world)
+  test "chefe cai depois da semana dele" do
+    on "2030-02-01"
+    walk "2030-01-30", 12
+    walk "2030-01-31", 12
 
-    assert_equal [ 30, 10, 40 ], [ journey.position_km, journey.banked_km, journey.total_km ]
-    assert_equal 400 + 25 + 100 + 25 + 0 + 2 * 30, journey.xp - 4 * Mission::XP   # km pelo total; a2 e região ainda não; longões das semanas 1 e 3
-
-    walk_on @user, 1, 12
-    journey = @user.journey(world: @world)
-
-    assert_equal [ 52, 0 ], [ journey.position_km, journey.banked_km ]
-    assert_equal "b1", journey.current_phase.key
+    assert_equal Date.new(2030, 1, 30), journey.boss_defeated_on(phase("a2"))
+    assert_equal :defeated, journey.boss_status(phase("a2"))
+    assert journey.phase_completed?(phase("a2"))
   end
 
-  test "um chefe por dia: km guardados que fecham a próxima fase deixam o chefe pro dia seguinte" do
-    walk_steady @user, 70, until_days_ago: 2     # para em 30 (a2), 40 guardados
-    climb_on @user, 1, 12                         # 102 m: feito de b1, mas b1 ainda não apareceu
-    walk_on @user, 1, 12                          # derruba a2; posição vai a 60 (fim de b1), b1 aparece hoje
-    journey = @user.journey(world: @world)
+  test "chefe cai no próprio dia em que aparece" do
+    on "2030-01-21"
+    walk "2030-01-21", 12
 
-    assert_equal :defeated, journey.boss_status(@world.phase("a2"))
-    assert_equal :waiting, journey.boss_status(@world.phase("b1"))
-    assert_equal Date.current - 1, journey.boss_appeared_on(@world.phase("b1"))
-    assert_equal [ 60, 22 ], [ journey.position_km, journey.banked_km ]
-
-    climb_on @user, 0, 12
-
-    assert_equal :defeated, @user.journey(world: @world).boss_status(@world.phase("b1"))
+    assert_equal Date.new(2030, 1, 21), journey.boss_defeated_on(phase("a2"))
   end
 
-  test "mudar os degraus do perfil derruba ou devolve um chefe de escada" do
-    walk_steady @user, 30, until_days_ago: 6     # a2 aparece
-    walk_on @user, 5, 12                          # derruba a2 (42)
-    walk_steady @user, 18, until_days_ago: 3     # 60: b1 aparece
-    climb_on @user, 1, 12                         # 12 × 50 × 0,17 = 102 m
-    b1 = @world.phase("b1")
+  test "feito antes de o chefe aparecer não derruba" do
+    walk "2030-01-15", 12
 
-    assert_equal :defeated, @user.journey(world: @world).boss_status(b1)
+    on "2030-01-20"
+    assert_equal :hidden, journey.boss_status(phase("a2"))
 
-    @user.update!(stair_steps: 40)                # 81,6 m
-    assert_equal :waiting, @user.journey(world: @world).boss_status(b1)
-
-    @user.update!(stair_steps: 50)
-    assert_equal :defeated, @user.journey(world: @world).boss_status(b1)
-  end
-
-  test "semana atual pelo km dentro da fase" do
-    walk_on @user, 1, 17                          # a2 com 7 km → semana 2 (5–10)
-
-    assert_equal 2, @user.journey(world: @world).current_week.number
-  end
-
-  test "fase sem semanas não tem semana atual" do
-    walk_on @user, 1, 3
-
-    assert_nil @user.journey(world: @world).current_week
+    on "2030-01-21"
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_nil journey.boss_defeated_on(phase("a2"))
   end
 
   test "excluir a caminhada do feito faz o chefe voltar a esperar" do
-    walk_steady @user, 30, until_days_ago: 2
-    feat = walk_on @user, 1, 12
+    on "2030-01-25"
+    feat = walk "2030-01-24", 12
+    assert_equal :defeated, journey.boss_status(phase("a2"))
+
     feat.destroy
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+  end
 
-    journey = @user.journey(world: @world)
+  test "mudar os degraus do perfil derruba ou devolve um chefe de escada" do
+    on "2030-02-06"
+    climb "2030-02-05", 12                           # 102 m
+    assert_equal :defeated, journey.boss_status(phase("b1"))
 
-    assert_equal :waiting, journey.boss_status(@world.phase("a2"))
-    assert_equal 0, journey.banked_km
+    @user.update!(stair_steps: 40)                   # 81,6 m
+    assert_equal :waiting, journey.boss_status(phase("b1"))
+
+    @user.update!(stair_steps: 50)
+    assert_equal :defeated, journey.boss_status(phase("b1"))
+  end
+
+  test "fase atual é a do calendário" do
+    on "2030-01-23"
+    assert_equal "a2", journey.current_phase.key
+
+    walk "2030-01-22", 12
+    assert journey.phase_completed?(phase("a2"))
+    assert_equal "a2", journey.current_phase.key
+    assert_equal 3, journey.current_week.region_number
+  end
+
+  test "sem semana, a fase atual é a primeira não concluída da região" do
+    on "2030-02-06"
+    assert_equal "b1", journey.current_phase.key
+
+    climb "2030-02-05", 12
+    assert_equal "b2", journey.current_phase.key
+
+    walk "2030-02-05", 5, load_kg: 5
+    walk "2030-02-06", 5, load_kg: 5
+    assert_equal "b2", journey.current_phase.key     # todas concluídas: fica na última
+  end
+
+  test "depois da última semana current_week é nil" do
+    on "2030-02-10"
+
+    assert_nil journey.current_week
+    assert_equal "beta", journey.current_region.key
+  end
+
+  test "caminhada cai na semana da data dela" do
+    on "2030-01-20"
+    walk "2030-01-13", 2, minutes: 40                # domingo da semana 1
+    walk "2030-01-14", 2, minutes: 40                # segunda da semana 2
+    walk "2030-01-20", 2, minutes: 45
+    week1, week2, week3 = @alpha.weeks
+
+    assert_equal [ 1, 2, 0 ], [ week1, week2, week3 ].map { |week| done(week, :walks) }
+  end
+
+  test "carga da longa e escada contam na semana da data" do
+    on "2030-01-20"
+    walk "2030-01-15", 3
+    climb "2030-01-15", 2
+    week2 = @alpha.weeks.second
+
+    assert_equal 0, done(week2, :long_walk)
+    assert_equal 1, done(week2, :stairs)
+
+    walk "2030-01-16", 3, load_kg: 5
+    assert_equal 1, done(week2, :long_walk)
+  end
+
+  test "semana completa é conquistada na hora, dá xp e entra nas conquistas" do
+    on "2030-01-09"
+    walk "2030-01-07", 2, minutes: 40
+    walk "2030-01-08", 2, minutes: 40
+    assert_empty journey.completed_weeks
+
+    walk "2030-01-09", 3
+    week1 = @alpha.weeks.first
+
+    assert_equal [ week1 ], journey.completed_weeks
+    assert_equal 2 * 15 + 30 + 50, journey.week_progress(week1).xp
+    assert_equal 70 + 2 * 15 + 30 + 50 + Mission::XP, journey.xp
+    assert_equal "week:a2:1", journey.achievement_keys.last
+  end
+
+  test "semana sem nenhum dia tem progresso vazio" do
+    on "2030-01-09"
+    week = @alpha.weeks.last
+
+    assert_equal [ 0, 0 ], week.challenges.map { journey.week_progress(week).done(it) }
+    assert_equal 0, journey.week_progress(week).xp
+  end
+
+  test "longa sugerida olha as caminhadas de antes do começo do jogo" do
+    @world = world_with_long_walk(20)
+    on "2030-01-07"
+    walk "2030-01-05", 12
+    suggestion = journey.week_progress(@world.regions.first.weeks.first).suggestion
+
+    assert suggestion.capped?
+    assert_equal 14, suggestion.km                   # 12 × 1,15 = 13,8
+  end
+
+  test "xp soma km reais, marcos e escada do jogo" do
+    on "2030-02-06"
+    climb "2030-01-06", 12                           # antes do começo
+    climb "2030-02-05", 6                            # 51 m, não derruba o chefe
+    walk "2030-02-05", 2
+
+    assert_equal 51, journey.climbed_m
+    assert_equal 20 + 10, journey.xp                 # 51 / 5
+  end
+
+  test "missões só contam do começo em diante" do
+    on "2030-02-06"
+    walk "2030-01-06", 5
+    walk "2030-02-05", 5
+
+    assert_equal 2, @user.missions.accomplished.count
+    assert_equal 1, journey.accomplished_missions.count
+    assert_equal 50 + Mission::XP, journey.xp
+  end
+
+  test "status de região e fase: o que já passou nunca parece trancado" do
+    on "2030-02-06"
+
+    assert_equal :passed, journey.region_status(@alpha)
+    assert_equal :current, journey.region_status(@beta)
+    assert_equal :passed, journey.phase_status(phase("a1"))
+    assert_equal :boss, journey.phase_status(phase("a2"))
+    assert_equal :boss, journey.phase_status(phase("b1"))
+  end
+
+  test "fase futura fica por vir até a data dela" do
+    on "2030-01-10"
+
+    assert_equal :passed, journey.phase_status(phase("a1"))
+    assert_equal :current, journey.phase_status(phase("a2"))
+    assert_equal %i[ upcoming upcoming ], @beta.phases.map { journey.phase_status(it) }
+  end
+
+  test "o viajante está na fase atual mesmo com ela concluída, até o fim do mundo" do
+    on "2030-01-23"
+    walk "2030-01-22", 12
+
+    assert_equal :completed, journey.phase_status(phase("a2"))
+    assert journey.traveler_in?(phase("a2"))
+    assert_not journey.traveler_in?(phase("a1"))
   end
 
   test "mundo completo" do
-    complete_world
-
-    journey = @user.journey(world: @world)
+    travel_whole_world @user, world: @world
 
     assert journey.finished?
     assert_equal "b2", journey.current_phase.key
     assert_equal 1, journey.phase_progress
-    assert_equal [ 100, 10, 110 ], [ journey.position_km, journey.banked_km, journey.total_km ]
+    assert_equal 100, journey.position_km
+    assert_equal 60 + 12 + 70 + 10, journey.total_km
     assert_nil journey.next_milestone
     assert_nil journey.km_to_next
     assert_equal [ :completed ], @world.phases.map { journey.phase_status(it) }.uniq
     assert_equal [ :completed ], @world.regions.map { journey.region_status(it) }.uniq
     assert_equal [ :defeated ], @world.phases.map { journey.boss_status(it) }.uniq
-    assert journey.landmark_reached?(@world.landmark("b2_mark"))
-    assert_equal Date.current - 6, journey.boss_defeated_on(@world.phase("b2"))
+    assert_not journey.traveler_in?(phase("b2"))
+    assert_equal @world.milestones, journey.reached_milestones
   end
 
   test "títulos entram nas conquistas depois dos milestones" do
-    complete_world
-
-    keys = @user.journey(world: @world).achievement_keys
+    travel_whole_world @user, world: @world
+    keys = journey.achievement_keys
 
     assert_equal "region:beta", keys[keys.index("title:andarilho") - 1]
   end
 
-  test "xp de escada" do
-    climb_on @user, 1, 12                         # 12 × 50 × 0,17 = 102 m
-
-    journey = @user.journey(world: @world)
-
-    assert_equal 102, journey.climbed_m
-    assert_equal 20, journey.xp
-    assert_equal 0, journey.total_km
-  end
-
-  test "status de região e fase com chefe esperando" do
-    walk_steady @user, 35, until_days_ago: 2
-    journey = @user.journey(world: @world)
-
-    assert_equal :current, journey.region_status(@world.region("alpha"))
-    assert_equal :locked, journey.region_status(@world.region("beta"))
-    assert_equal :completed, journey.phase_status(@world.phase("a1"))
-    assert_equal :boss, journey.phase_status(@world.phase("a2"))
-    assert_equal :upcoming, journey.phase_status(@world.phase("b1"))
-    assert_equal :hidden, journey.boss_status(@world.phase("b1"))
-    assert journey.landmark_reached?(@world.landmark("a2_mark"))
-    assert_not journey.finished?
-  end
-
-  test "caminhadas com tempo contam pra semana em que o dia começou" do
-    walk_on @user, 5, 10                          # a1, sem semanas
-    walk_on @user, 4, 1, minutes: 40
-    walk_on @user, 3, 1, minutes: 39
-    walk_on @user, 3, 1                           # sem tempo
-    journey = @user.journey(world: @world)
-    week1 = @world.phase("a2").weeks.first
-    walks = week1.challenges.find { it.kind == :walks }
-
-    assert_equal 1, journey.week_progress(week1).done(walks)
-
-    walk_on @user, 2, 1, minutes: 40              # km 13 de manhã
-    journey = @user.journey(world: @world)
-
-    assert_equal 2, journey.week_progress(week1).done(walks)
-    assert_not journey.week_progress(week1).complete?
-    assert_empty journey.completed_weeks
-  end
-
-  test "caminhada de 3 km com 45 min conta pras caminhadas e pro longão" do
-    walk_on @user, 2, 10
-    walk_on @user, 1, 3, minutes: 45
-    progress = @user.journey(world: @world).week_progress(@world.phase("a2").weeks.first)
-
-    assert_equal [ 1, 1 ], progress.week.challenges.map { progress.done(it) }
-  end
-
-  test "fronteira: o dia conta pra semana da posição de manhã" do
-    walk_on @user, 3, 10
-    walk_on @user, 2, 4                           # km 14: a2, semana 1
-    walk_on @user, 1, 3, minutes: 40              # termina no km 17, semana 2
-    journey = @user.journey(world: @world)
-    week1, week2 = @world.phase("a2").weeks.first(2)
-
-    assert_equal 1, journey.week_progress(week1).done(week1.challenges.first)
-    assert_equal 0, journey.week_progress(week2).done(week2.challenges.first)
-  end
-
-  test "semana sem nenhum dia tem progresso vazio" do
-    week = @world.phase("a2").weeks.last
-    progress = @user.journey(world: @world).week_progress(week)
-
-    assert_equal [ 0, 0 ], week.challenges.map { progress.done(it) }
-    assert_equal 0, progress.xp
-  end
-
-  test "longão da semana 2 pede carga e escada conta sessão" do
-    walk_on @user, 4, 15                          # km 15: semana 2 de a2
-    walk_on @user, 3, 3
-    climb_on @user, 3, 2
-    journey = @user.journey(world: @world)
-    week2 = @world.phase("a2").weeks.second
-    long_walk, stairs = week2.challenges.values_at(1, 2)
-
-    assert_equal 0, journey.week_progress(week2).done(long_walk)
-    assert_equal 1, journey.week_progress(week2).done(stairs)
-
-    walk_on @user, 2, 3, load_kg: 5
-
-    assert_equal 1, @user.journey(world: @world).week_progress(week2).done(long_walk)
-  end
-
-  test "semana completa dá xp, conquista e entra nas completas" do
-    walk_on @user, 4, 10
-    walk_on @user, 3, 2, minutes: 40
-    walk_on @user, 2, 2, minutes: 40
-    walk_on @user, 1, 3                           # km 14 de manhã: longão da semana 1
-    journey = @user.journey(world: @world)
-    week1 = @world.phase("a2").weeks.first
-
-    assert_equal 2 * 15 + 30 + 50, journey.week_progress(week1).xp
-    assert_equal 2 * 15 + 30 + 50, journey.xp - base_xp(journey)
-    assert_equal [ week1 ], journey.completed_weeks
-    assert_equal "week:a2:1", journey.achievement_keys.last
-  end
-
-  test "chefe esperando: o dia não cai em semana nenhuma" do
-    walk_steady @user, 30, until_days_ago: 3      # a2 completa, chefe espera
-    before = all_weeks_xp(@user.journey(world: @world))
-
-    walk_on @user, 2, 2, minutes: 40              # sem a trava, cairiam na semana 1 de b1
-    walk_on @user, 1, 2, minutes: 40
-    journey = @user.journey(world: @world)
-    b1_week1 = @world.phase("b1").weeks.first
-
-    assert_equal :waiting, journey.boss_status(@world.phase("a2"))
-    assert_equal 0, journey.week_progress(b1_week1).done(b1_week1.challenges.first)
-    assert_equal before, all_weeks_xp(journey)
-  end
-
-  test "manhã depois do chefe cair: km guardados levam o dia pra semana da posição nova" do
-    walk_steady @user, 40, until_days_ago: 4      # para em 30, 10 guardados
-    walk_on @user, 3, 12                          # derruba a2; o dia ainda é do chefe esperando
-    walk_on @user, 2, 1, minutes: 40              # manhã no km 52: semana 3 de b1 (20–30)
-    walk_on @user, 1, 1, minutes: 40
-    journey = @user.journey(world: @world)
-    b1_weeks = @world.phase("b1").weeks
-
-    assert_equal :defeated, journey.boss_status(@world.phase("a2"))
-    assert_equal [ 0, 0, 2 ], b1_weeks.map { journey.week_progress(it).done(it.challenges.first) }
-    assert_empty journey.completed_weeks              # km 54: o fim do trecho 3 é no 60
-
-    walk_on @user, 0, 6
-    journey = @user.journey(world: @world)
-
-    assert_equal [ b1_weeks.third ], journey.completed_weeks
-    assert_includes journey.achievement_keys, "week:b1:3"
-  end
-
-  test "desafios feitos antes do marco: o trecho só é conquistado ao chegar nele" do
-    walk_on @user, 4, 10
-    walk_on @user, 3, 1, minutes: 40
-    walk_on @user, 2, 3, minutes: 45              # km 14: desafios feitos, marco no 15
-    journey = @user.journey(world: @world)
-    week1 = @world.phase("a2").weeks.first
-
-    assert journey.week_progress(week1).complete?
-    assert_empty journey.completed_weeks
-    assert_not_includes journey.achievement_keys, "week:a2:1"
-    assert_not journey.landmark_conquered?(week1.landmark)
-
-    walk_on @user, 1, 1
-    journey = @user.journey(world: @world)
-
-    assert_equal [ week1 ], journey.completed_weeks
-    assert journey.landmark_conquered?(week1.landmark)
-    assert_equal %w[ landmark:a2_mark week:a2:1 ], journey.achievement_keys.last(2)
-  end
-
-  test "xp de caminhadas sem desafios não muda" do
-    walk_on @user, 1, 9                           # a1 não tem semanas
-
-    assert_equal 90 + 25 + missions_xp, @user.journey(world: @world).xp   # km + Marco A1
-  end
-
   test "léguas: 6 km cada pelo total, arredondando pra baixo" do
-    walk_steady @user, 40, until_days_ago: 2
+    on "2030-01-10"
+    walk "2030-01-06", 9
+    walk "2030-01-08", 40
 
-    assert_equal 6, @user.journey(world: @world).leagues
+    assert_equal 6, journey.leagues
   end
 
   private
-    def all_weeks_xp(journey) = @world.phases.flat_map(&:weeks).sum { journey.week_progress(it).xp }
+    def on(date) = travel_to(date.to_date.noon)
+    def journey = @user.journey(world: @world)
+    def phase(key) = @world.phase(key)
 
-    def missions_xp = Mission::XP * @user.missions.accomplished.count
+    def walk(date, km, **options) = walk_on(@user, km, on: date.to_date, **options)
+    def climb(date, climbs) = climb_on(@user, climbs, on: date.to_date)
 
-    def base_xp(journey)
-      journey.total_km * 10 + journey.reached_milestones.sum(&:xp) + missions_xp + (journey.climbed_m / 5).floor
+    def done(week, kind)
+      journey.week_progress(week).done(week.challenges.find { it.kind == kind })
     end
 
-    # Cada fim de fase e o feito de cada chefe num dia próprio.
-    def complete_world
-      walk_steady @user, 30, until_days_ago: 20    # a2 aparece
-      walk_on @user, 19, 12                         # derruba a2 (42)
-      walk_steady @user, 18, until_days_ago: 16    # 60: b1 aparece
-      climb_on @user, 15, 12                        # derruba b1
-      walk_steady @user, 40, until_days_ago: 8     # 100: b2 aparece
-      walk_on @user, 7, 5, load_kg: 5
-      walk_on @user, 6, 5, load_kg: 5               # dois dias seguidos com carga, 10 km: derruba b2
+    def world_with_long_walk(km)
+      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+      data["phases"].second["weeks"].first["challenges"]["long_walk"]["km"] = km
+      World.new([ data ])
     end
 end

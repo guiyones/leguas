@@ -13,7 +13,7 @@ module MapsHelper
   end
 
   def world_walked_fraction(region, journey)
-    if journey.region_status(region) == :completed
+    if journey.region_status(region).in?(%i[ completed passed ])
       1
     elsif index = region.phases.index(journey.current_phase)
       index / [ region.phases.size - 1, 1 ].max.to_f
@@ -40,26 +40,15 @@ module MapsHelper
     end
   end
 
-  # Pra onde o trecho leva: o marco do fim, pelo nome só se o viajante já chegou
-  # nele ou é o trecho onde está. O último marco é onde o chefe espera.
-  def week_destination(week, journey)
-    if landmark = week.landmark
-      if journey.landmark_reached?(landmark) || week == journey.current_week && week.phase == journey.current_phase
-        "até #{landmark.name}"
-      elsif week == week.phase.weeks.last && week.phase.boss?
-        "até o chefe"
-      else
-        "até ???"
-      end
-    end
-  end
-
-  def world_node_caption(phase, status)
-    case status
-    when :completed then "vencida"
-    when :current then "você está aqui"
-    when :boss then "o chefe espera"
-    else "lendária" if phase.legendary?
+  def world_node_caption(phase, status, here:)
+    if status == :boss
+      "o chefe espera"
+    elsif here
+      "você está aqui"
+    elsif status == :completed
+      "vencida"
+    elsif phase.legendary?
+      "lendária"
     end
   end
 end

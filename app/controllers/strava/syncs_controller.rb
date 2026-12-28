@@ -24,7 +24,7 @@ class Strava::SyncsController < ApplicationController
         flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
         celebrating? ? celebration_path : (request.referer || phase_path)
       else
-        flash[:notice] = linked_notice(result)
+        flash[:notice] = quiet_notice(result)
         nil
       end
     end
@@ -37,7 +37,7 @@ class Strava::SyncsController < ApplicationController
       elsif celebrating? || xp_changed?(xp_before)
         redirect_to_celebration_or menu_path, notice: progress_notice(xp_before, Current.user.journey.xp)
       else
-        redirect_to menu_path, notice: linked_notice(result)
+        redirect_to menu_path, notice: quiet_notice(result)
       end
     end
 
@@ -50,7 +50,12 @@ class Strava::SyncsController < ApplicationController
 
     def xp_changed?(xp_before) = Current.user.journey.xp != xp_before
 
-    def linked_notice(result)
-      result.linked.one? ? "Caminhada ligada ao Strava." : "Caminhadas ligadas ao Strava."
+    # Sem XP nem conquista: só ligou, ou importou caminhadas de antes do começo do jogo.
+    def quiet_notice(result)
+      if result.imported.any?
+        result.imported.one? ? "Caminhada importada do Strava." : "Caminhadas importadas do Strava."
+      else
+        result.linked.one? ? "Caminhada ligada ao Strava." : "Caminhadas ligadas ao Strava."
+      end
     end
 end

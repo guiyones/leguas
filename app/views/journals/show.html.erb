@@ -16,16 +16,11 @@
   <% @journey.world.phases.each do |phase| %>
     <% phase.landmarks.each do |landmark| %>
       <% if @journey.landmark_reached?(landmark) %>
-        <% week = phase.weeks.find { it.landmark == landmark }
-           gold = @journey.landmark_conquered?(landmark) %>
-        <li class="stamp-slot <%= "stamp-slot--conquered" if gold %>">
+        <li class="stamp-slot">
           <details>
             <summary class="flex flex-col items-center gap-1 cursor-pointer">
-              <%= art_tag :stamps, landmark.key, label: "", size: 72, class: ("stamp--gold" if gold) %>
+              <%= art_tag :stamps, landmark.key, label: "", size: 72 %>
               <span class="text-xs leading-tight text-center"><%= landmark.name %></span>
-              <% if gold %>
-                <span class="caption text-xs text-gold text-center">Trecho <%= week.number %> conquistado</span>
-              <% end %>
             </summary>
             <p class="caption mt-1">Fase <%= phase.number %> · <%= phase.name %></p>
             <p class="caption mt-1"><%= landmark.story %></p>

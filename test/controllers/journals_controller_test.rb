@@ -1,7 +1,10 @@
 require "test_helper"
 
 class JournalsControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in :viajante }
+  setup do
+    play_test_world on: "2030-01-10"
+    sign_in :viajante
+  end
 
   test "números da jornada" do
     log_walks users(:viajante), 5, 3
@@ -15,6 +18,16 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-stat=missions]", text: /bônus do dia/
   end
 
+  test "caminhadas de antes do começo não entram nos números" do
+    walk_on users(:viajante), 5, on: Date.new(2030, 1, 6)
+    walk_on users(:viajante), 4, on: Date.new(2030, 1, 7)
+
+    get journal_url
+
+    assert_select "[data-stat=km] .stat__value", "4"
+    assert_select "[data-stat=missions] .stat__value", "1"
+  end
+
   test "sem semana completa não há seção de selos" do
     get journal_url
 
@@ -22,57 +35,37 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /Trechos completos/, count: 0
   end
 
-  test "trecho conquistado deixa o carimbo do marco dourado" do
-    walk_on users(:viajante), 4, 3, minutes: 40
-    walk_on users(:viajante), 3, 3, minutes: 40
-    walk_on users(:viajante), 2, 3, minutes: 40
-    walk_on users(:viajante), 1, 8
-    walk_on users(:viajante), 0, 5                # chega em Ponta das Areias, km 22
-
-    get journal_url
-
-    assert_select "[data-testid=weeks]", 0
-    assert_select ".stamp-slot--conquered", 1
-    assert_select ".stamp-slot--conquered", text: /Ponta das Areias/ do
-      assert_select ".stamp--gold[src*='art/stamps/ponta_das_areias']"
-      assert_select "*", text: /Trecho 1 conquistado/
-    end
-  end
-
-  test "marco alcançado sem os desafios do trecho fica com o carimbo comum" do
-    log_walks users(:viajante), 25
-
-    get journal_url
-
-    assert_select "summary", text: /Ponta das Areias/
-    assert_select ".stamp-slot--conquered", 0
-    assert_select ".stamp--gold", 0
-  end
-
   test "carimbos alcançados com nome e história" do
-    log_walks users(:viajante), 25
+    log_walks users(:viajante), 8
 
     get journal_url
 
-    assert_select "summary", text: /Ponta das Areias/ do
-      assert_select "img[alt=''][src*='art/stamps/ponta_das_areias']:not([role])"
+    assert_select "summary", text: /Marco A1/ do
+      assert_select "img[alt=''][src*='art/stamps/a1_mark']:not([role])"
     end
-    assert_select "details", text: /cidade de vento/
+    assert_select "details", text: /História do marco A1/
   end
 
   test "marcos não alcançados como ?, sem nome" do
     log_walks users(:viajante), 10
-    world = World.current
-    current_pending = world.landmarks.find { it.phase.number == 1 && it.at_km > 10 }
-    future = world.landmarks.find { it.phase.number > 1 }
 
     get journal_url
 
-    assert_select ".stamp-unknown", minimum: 1
-    assert_select "*", text: /km #{current_pending.at_km.to_i}\b/
-    assert_select "*", text: /fase #{future.phase.number}\b/
-    assert_no_match current_pending.name, response.body
-    assert_no_match future.name, response.body
+    assert_select ".stamp-unknown", 2
+    assert_select "*", text: /km 5\b/                # Marco A2, na fase de hoje
+    assert_select "*", text: /fase 2\b/              # Marco B2, fase por vir
+    assert_no_match "Marco A2", response.body
+    assert_no_match "Marco B2", response.body
+  end
+
+  test "marco pulado numa fase que já passou mostra o km, não a fase por vir" do
+    travel_to Date.new(2030, 2, 5).noon
+
+    get journal_url
+
+    assert_select ".stamp-unknown", 3
+    assert_select "*", text: /km 4\b/
+    assert_select "*", text: /km 5\b/
   end
 
   test "título da página" do

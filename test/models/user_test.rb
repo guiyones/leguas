@@ -32,6 +32,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "a jornada do mundo atual é guardada até a próxima caminhada" do
+    play_test_world on: "2030-01-10"
     user = users(:viajante)
     journey = user.journey
 
@@ -54,23 +55,19 @@ class UserTest < ActiveSupport::TestCase
     user = users(:viajante)
     journey = user.journey
 
-    with_world(test_world) { assert_equal "a1", user.journey.current_phase.key }
+    with_world(test_world) { assert_equal "a2", user.journey.current_phase.key }
     assert World.current.equal?(user.journey.world)
-    assert_not_equal "a1", journey.current_phase.key
+    assert_not_equal "a2", journey.current_phase.key
   end
 
   test "mudar os degraus refaz a jornada guardada" do
+    play_test_world on: "2030-02-06"
     user = users(:viajante)
+    climb_on user, 1, 12                          # 102 m: derruba b1
+    b1 = World.current.phase("b1")
+    assert_equal :defeated, user.journey.boss_status(b1)
 
-    with_world test_world do
-      walk_steady user, 30, until_days_ago: 6
-      walk_on user, 5, 12
-      walk_steady user, 18, until_days_ago: 3
-      climb_on user, 1, 12                        # 102 m: derruba b1
-      assert_equal :defeated, user.journey.boss_status(test_world.phase("b1"))
-
-      user.update!(stair_steps: 40)
-      assert_equal :waiting, user.journey.boss_status(World.current.phase("b1"))
-    end
+    user.update!(stair_steps: 40)
+    assert_equal :waiting, user.journey.boss_status(b1)
   end
 end

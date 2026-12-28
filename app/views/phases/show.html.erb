@@ -31,24 +31,20 @@
       <p class="eyebrow">Fase <%= phase.number %> de <%= phase.region.phases.size %><%= " · #{phase.focus}" if phase.focus %></p>
       <h2 class="phase-card__name <%= phase.legendary? ? "text-legend" : "text-gold" %>"><%= phase.name %></h2>
       <%= progress_bar @journey.phase_progress %>
-      <%= stat @journey.km_in_phase, total: phase.km, unit: "km" %>
+      <%= stat @journey.km_in_phase, total: phase.km, unit: "km no mapa" %>
 
       <% if @journey.finished? %>
         <p class="text-gold">Você chegou ao fim do mundo conhecido, viajante! Novas regiões estão a caminho.</p>
       <% elsif (milestone = @journey.next_milestone) && milestone.at_km <= phase.end_km %>
         <% km_to_next = number_with_precision @journey.km_to_next, precision: 1, strip_insignificant_zeros: true %>
-        <% if milestone.kind == :boss %>
-          <p>O chefe da fase aparece em <strong><%= km_to_next %> km</strong></p>
-        <% elsif milestone.at_km == phase.end_km && phase.boss? %>
-          <p>O chefe da fase aparece em <strong><%= km_to_next %> km</strong>, na <strong><%= milestone.subject.name %></strong></p>
-        <% else %>
-          <p>Próximo marco: <strong><%= milestone.subject.name %></strong>, faltam <%= km_to_next %> km</p>
-        <% end %>
+        <p>Próximo marco: <strong><%= milestone.subject.name %></strong>, faltam <%= km_to_next %> km</p>
       <% end %>
 
       <p class="caption">Total: <%= number_with_precision @journey.total_km, precision: 1, strip_insignificant_zeros: true %> km · <%= @journey.leagues %> léguas<% if @journey.climbed_m > 0 %> · <%= number_with_delimiter @journey.climbed_m.round %> m subidos<% end %></p>
       <% walked_today = number_with_precision @walked_today, precision: 2, strip_insignificant_zeros: true %>
-      <% if @walked_today >= @mission_goal %>
+      <% if !@journey.started? %>
+        <p class="caption" data-testid="daily-bonus">Hoje: <%= walked_today %> km</p>
+      <% elsif @walked_today >= @mission_goal %>
         <p class="caption text-gold" data-testid="daily-bonus">Hoje: <%= walked_today %> km · ✓ bônus do dia +<%= Mission::XP %> XP</p>
       <% else %>
         <p class="caption" data-testid="daily-bonus">Hoje: <%= walked_today %> km · bônus do dia em <%= number_with_precision @mission_goal, precision: 2, strip_insignificant_zeros: true %> km</p>
@@ -56,9 +52,9 @@
     </section>
 
     <% if @week %>
-      <%= render "phases/challenges", week: @week, phase: phase, progress: @week_progress, journey: @journey %>
+      <%= render "phases/challenges", week: @week, phase: phase, progress: @week_progress %>
     <% elsif @journey.boss_status(phase) == :waiting %>
-      <%= render "phases/boss", phase: phase, banked_km: @journey.banked_km %>
+      <%= render "phases/boss", phase: phase %>
     <% end %>
 
     <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game text-lg py-4 lg:text-sm lg:py-2" %>
