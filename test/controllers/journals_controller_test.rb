@@ -52,20 +52,20 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     get journal_url
 
     assert_select ".stamp-unknown", 2
-    assert_select "*", text: /km 5 no mapa/          # Marco A2, na fase de hoje
-    assert_select "*", text: /fase 2\b/              # Marco B2, fase por vir
+    assert_select "*", text: /Fase A2, km 5 no mapa/     # Marco A2, na fase de hoje
+    assert_select "*", text: /Fase B2, km 10 no mapa/    # Marco B2, fase por vir
     assert_no_match "Marco A2", response.body
     assert_no_match "Marco B2", response.body
   end
 
-  test "marco pulado numa fase que já passou mostra o km, não a fase por vir" do
+  test "marco pulado numa fase que já passou mostra a fase e o km" do
     travel_to Date.new(2030, 2, 5).noon
 
     get journal_url
 
     assert_select ".stamp-unknown", 3
-    assert_select "*", text: /km 4 no mapa/
-    assert_select "*", text: /km 5 no mapa/
+    assert_select "*", text: /Fase A1, km 4 no mapa/
+    assert_select "*", text: /Fase A2, km 5 no mapa/
   end
 
   test "título da página" do

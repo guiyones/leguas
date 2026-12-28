@@ -39,7 +39,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#atual[data-phase=a2][data-status=current]" do
       assert_select "*", text: %r{2 / 20 km no mapa}
       assert_select "img[alt=?][src*='art/avatar/traveler']", "Tião"
-      assert_select "*", text: /km 5/       # Marco A2 ainda não alcançado
+      assert_select "*", text: /km 5 no mapa/       # Marco A2 ainda não alcançado
       assert_select ".stamp-unknown", text: "?"
       assert_select "img[src*='art/stamps/a2_mark']", count: 0
     end
