@@ -1,9 +1,11 @@
 class CelebrationsController < ApplicationController
+  include CelebrationRedirect
+
   def show
     if key = Current.user.next_celebration_key
       @achievement = Achievement.find(key)
     else
-      redirect_to phase_path
+      redirect_to post_celebrating_path
     end
   end
 

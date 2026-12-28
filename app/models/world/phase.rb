@@ -22,6 +22,7 @@ class World::Phase
   end
 
   def end_km = start_km + km
+  def trip_day = (region.starts_on + number - 1 if region.trip?)
   def boss? = boss.present?
   def rare? = rarity != "common"
   def legendary? = rarity == "legendary"

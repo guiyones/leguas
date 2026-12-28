@@ -6,8 +6,8 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     sign_in :viajante
   end
 
-  test "menu é a tela inicial" do
-    get root_url
+  test "menu abre com a jornada, as rotas e o histórico" do
+    get menu_url
 
     assert_response :success
     assert_select "a[href=?]", phase_path, text: "Começar jornada"
@@ -20,7 +20,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
   test "com algo registrado a jornada continua" do
     walk_on users(:viajante), 1, 3
 
-    get root_url
+    get menu_url
 
     assert_select "a[href=?]", phase_path, text: "Continuar jornada"
   end
@@ -29,14 +29,14 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     travel_to Date.new(2030, 1, 5).noon
     walk_on users(:viajante), 1, 3
 
-    get root_url
+    get menu_url
 
     assert_response :success
     assert_select "a[href=?]", phase_path, text: "Começar jornada"
   end
 
   test "o cartão do jogador abre o perfil" do
-    get root_url
+    get menu_url
 
     assert_select "a[href=?][data-testid=?]", edit_profile_path, "menu-card" do
       assert_select "p", text: /Tião · Nv 1/
@@ -44,19 +44,19 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "título da página" do
-    get root_url
+    get menu_url
 
     assert_select "title", "Menu · Léguas"
   end
 
   test "a região atual embaixo do logo" do
-    get root_url
+    get menu_url
 
     assert_select "header .eyebrow", text: "Região Alfa"
   end
 
   test "cartão com nível e fase atual" do
-    get root_url
+    get menu_url
 
     assert_select "*", text: /Fase A2/
     assert_select "*", text: %r{/ 20 km no mapa}
@@ -64,20 +64,20 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "paisagem do pôr do sol na serra" do
-    get root_url
+    get menu_url
 
     assert_select "img[alt=''][src*='art/scenes/menu']:not([role])"
   end
 
   test "carrega Cinzel e Nunito" do
-    get root_url
+    get menu_url
 
     assert_select 'link[href*="Cinzel"][href*="Nunito"]'
     assert_select 'link[href*="Press+Start"]', count: 0
   end
 
   test "menu sem Strava mostra conectar" do
-    get root_url
+    get menu_url
 
     assert_select "[data-testid=strava] a[href=?]", new_strava_connection_path, text: "Conectar com Strava"
   end
@@ -86,7 +86,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r", expires_at: 1.hour.from_now,
                                                scopes: "read,activity:read_all,activity:write")
 
-    get root_url
+    get menu_url
 
     assert_select "[data-testid=strava]" do
       assert_select "*", text: /Strava conectado/

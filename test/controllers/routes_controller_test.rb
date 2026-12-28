@@ -16,6 +16,12 @@ class RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Curta", "Longa" ], css_select("[data-route-card] h2").map { it.text.strip }
   end
 
+  test "voltar ao menu leva ao Menu, não ao painel" do
+    get routes_url
+
+    assert_select "a[href=?]", menu_path, text: "Voltar ao menu"
+  end
+
   test "tempo da rota em horas, minutos e segundos" do
     get new_route_url
 

@@ -1,5 +1,7 @@
 class PhasesController < ApplicationController
-  before_action :celebrate_first
+  include CelebrationRedirect
+
+  celebrate_first
 
   def show
     @journey = Current.user.journey
@@ -10,9 +12,4 @@ class PhasesController < ApplicationController
     @mission_goal = Current.user.missions.find_by(date: Date.current)&.goal_km || Current.user.daily_goal_km
     @walked_today = Current.user.walks.where(walked_on: Date.current).sum(:km)
   end
-
-  private
-    def celebrate_first
-      redirect_to celebration_path if Current.user.next_celebration_key
-    end
 end

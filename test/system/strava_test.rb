@@ -4,7 +4,7 @@ class StravaTest < ApplicationSystemTestCase
   setup { play_test_world on: "2030-01-10" }
   teardown { Strava::Client.test_double = nil }
 
-  test "abrir a fase importa e mostra a celebração" do
+  test "abrir o painel importa e mostra a celebração" do
     user = users(:viajante)
     sign_in_as user
 
@@ -16,7 +16,7 @@ class StravaTest < ApplicationSystemTestCase
         "start_date_local" => "#{Date.current.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "" } }
     ])
 
-    visit phase_url
+    visit root_url
 
     assert_text "Carimbo conquistado"
   end

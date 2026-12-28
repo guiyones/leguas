@@ -1,7 +1,4 @@
 <% @page_title = "Fase" %>
-<% if Current.user.strava_connection&.sync_due? %>
-  <div data-controller="strava-sync" data-strava-sync-url-value="<%= strava_sync_path %>"></div>
-<% end %>
 <% @wide = true %>
 
 <% phase = @journey.current_phase %>
@@ -56,9 +53,7 @@
     <% if phase.boss? %>
       <%= render "phases/boss", phase: phase, journey: @journey %>
     <% end %>
-    <% @journey.bosses_left_behind.each do |left_behind| %>
-      <p class="panel caption" data-testid="waiting-boss">Ainda à sua espera: <strong class="text-ember"><%= left_behind.boss.name %></strong>. <%= left_behind.boss.description %></p>
-    <% end %>
+    <%= render partial: "phases/waiting_boss", collection: @journey.bosses_left_behind, as: :phase, locals: { panel: true } %>
 
     <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game text-lg py-4 lg:text-sm lg:py-2" %>
     <% if @stairs %>

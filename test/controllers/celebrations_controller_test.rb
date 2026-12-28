@@ -15,6 +15,33 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to phase_url
   end
 
+  test "comemoração aberta pelo painel volta ao painel, e a aberta pela Fase volta à Fase" do
+    get root_url
+    assert_redirected_to celebration_url
+    celebrate_all @user
+    get celebration_url
+    assert_redirected_to root_url
+
+    @user.celebrations.destroy_all
+    get phase_url
+    assert_redirected_to celebration_url
+    celebrate_all @user
+    get celebration_url
+    assert_redirected_to phase_url
+  end
+
+  test "depois de salvar uma caminhada a comemoração leva à Fase, mesmo com um painel aberto antes" do
+    get root_url
+    assert_redirected_to celebration_url
+
+    post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
+    assert_redirected_to celebration_url
+    celebrate_all @user
+
+    get celebration_url
+    assert_redirected_to phase_url
+  end
+
   test "sequência: carimbo e depois início" do
     walk_on @user, 1, 4
     celebrate_all @user

@@ -1,11 +1,12 @@
 class World::Region
   XP = 500
 
-  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :phases, :start_km, :starts_on, :planned_km
+  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :start_name, :phases, :start_km, :starts_on, :planned_km
 
   def initialize(data, world:, number:, start_km:)
     @world = world
     @key, @name, @inspired_by, @trophy_name = data.values_at("key", "name", "inspired_by", "trophy_name")
+    @start_name = data["start_name"]
     @number = number
     @start_km = start_km
     @starts_on = parse_monday(data["starts_on"])
@@ -18,6 +19,10 @@ class World::Region
   def next = @world.regions[number]
   def weeks = phases.flat_map(&:weeks)
   def week_starts_on(number) = starts_on + (number - 1).weeks
+
+  # Sem semanas de treino, a região é uma viagem: cada fase é um dia.
+  def trip? = weeks.none?
+
   def ends_on = self.next&.starts_on&.yesterday
 
   # Multiplicam antes de dividir: a escala pode ser dízima, e os km planejados

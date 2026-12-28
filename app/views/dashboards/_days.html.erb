@@ -1,0 +1,22 @@
+<section class="panel flex flex-col gap-3" data-testid="days" aria-labelledby="days-title">
+  <h2 id="days-title" class="eyebrow">Os dias desta semana</h2>
+  <ol class="days">
+    <% dashboard_days(week).each do |date| %>
+      <% walks = journey.user.training_log.walks_on(date) %>
+      <%= tag.li class: [ "day", ("day--walked" if walks.any?), ("day--today" if date.today?) ],
+            data: { day: date.iso8601 }, aria: { current: ("date" if date.today?) } do %>
+        <p class="caption"><%= l(date, format: "%a").capitalize %> <%= date.day %></p>
+        <% if walks.any? %>
+          <ul>
+            <% walks.each do |walk| %>
+              <li><%= walk_summary walk %></li>
+            <% end %>
+          </ul>
+        <% end %>
+        <% if date.today? %>
+          <p class="day__today">hoje</p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ol>
+</section>

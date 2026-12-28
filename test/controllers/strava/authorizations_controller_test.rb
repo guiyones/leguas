@@ -28,7 +28,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get new_strava_connection_url
     get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "1 caminhada ligada ao Strava, 1 importada", flash[:notice]
     assert @user.reload.strava_connection
   end
@@ -64,7 +64,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get new_strava_connection_url
     get strava_authorization_url(code: "c", state: "outro", scope: SCOPE)
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Não deu pra conectar com o Strava.", flash[:alert]
     assert_nil @user.reload.strava_connection
   end
@@ -83,7 +83,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get new_strava_connection_url
     get strava_authorization_url(code: "velho", state: session[:strava_state], scope: SCOPE)
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Não deu pra conectar com o Strava.", flash[:alert]
     assert_nil @user.reload.strava_connection
   end
@@ -100,7 +100,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get new_strava_connection_url
     get strava_authorization_url(code: "c", state: session[:strava_state], scope: "read,activity:write")
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "O Léguas precisa ler suas atividades.", flash[:alert]
     assert_nil @user.reload.strava_connection
   end

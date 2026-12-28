@@ -42,6 +42,20 @@ class WorldTest < ActiveSupport::TestCase
     assert_nil @world.region("beta").next
   end
 
+  test "a partida da região é opcional" do
+    assert_equal "Partida Alfa", @world.region("alpha").start_name
+    assert_nil @world.region("beta").start_name
+  end
+
+  test "região sem semanas é viagem: um dia por fase" do
+    assert_not @world.region("alpha").trip?
+    assert_nil @world.phase("a2").trip_day
+
+    assert @world.region("beta").trip?
+    assert_equal Date.new(2030, 2, 4), @world.phase("b1").trip_day
+    assert_equal Date.new(2030, 2, 5), @world.phase("b2").trip_day
+  end
+
   test "marco fora da fase é inválido" do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)

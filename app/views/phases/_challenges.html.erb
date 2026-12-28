@@ -10,7 +10,7 @@
         <span class="flex-1">
           <%= challenge.label(km: progress.target_km(challenge)) %>
           <% if challenge.kind == :long_walk && progress.suggestion.capped? %>
-            <span class="caption block">plano: <%= format_km progress.suggestion.planned_km %>; <%= progress.suggestion.at_floor? ? "sugerida: #{format_km progress.suggestion.km}, o começo do plano" : "sugerida pela sua mais longa do mês" %></span>
+            <span class="caption block"><%= suggestion_line(progress.suggestion) %></span>
           <% end %>
         </span>
         <% if challenge.count %>

@@ -1,0 +1,26 @@
+<% departure = journey.world.regions.last.starts_on %>
+<header class="topbar">
+  <p class="topbar__logo">Léguas</p>
+
+  <nav class="topbar__links" aria-label="Telas do jogo">
+    <%= link_to "Fase", phase_path %>
+    <%= link_to "Mapa", map_path %>
+    <%= link_to "Diário", journal_path %>
+    <%= link_to "Troféus", trophies_path %>
+    <%= link_to "Histórico", walks_path %>
+    <%= link_to "Perfil", edit_profile_path %>
+    <%= link_to "Menu", menu_path %>
+  </nav>
+
+  <% if countdown = days_to_departure(departure) %>
+    <p class="topbar__departure" data-testid="departure"><strong class="text-gold"><%= countdown %></strong> para a largada · <%= short_day departure %></p>
+  <% end %>
+
+  <div class="topbar__strava" data-testid="strava">
+    <% if connection %>
+      <%= render "menus/strava_sync", connection: connection %>
+    <% else %>
+      <%= render "menus/strava_connect" %>
+    <% end %>
+  </div>
+</header>

@@ -22,22 +22,31 @@ class Strava::SyncsController < ApplicationController
 
       if celebrating? || xp_changed?(xp_before)
         flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
-        celebrating? ? celebration_path : (request.referer || phase_path)
+        page_after_progress
       else
         flash[:notice] = quiet_notice(result)
         nil
       end
     end
 
+    def page_after_progress
+      if celebrating?
+        return_after_celebrations_to root_path
+        celebration_path
+      else
+        request.referer || root_path
+      end
+    end
+
     def redirect_after_sync(result, connection, xp_before)
       if result.nil?
-        redirect_to menu_path, alert: failure_alert(connection)
+        redirect_to root_path, alert: failure_alert(connection)
       elsif result.empty?
-        redirect_to menu_path, notice: "Nada novo no Strava."
+        redirect_to root_path, notice: "Nada novo no Strava."
       elsif celebrating? || xp_changed?(xp_before)
-        redirect_to_celebration_or menu_path, notice: progress_notice(xp_before, Current.user.journey.xp)
+        redirect_to_celebration_or root_path, notice: progress_notice(xp_before, Current.user.journey.xp), back_to: root_path
       else
-        redirect_to menu_path, notice: quiet_notice(result)
+        redirect_to root_path, notice: quiet_notice(result)
       end
     end
 
@@ -45,8 +54,6 @@ class Strava::SyncsController < ApplicationController
     def failure_alert(connection)
       connection.destroyed? ? "O Strava recusou o acesso. Conecte de novo." : "Não deu pra falar com o Strava agora."
     end
-
-    def celebrating? = Current.user.next_celebration_key.present?
 
     def xp_changed?(xp_before) = Current.user.journey.xp != xp_before
 

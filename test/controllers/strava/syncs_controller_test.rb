@@ -28,13 +28,13 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A\+/, flash[:notice])
   end
 
-  test "sem referer a visita vai pra fase" do
+  test "sem referer a visita vai pro painel" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
     post strava_sync_url, as: :json
 
-    assert_equal phase_path, response.parsed_body["visit"]
+    assert_equal root_path, response.parsed_body["visit"]
   end
 
   test "caminhada que passa do marco manda pra celebração" do
@@ -67,7 +67,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Caminhadas ligadas ao Strava.", flash[:notice]
   end
 
@@ -78,7 +78,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Caminhada importada do Strava.", flash[:notice]
   end
 
@@ -96,7 +96,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Nada novo no Strava.", flash[:notice]
   end
 
@@ -117,7 +117,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "Não deu pra falar com o Strava agora.", flash[:alert]
     assert_nil flash[:notice]
   end
@@ -128,41 +128,65 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_equal "O Strava recusou o acesso. Conecte de novo.", flash[:alert]
     assert_nil @user.reload.strava_connection
   end
 
-  test "Buscar agora com caminhada volta pro menu com aviso" do
+  test "Buscar agora com caminhada volta pro painel com aviso" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_redirected_to menu_path
+    assert_redirected_to root_path
     assert_match(/\A\+/, flash[:notice])
   end
 
-  test "Fase mostra o gatilho só com busca vencida" do
+  test "a celebração que veio da busca devolve ao painel" do
+    connect
+    walk_on @user, 1, 5
+    @fake.activities_list = [ activity(id: 1, km: 3) ]
+
+    post strava_sync_url, params: { force: 1 }
+    assert_redirected_to celebration_path
+
+    celebrate_all @user
+    get celebration_url
+    assert_redirected_to root_path
+  end
+
+  test "a celebração que veio da busca automática devolve ao painel" do
+    connect
+    walk_on @user, 1, 5
+    @fake.activities_list = [ activity(id: 1, km: 3) ]
+
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => root_url }
+    celebrate_all @user
+
+    get celebration_url
+    assert_redirected_to root_path
+  end
+
+  test "Painel mostra o gatilho só com busca vencida" do
     connection = connect
 
-    get phase_url
+    get root_url
     assert_select "[data-controller=strava-sync]"
 
     connection.update!(synced_at: 1.minute.ago)
-    get phase_url
+    get root_url
     assert_select "[data-controller=strava-sync]", count: 0
   end
 
-  test "Menu mostra o gatilho só com busca vencida" do
-    connection = connect
+  test "Fase e Menu não buscam: quem busca é o painel" do
+    connect
 
-    get menu_url
-    assert_select "[data-controller=strava-sync]"
-
-    connection.update!(synced_at: 1.minute.ago)
-    get menu_url
-    assert_select "[data-controller=strava-sync]", count: 0
+    [ phase_url, menu_url ].each do |url|
+      get url
+      assert_response :success
+      assert_select "[data-controller=strava-sync]", count: 0
+    end
   end
 
   private

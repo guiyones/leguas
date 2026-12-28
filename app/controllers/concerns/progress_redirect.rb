@@ -1,13 +1,15 @@
 module ProgressRedirect
   extend ActiveSupport::Concern
+  include CelebrationRedirect
 
   private
     def redirect_after_progress(xp_before)
       redirect_to_celebration_or phase_path, notice: progress_notice(xp_before, Current.user.journey.xp)
     end
 
-    def redirect_to_celebration_or(path, notice:)
-      if Current.user.next_celebration_key
+    def redirect_to_celebration_or(path, notice:, back_to: nil)
+      if celebrating?
+        return_after_celebrations_to back_to
         redirect_to celebration_path, notice: notice
       else
         redirect_to path, notice: notice

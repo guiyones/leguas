@@ -12,7 +12,7 @@ class WalkEditingTest < ApplicationSystemTestCase
     assert_text "CÓDIGO"
     fill_in "Código de 6 dígitos", with: user.auth_tokens.order(:created_at).last.code
     click_on "Entrar"
-    assert_text "Continuar jornada"
+    assert_selector "[data-testid=dashboard]"
 
     travel 10.days
     visit edit_walk_url(walk)

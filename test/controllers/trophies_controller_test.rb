@@ -123,7 +123,7 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "menu leva aos troféus" do
-    get root_url
+    get menu_url
 
     assert_select "a[href=?]", trophies_path, text: "Troféus"
   end

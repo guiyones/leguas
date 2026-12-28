@@ -7,13 +7,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   private
+    # Sem comemoração pendente, a entrada é sempre o painel.
     def sign_in_as(user)
+      celebrate_all user
       visit root_url
       fill_in "Email", with: user.email_address
       click_on "Receber código"
       assert_text "CÓDIGO"
       fill_in "Código de 6 dígitos", with: user.auth_tokens.order(:created_at).last.code
       click_on "Entrar"
-      assert_text "Começar jornada"
+      assert_selector "[data-testid=dashboard]"
     end
 end

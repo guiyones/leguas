@@ -21,6 +21,15 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal [ 4, 4, 4, 5 ], @training.phases.map { it.weeks.size }
   end
 
+  test "o treino parte de Águas da Prata, e a viagem de onde o treino termina" do
+    assert_equal "Águas da Prata", @training.start_name
+    assert_nil @trip.start_name
+  end
+
+  test "a viagem tem um dia por fase, de 3 a 7/5" do
+    assert_equal (Date.new(2027, 5, 3)..Date.new(2027, 5, 7)).to_a, @trip.phases.map(&:trip_day)
+  end
+
   test "longas do plano" do
     assert_equal [ 10, 11, 12, 10, 13, 14.5, 16, 12, 17.5, 19, 21, 15, 23, 25, 26, 15, 10 ],
       @training.weeks.map { challenge(it, :long_walk).km }

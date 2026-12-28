@@ -1,0 +1,59 @@
+<% phase = journey.current_phase %>
+<section class="panel flex flex-col gap-3" data-testid="week" aria-labelledby="week-title">
+  <% if week %>
+    <p class="eyebrow"><%= [ "Fase #{phase.number}", phase.name, phase.focus ].compact.join(" · ") %></p>
+    <div class="flex flex-wrap items-baseline gap-x-3">
+      <h1 id="week-title"><%= week_title week %></h1>
+      <p class="caption"><%= week_details week %></p>
+    </div>
+
+    <ul class="flex flex-col gap-2" data-testid="challenges">
+      <% week.challenges.each do |challenge| %>
+        <% done = progress.done?(challenge) %>
+        <li class="challenge <%= "challenge--done" if done %>" data-done="<%= done %>">
+          <span class="challenge__mark" aria-hidden="true"><%= "✓" if done %></span>
+          <div class="flex-1 min-w-0">
+            <p class="font-bold"><%= challenge.label(km: progress.target_km(challenge)) %></p>
+            <% if challenge.kind == :long_walk && progress.suggestion.capped? %>
+              <p class="caption"><%= suggestion_line progress.suggestion %></p>
+            <% end %>
+          </div>
+          <p class="challenge__state"><%= challenge_state week, challenge, progress %></p>
+          <p class="challenge__xp caption">+<%= challenge.max_xp %> XP</p>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="caption">
+      <% if week.load.present? %>
+        <p>Mochila: <%= week.load %></p>
+      <% end %>
+      <% if week.note.present? %>
+        <p><%= week.note %></p>
+      <% end %>
+      <% if progress.conquered? %>
+        <p class="text-gold">Carimbo da semana conquistado, +<%= User::WeekProgress::COMPLETE_XP %> XP.</p>
+      <% elsif week.challenges.any? %>
+        <p>Completar os desafios vale o carimbo da semana, +<%= User::WeekProgress::COMPLETE_XP %> XP.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="eyebrow"><%= phase.region.name %> · Fase <%= phase.number %> de <%= phase.region.phases.size %></p>
+    <h1 id="week-title"><%= phase.name %></h1>
+    <% if journey.finished? %>
+      <p class="text-gold">Você chegou ao fim do mundo conhecido, viajante!</p>
+    <% elsif phase.focus.present? %>
+      <p><%= phase.focus %></p>
+    <% end %>
+  <% end %>
+
+  <% if phase.boss? %>
+    <p class="caption" data-testid="boss">
+      <%- if journey.boss_status(phase) == :waiting -%>
+        <strong class="text-ember"><%= phase.boss.name %></strong>. <%= phase.boss.description %>
+      <%- end -%>
+      <%= boss_line journey, phase %>
+    </p>
+  <% end %>
+  <%= render partial: "phases/waiting_boss", collection: journey.bosses_left_behind, as: :phase, locals: { panel: false } %>
+</section>

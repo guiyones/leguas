@@ -4,7 +4,7 @@ require "test_helper"
 # treino, na viagem e depois dela.
 class RealWorldScreensTest < ActionDispatch::IntegrationTest
   DATES = [ "2026-12-28", "2027-01-20", "2027-05-05", "2027-06-01" ].freeze
-  SCREENS = %i[ phase map journal trophies menu walks ].freeze
+  SCREENS = %i[ dashboard phase map journal trophies menu walks ].freeze
 
   setup { @user = users(:viajante) }
 

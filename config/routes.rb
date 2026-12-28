@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root "menus#show"
+  root "dashboards#show"
 
   resource :session, only: %i[ new destroy ]
   resources :auth_tokens, only: :create
@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resources :routes, except: :show
   resources :stair_sessions, except: %i[ index show ]
   resource :celebration, only: %i[ show create ]
+  resource :dashboard, only: :show
   resource :journal, only: :show
   resource :map, only: :show
   resource :menu, only: :show

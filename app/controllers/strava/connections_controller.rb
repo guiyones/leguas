@@ -6,7 +6,7 @@ class Strava::ConnectionsController < ApplicationController
 
   def update
     Current.user.strava_connection&.update(params.expect(strava_connection: [ :write_back ]))
-    redirect_to menu_path
+    redirect_to root_path
   end
 
   def destroy
@@ -19,7 +19,7 @@ class Strava::ConnectionsController < ApplicationController
       connection.destroy
     end
 
-    redirect_to menu_path, notice: "Strava desconectado."
+    redirect_to root_path, notice: "Strava desconectado."
   end
 
   private

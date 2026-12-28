@@ -5,9 +5,9 @@ class Strava::AuthorizationsController < ApplicationController
     expected_state = session.delete(:strava_state)
 
     if params[:state].blank? || params[:state] != expected_state || params[:error].present?
-      redirect_to menu_path, alert: "Não deu pra conectar com o Strava."
+      redirect_to root_path, alert: "Não deu pra conectar com o Strava."
     elsif !params[:scope].to_s.split(",").include?("activity:read_all")
-      redirect_to menu_path, alert: "O Léguas precisa ler suas atividades."
+      redirect_to root_path, alert: "O Léguas precisa ler suas atividades."
     else
       connect_and_sync
     end
@@ -19,9 +19,9 @@ class Strava::AuthorizationsController < ApplicationController
       connection = Strava::Connection.connect!(Current.user, code: params[:code], scopes: params[:scope], client:)
       result = connection.sync!(client:, force: true)
 
-      redirect_to_celebration_or menu_path, notice: notice_for(result)
+      redirect_to_celebration_or root_path, notice: notice_for(result), back_to: root_path
     rescue Strava::Error
-      redirect_to menu_path, alert: "Não deu pra conectar com o Strava."
+      redirect_to root_path, alert: "Não deu pra conectar com o Strava."
     end
 
     def notice_for(result)

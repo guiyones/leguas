@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Busca as caminhadas novas no Strava ao abrir a tela. Se algo entrou,
-// o servidor diz para onde ir (a fase atualizada ou a celebração).
+// o servidor diz para onde ir (a página atualizada ou a celebração).
 export default class extends Controller {
   static values = { url: String }
 

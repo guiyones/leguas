@@ -445,13 +445,14 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Dica do plano", response.body
   end
 
-  test "barra com Fase, Mapa, Diário e Menu" do
+  test "barra com Painel, Fase, Mapa, Diário e Menu" do
     open_phase
 
     assert_select "nav[aria-label=?]", "Navegação principal" do
+      assert_select "li:first-child a[href=?]", root_path, text: "Painel"
       assert_select "a[href=?]", phase_path
       assert_select "a[href=?]", map_path
-      assert_select "a[href=?]", root_path
+      assert_select "a[href=?]", menu_path, text: "Menu"
       assert_select "a[href=?]", journal_path, text: "Diário"
       assert_select "a", text: "Registrar", count: 0
     end

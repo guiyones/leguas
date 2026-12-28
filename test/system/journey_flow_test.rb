@@ -19,7 +19,8 @@ class JourneyFlowTest < ApplicationSystemTestCase
     click_on "Começar jornada"
 
     assert_text "Boa jornada, Nina!"
-    click_on "Começar jornada"
+    assert_selector "[data-testid=dashboard]", text: /Semana 1 de 4/i
+    click_on "Fase"
     assert_selector "[data-testid=phase]", text: %r{Fase A2.*0\s*/ 20 km}m
 
     click_on "Registrar caminhada", match: :first
@@ -49,12 +50,11 @@ class JourneyFlowTest < ApplicationSystemTestCase
     assert_text "CÓDIGO"
     fill_in "Código de 6 dígitos", with: user.auth_tokens.order(:created_at).last.code
     click_on "Entrar"
-    click_on "Continuar jornada"
 
     assert_text "Um chefe apareceu!"
     assert_text "Chefe A2"
     click_on "Aceitar o desafio"
-    assert_selector "[data-testid='hud']"
+    assert_selector "[data-testid=dashboard]"
 
     visit new_walk_url
     fill_in "Quantos km?", with: "12"

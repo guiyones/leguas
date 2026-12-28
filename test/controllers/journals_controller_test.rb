@@ -71,7 +71,7 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     get journal_url
     assert_select "nav[aria-label=?] a.nav-tab--active[href=?]", "Navegação principal", journal_path, text: "Diário"
 
-    get root_url
+    get menu_url
     assert_select "a[href=?]", journal_path, text: "Diário"
   end
 end
