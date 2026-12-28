@@ -26,6 +26,17 @@ class User::LongWalkSuggestion
     end
   end
 
+  # What the week suggests toward a boss's feat. Nil when the week has no long walk or the
+  # feat isn't measured by it.
+  def km_for(boss)
+    if km
+      case boss.kind
+      when "distance" then km
+      when "consecutive_days" then km + (next_day_km || 0)
+      end
+    end
+  end
+
   private
     def cap_km = round_to_half(@log.longest_km(window) * CAP)
 

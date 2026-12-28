@@ -82,12 +82,8 @@ class User::Journey
 
   # The boss asks for more than the current week's walks add up to.
   def boss_out_of_reach?(phase)
-    if boss_status(phase) == :waiting
-      suggested_km = suggested_km_for(phase.boss)
-      suggested_km.present? && phase.boss.km > suggested_km
-    else
-      false
-    end
+    suggested_km = long_walk_suggestion&.km_for(phase.boss) if boss_status(phase) == :waiting
+    suggested_km.present? && !Walk.km_reach?(suggested_km, phase.boss.km)
   end
 
   # Phases before the current one whose boss still waits.
@@ -198,16 +194,6 @@ class User::Journey
 
   private
     def weeks = world.phases.flat_map(&:weeks)
-
-    # Nil when the week has no long walk or the feat isn't measured by it.
-    def suggested_km_for(boss)
-      if long_km = long_walk_suggestion&.km
-        case boss.kind
-        when "distance" then long_km
-        when "consecutive_days" then long_km + (long_walk_suggestion.next_day_km || 0)
-        end
-      end
-    end
 
     def dates_in(region) = dates.select { it.between?(region.starts_on, region.ends_on || it) }
 

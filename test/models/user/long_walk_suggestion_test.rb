@@ -88,7 +88,21 @@ class User::LongWalkSuggestionTest < ActiveSupport::TestCase
     assert_nil without_long_walk.next_day_km
   end
 
+  test "km para o chefe: a longa, somada ao dia seguinte no de dias seguidos" do
+    walked 17.5, on: MONDAY - 9
+
+    assert_equal 19, suggestion.km_for(boss("distance"))
+    assert_equal 29, suggestion.km_for(boss("consecutive_days"))
+    assert_equal 19, suggestion(long_walk: 19).km_for(boss("consecutive_days"))
+    assert_nil suggestion.km_for(boss("climb"))
+    assert_nil suggestion(walks: nil).km_for(boss("distance"))
+  end
+
   private
+    def boss(kind)
+      World::Boss.new({ "name" => "B", "kind" => kind, "km" => 24, "days" => 2, "load_kg" => 0, "climb_m" => 100 }, phase: nil)
+    end
+
     # insert! pula os callbacks de Walk: aqui só interessa o que o diário lê do banco.
     def walked(km, on:)
       @user.walks.insert!({ km: km, walked_on: on })
