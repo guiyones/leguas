@@ -414,15 +414,6 @@
     fill: var(--color-gold);
   }
 
-  .phase-scene__unknown { fill: var(--color-muted); }
-
-  .phase-scene__boss-name {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 8.5px;
-    fill: var(--color-ember-light);
-  }
-
   .phase-scene__stars { fill: var(--color-ice); }
   .phase-scene__far { fill: var(--scene-far); opacity: 0.75; }
   .phase-scene__rim { fill: none; stroke: var(--scene-horizon); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.6; }
@@ -455,26 +446,6 @@
   }
 
   .phase-scene__mark--reached { fill: var(--color-gold); stroke: var(--color-glow); }
-
-  .phase-scene__boss--waiting { fill: var(--color-ridge); stroke: var(--color-ember); stroke-width: 2.5; }
-  .phase-scene__boss--defeated { fill: var(--color-gold); stroke: var(--color-glow); stroke-width: 2; }
-
-  .phase-scene__boss--hidden {
-    fill: var(--color-ridge-3);
-    stroke: color-mix(in srgb, var(--color-muted) 70%, transparent);
-    stroke-width: 1.5;
-    stroke-dasharray: 2 2;
-  }
-
-  .phase-scene__boss-glow {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: glow-pulse 2.4s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .phase-scene__boss-glow { animation: none; }
-  }
 
   .phase-card {
     position: relative;

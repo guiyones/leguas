@@ -185,7 +185,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
 
     open_phase
 
-    assert_select "[data-testid=scene] [data-scene-boss=waiting]"
+    assert_select "[data-testid=boss]", text: /Chefe A2/
     assert_select "[data-testid=challenges]", text: /Semana 3 de 4/
   end
 
@@ -275,15 +275,13 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=waiting-boss]", 0
   end
 
-  test "fase sem chefe não fala em chefe nem desenha o ponto dele" do
+  test "fase sem chefe não fala em chefe" do
     change_a2 { it.delete("boss") }
 
     open_phase
 
     assert_select "[data-testid=challenges]"
     assert_select "[data-testid=boss]", 0
-    assert_select "[data-testid=scene] [data-landmark=a2_mark]"
-    assert_select "[data-scene-boss]", 0
     assert_no_match(/chefe/i, css_select("main").text)
   end
 
@@ -437,39 +435,34 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=scene] [data-traveler][data-fraction=?]", "0.0"
   end
 
-  test "marco futuro sem nome na cena, alcançado com nome" do
+  test "marco da cena sempre com o nome e o km; alcançado ganha o ponto dourado" do
     open_phase
-    assert_select "[data-landmark=a2_mark][data-reached=false]", text: /\?\?\?/
+    assert_select "[data-landmark=a2_mark][data-reached=false]", text: /Marco A2\s*km 5/ do
+      assert_select ".phase-scene__name", text: "Marco A2"
+    end
+    assert_select ".phase-scene__mark--reached", 0
 
     walk_on @user, 1, 30
     open_phase
-    assert_select "[data-landmark=a2_mark][data-reached=true]", text: /Marco A2/
+    assert_select "[data-landmark=a2_mark][data-reached=true]", text: /Marco A2\s*km 5/ do
+      assert_select ".phase-scene__name", text: "Marco A2"
+    end
+    assert_select ".phase-scene__mark--reached", 1
   end
 
-  test "marco do fim da fase é o chefe na cena" do
+  test "a cidade do fim da fase aparece na cena, e o chefe não" do
     change_a2 { it["landmarks"] << { "key" => "a2_end", "name" => "Fim A2", "at_km" => 20, "story" => "x" } }
-
-    open_phase
-
-    assert_select "[data-landmark=a2_mark]"
-    assert_select "[data-landmark=a2_end]", 0
-  end
-
-  test "chefe pulsa quando espera" do
     travel_to Date.new(2030, 1, 21).noon
 
     open_phase
 
-    assert_select "[data-testid=scene] [data-scene-boss=waiting]", text: "Chefe"
-    assert_no_match(/#\h{6}/, css_select("[data-testid=scene]").to_s)
-  end
-
-  test "chefe escondido na cena sem o nome" do
-    open_phase
-
-    assert_select "[data-testid=scene] [data-scene-boss=hidden]" do
-      assert_select "*", text: /Chefe A2/, count: 0
+    assert_select "[data-testid=scene]" do
+      assert_select "[data-landmark]", 2
+      assert_select "[data-landmark=a2_end][data-reached=false]", text: /Fim A2\s*km 20/
+      assert_select "text", text: /Chefe/, count: 0
+      assert_select "[data-scene-boss]", 0
     end
+    assert_no_match(/#\h{6}/, css_select("[data-testid=scene]").to_s)
   end
 
   private

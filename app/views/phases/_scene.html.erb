@@ -75,39 +75,25 @@
     <path class="phase-scene__ahead" d="<%= scene_trail.path_d(from: progress, to: 1) %>"/>
   <% end %>
 
-  <%# O marco do fim da fase é onde o chefe espera: quem aparece nele é o chefe. %>
-  <% phase.landmarks.reject { it.at_km == phase.km && phase.boss? }.each do |landmark|
-       x, y = scene_trail.point_at(landmark.at_km.to_f / phase.km)
-       reached = journey.landmark_reached?(landmark) %>
-    <g data-landmark="<%= landmark.key %>" data-reached="<%= reached %>">
-      <% if reached %>
-        <circle class="phase-scene__mark phase-scene__mark--reached" cx="<%= x.round(1) %>" cy="<%= y.round(1) %>" r="5.5"/>
-      <% else %>
-        <circle class="phase-scene__mark" cx="<%= x.round(1) %>" cy="<%= y.round(1) %>" r="5"/>
-      <% end %>
-      <text class="phase-scene__label" x="<%= x.round(1) %>" y="<%= (y + 17).round(1) %>" text-anchor="<%= scene_label_anchor(x) %>">
-        <tspan class="<%= reached ? "phase-scene__name" : "phase-scene__unknown" %>"><%= reached ? landmark.name : "???" %></tspan>
-        <tspan x="<%= x.round(1) %>" dy="11">km <%= number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true %></tspan>
-      </text>
-    </g>
-  <% end %>
-
-  <% if phase.boss? %>
-    <% boss_x, boss_y = scene_boss_point
-       boss_status = journey.boss_status(phase) %>
-    <g data-scene-boss="<%= boss_status %>">
-      <% if boss_status == :waiting %>
-        <circle class="phase-scene__boss-glow" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="30" fill="url(#phase-scene-glow)"/>
-      <% end %>
-      <circle class="phase-scene__boss phase-scene__boss--<%= boss_status %>" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="8"/>
-      <text class="phase-scene__label" x="<%= (boss_x + 22).round(1) %>" y="<%= (boss_y + 26).round(1) %>" text-anchor="end">
-        <tspan class="phase-scene__boss-name">Chefe</tspan>
-      </text>
-    </g>
+  <% landmarks = phase.landmarks.map { |landmark| [ landmark, *scene_landmark_point(landmark) ] } %>
+  <% landmarks.each do |landmark, x, y| %>
+    <% if journey.landmark_reached?(landmark) %>
+      <circle class="phase-scene__mark phase-scene__mark--reached" cx="<%= x %>" cy="<%= y %>" r="5.5"/>
+    <% else %>
+      <circle class="phase-scene__mark" cx="<%= x %>" cy="<%= y %>" r="5"/>
+    <% end %>
   <% end %>
 
   <g data-traveler data-fraction="<%= progress.round(2) %>">
     <circle cx="<%= traveler_x.round(1) %>" cy="<%= (traveler_y - 10).round(1) %>" r="28" fill="url(#phase-scene-glow)" opacity=".8"/>
     <image href="<%= asset_path "art/avatar/traveler.svg" %>" x="<%= (traveler_x - 18).round(1) %>" y="<%= (traveler_y - 42).round(1) %>" width="36" height="46"/>
   </g>
+
+  <%# Os nomes vêm por último para o viajante nunca cobrir nenhum. %>
+  <% landmarks.each do |landmark, x, y| %>
+    <text class="phase-scene__label" x="<%= x %>" y="<%= (y + 17).round(1) %>" text-anchor="<%= scene_label_anchor(x) %>"
+      data-landmark="<%= landmark.key %>" data-reached="<%= journey.landmark_reached?(landmark) %>">
+      <tspan class="phase-scene__name"><%= landmark.name %></tspan><tspan x="<%= x %>" dy="11">km <%= number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true %></tspan>
+    </text>
+  <% end %>
 </svg>

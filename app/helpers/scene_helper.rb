@@ -1,7 +1,7 @@
 module SceneHelper
   PHASE_TRAIL = Trail.new(Trail::PHASE)
 
-  # O viajante para antes do ponto do chefe, para não ficar em cima dele.
+  # Até a fase acabar, o viajante para antes da cidade do fim, para não ficar em cima dela.
   TRAVELER_MAX = 0.94
 
   # Nomes dos tokens --color-* de application.css, uma paleta por fase.
@@ -17,11 +17,11 @@ module SceneHelper
   def scene_trail = PHASE_TRAIL
 
   def scene_traveler_point(progress)
-    PHASE_TRAIL.point_at([ progress, TRAVELER_MAX ].min)
+    PHASE_TRAIL.point_at(progress < 1 ? [ progress, TRAVELER_MAX ].min : 1)
   end
 
-  def scene_boss_point
-    PHASE_TRAIL.point_at(1)
+  def scene_landmark_point(landmark)
+    PHASE_TRAIL.point_at(landmark.at_km.to_f / landmark.phase.km).map { it.round(1) }
   end
 
   def scene_palette(phase)

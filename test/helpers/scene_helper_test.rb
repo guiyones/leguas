@@ -8,10 +8,10 @@ class SceneHelperTest < ActionView::TestCase
     assert_equal 6, palettes.uniq.size
   end
 
-  test "viajante para antes do chefe" do
+  test "viajante só chega à cidade do fim quando a fase acaba" do
     assert_equal scene_trail.point_at(0.5), scene_traveler_point(0.5)
-    assert_equal scene_trail.point_at(SceneHelper::TRAVELER_MAX), scene_traveler_point(1)
-    assert_equal scene_trail.point_at(1), scene_boss_point
+    assert_equal scene_trail.point_at(SceneHelper::TRAVELER_MAX), scene_traveler_point(0.99)
+    assert_equal scene_trail.point_at(1), scene_traveler_point(1)
   end
 
   test "paleta vira variáveis com os tokens" do
