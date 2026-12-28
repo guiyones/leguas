@@ -1,0 +1,14 @@
+# Revisão guiada: achados da etapa 2 do Caminho da Fé (revisar-antes-do-pr etapa 15e7998)
+atualizado: 2026-12-28
+
+1. [pendente] O dia sugerido dos desafios sai errado: semana 17, longa fora do sábado, dia já passado (comportamento, alta)
+2. [pendente] Quem chega a Paraisópolis antes de 3/5 vê "faltam 24 km" que não baixam (comportamento, média)
+3. [pendente] "Escrever no Strava", no Menu, joga para o painel (comportamento, baixa)
+4. [pendente] Antes de 4/1 o painel diz "desta semana" e "você está aqui" na semana 1 (comportamento, baixa)
+5. [pendente] "Última busca" não muda depois da busca automática sem novidade (comportamento, baixa)
+6. [pendente] Aba aberta de um dia para o outro fica velha (comportamento, baixa)
+
+Técnicos (corrigidos depois das decisões):
+- Tamanho de tela emulado vaza entre testes de navegador (média); volta ao painel depois de conectar sem teste.
+- World#weeks e World#trip num lugar só; current_landmark em Journey; celebrate_first sem embrulho; celebration_or num lugar só; short_duration em WorkoutHelper; classes sem regra; login repetido num teste.
+Descartados pelo verificador: mover as partials do Strava; juntar short_day e suggested_day; trocar o case de phases/_boss.
