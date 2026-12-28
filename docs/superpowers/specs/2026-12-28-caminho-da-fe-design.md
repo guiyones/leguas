@@ -16,7 +16,7 @@ O Léguas passa a ser o painel desse treino, com cara de jogo. Ele abre no PC, v
 4. Força fica fora do Léguas. O jogo só lê e cobra caminhada. A mochila não é cobrada: o jogo mostra o peso da semana e, se ele escrever o peso na atividade do Strava, o Léguas lê.
 5. O painel do PC é o da versão "semana em foco" do mockup: https://claude.ai/artifact/PXHuCUw5svnVCBbdAz7LqZ
 6. O jogo começa do zero em 4/1/2027. Nada é apagado, nem as comemorações do Vento Austral (ver "Comemorações antigas"). As caminhadas de dezembro que vierem do Strava servem só para a regra dos 30 dias.
-7. Até 4/1 entra o treino funcionando no painel. O capricho (mapa com histórias, arte nova, parte final) vem depois.
+7. Até 4/1 entram o plano no jogo e o painel. O mapa com histórias e a arte nova vêm logo depois, antes do Strava, enquanto ele não assina. O Strava real e a limpeza ficam para quando ele assinar.
 
 Outras regras dele:
 - Só PC. Nada de celular nem app Android por enquanto.
@@ -188,14 +188,16 @@ Até 4/1:
 1. O plano no jogo (mundo novo, semana por data, desafios, regra dos 30 dias, zerado em 4/1). Usa a arte que já existe, com os arquivos copiados para as chaves novas.
 2. O painel do PC.
 
-Por volta de 10/1, quando ele assinar:
-3. Strava de verdade (código pronto antes; teste final com a conta dele).
-4. Limpeza do que saiu.
+Em seguida, enquanto ele não assina o Strava:
+3. Mapa com os km oficiais conferidos e os marcos com história e dicas do relatório.
+4. Arte nova: insígnias, carimbos, chefes, comemorações.
 
-Depois, com o treino rodando:
-5. Mapa com os km oficiais conferidos e os marcos com história e dicas do relatório.
-6. Arte nova: insígnias, carimbos, chefes, comemorações.
-7. A viagem (região 2 completa), até abril.
+Quando ele assinar o Strava (por volta de 10/1):
+5. Strava de verdade. O código pode ser escrito antes, com o Strava de mentira dos testes; a etapa só fecha com o teste na conta dele. Se a assinatura sair no meio da etapa 3 ou 4, o Strava entra assim que a etapa em andamento terminar.
+6. Limpeza do que saiu.
+
+Até abril:
+7. A viagem (região 2 completa).
 
 ## Fica com quem construir
 
