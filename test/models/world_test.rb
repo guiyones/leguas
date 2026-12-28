@@ -64,6 +64,14 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal [ nil, nil, nil ], [ without_tips.sleep, without_tips.support, without_tips.altitude ]
   end
 
+  test "a pousada indicada é opcional" do
+    data = [ world_data("01_alpha"), world_data("02_beta") ]
+    data.last["phases"].flat_map { it["landmarks"].to_a }.find { it["key"] == "b2_mark" }["recommended"] = "Pousada indicada"
+
+    assert_equal "Pousada indicada", World.new(data).landmark("b2_mark").recommended
+    assert_nil @world.landmark("b2_mark").recommended
+  end
+
   test "região sem semanas é viagem: um dia por fase" do
     assert_not @world.region("alpha").trip?
     assert_nil @world.phase("a2").trip_day

@@ -46,4 +46,6 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 
 ## Dicas da viagem
 
+`recommended` é a pousada em que ficou quem já fez esse trajeto (indicação recebida em 2026-12-28); preço, km e o que inclui vêm da mesma Planilha 21. A Panorâmica fica no km 102, a 33 km de Paraisópolis (km 135) e a 13 km de Campista (km 89).
+
 `sleep`, `support` e `altitude` dos marcos da região 2, e o `sleep` de Paraisópolis, vêm do relatório da viagem (preços de nov/2026) e dos marcos de km da [Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf).

@@ -19,6 +19,7 @@ phases:
         name: Luminosa
         at_km: 24
         story: Distrito de Brazópolis onde agricultores familiares plantam banana. O caminho até aqui entra em São Paulo, pelo Canta Galo, e volta a Minas. Logo depois começa a subida da serra.
+        recommended: "Pousada Panorâmica, 9 km adiante, na subida da serra: R$ 170 por pessoa, com jantar e café, em nov/2026. Dormir nela leva a segunda a uns 33 km e deixa a terça com uns 13 km."
         sleep: "Casa da Família, Hospedaria Serra de Minas ou Dona Inês (4 km adiante): R$ 130 a R$ 200 por pessoa, com jantar e café, em nov/2026. São poucas camas: reserve o quanto antes."
         support: "Não há trecho longo sem apoio: no bairro das Areias, a uns 10 km da saída, a Dona Garapa (o pesqueiro fecha na segunda); no Canta Galo, comida e pousadas. Em Luminosa há padaria."
         altitude: 659 m de subida e 667 m de descida no dia.
@@ -53,7 +54,8 @@ phases:
         name: Campos do Jordão
         at_km: 14
         story: "A sede de município mais alta do Brasil, a 1.628 m. O brasão da cidade tem três pinheiros: são os que cercavam o túmulo de Inácio Caetano, antigo dono destas terras."
-        sleep: "Colônia SAA, Refúgio dos Peregrinos ou Recanto dos Peregrinos: R$ 95 a R$ 205 por pessoa, em nov/2026. O mais caro já inclui jantar e café."
+        recommended: "Refúgio dos Peregrinos: R$ 170 por pessoa, com café, em nov/2026."
+        sleep: "Colônia SAA ou Recanto dos Peregrinos: R$ 95 a R$ 205 por pessoa, em nov/2026. O mais caro já inclui jantar e café."
         support: "Dia curto: uns 7 km até a primeira pousada de Campos, e depois há apoio com frequência. Cerca de 9 km são de asfalto. Pergunte na pousada onde passa o circular para o Horto."
         altitude: Pouco desnível no dia.
 
@@ -70,6 +72,7 @@ phases:
         name: Pedrinhas
         at_km: 28
         story: Bairro rural de Guaratinguetá, no pé da serra. A estrada que desce até aqui, a do Gomeral, já era passagem de tropeiros e romeiros a caminho de Aparecida. Nos restaurantes da serra, a especialidade é truta.
+        recommended: "Sítio Dona Palmira, 2 km antes de Pedrinhas, no Gomeral: R$ 150 por pessoa, em nov/2026. Reserva por WhatsApp; pergunte se há jantar."
         sleep: "Pousada do Agenor, Leão de Judá ou Sabor Caipira: R$ 160 a R$ 200 por pessoa, em nov/2026. As duas primeiras já incluem jantar e café."
         support: "Vá de circular até o Horto: os km do dia contam de lá. Do último apoio, perto do Horto, até o Gomeral são quase 16 km sem nada. Leve de 1,5 a 2 litros de água e o almoço."
         altitude: Cerca de 540 m de subida e 1.430 m de descida no dia.

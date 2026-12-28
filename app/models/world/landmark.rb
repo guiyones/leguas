@@ -1,11 +1,11 @@
 class World::Landmark
   XP = 25
 
-  attr_reader :key, :name, :story, :sleep, :support, :altitude, :at_km, :phase
+  attr_reader :key, :name, :story, :recommended, :sleep, :support, :altitude, :at_km, :phase
 
   def initialize(data, phase:)
     @key, @name, @story = data.values_at("key", "name", "story")
-    @sleep, @support, @altitude = data.values_at("sleep", "support", "altitude")
+    @recommended, @sleep, @support, @altitude = data.values_at("recommended", "sleep", "support", "altitude")
     @at_km = BigDecimal(data.fetch("at_km").to_s)
     @phase = phase
   end

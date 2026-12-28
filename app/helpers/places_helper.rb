@@ -1,5 +1,6 @@
 module PlacesHelper
   Place = Data.define(:name, :region, :notes, :here, :reached, :goal, :story, :tips, :next_stop)
+  RECOMMENDED = "Indicação de quem fez o caminho"
 
   # A lista do mapa: a partida, quando a região a nomeia, e os marcos.
   def map_places(journey)
@@ -36,6 +37,11 @@ module PlacesHelper
     end
 
     def landmark_tips(landmark)
-      { "Onde dormir" => landmark.sleep, "Apoio no trecho" => landmark.support, "Altitude e relevo" => landmark.altitude }.compact_blank
+      {
+        RECOMMENDED => landmark.recommended,
+        (landmark.recommended ? "Outras opções para dormir" : "Onde dormir") => landmark.sleep,
+        "Apoio no trecho" => landmark.support,
+        "Altitude e relevo" => landmark.altitude
+      }.compact_blank
     end
 end

@@ -379,6 +379,17 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Onde dormir", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
   end
 
+  test "a pousada indicada vem primeiro, em destaque, e as que já estavam viram outras opções" do
+    change_landmark("b2_mark") { it["recommended"] = "Pousada indicada" }
+
+    open_dashboard
+
+    assert_equal [ "Indicação de quem fez o caminho", "Outras opções para dormir", "Apoio no trecho", "Altitude e relevo" ],
+      css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+    assert_equal [ "Pousada indicada", "Pousada B2" ], css_select("[data-place='Marco B2'] dd").first(2).map { it.text.strip }
+    assert_select "dt.place__recommended", count: 1, text: "Indicação de quem fez o caminho"
+  end
+
   test "cidade sem história é só uma linha, sem botão" do
     change_landmark("b2_mark") { it.delete("story") }
 

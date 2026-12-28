@@ -37,12 +37,12 @@ class DashboardTest < ApplicationSystemTestCase
       assert_no_text "Onde dormir"
 
       place("Luminosa").find("summary").click
-      within(place("Luminosa")) { assert_text "Onde dormir" }
+      within(place("Luminosa")) { assert_text "Indicação de quem fez o caminho" }
       assert_no_horizontal_scroll
 
       place("Campista").find("summary").click
       within(place("Campista")) { assert_text "Onde dormir" }
-      within(place("Luminosa")) { assert_no_text "Onde dormir" }
+      within(place("Luminosa")) { assert_no_text "Indicação de quem fez o caminho" }
       assert_no_horizontal_scroll
     end
   end

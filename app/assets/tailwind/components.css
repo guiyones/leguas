@@ -821,6 +821,10 @@
     color: var(--color-ice);
   }
 
+  .place__details .place__recommended {
+    color: var(--color-gold);
+  }
+
   .weeks {
     display: flex;
     gap: 0.4rem;
