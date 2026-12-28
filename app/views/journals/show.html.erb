@@ -29,10 +29,11 @@
       <% else %>
         <li class="stamp-slot flex flex-col items-center gap-1">
           <span class="stamp-unknown stamp-unknown--large" aria-hidden="true">?</span>
-          <span class="caption text-xs text-center">
+          <span class="text-xs leading-tight text-center">
             <span class="sr-only">Marco ainda não alcançado,</span>
-            <%= phase.name %>, km <%= format_number landmark.at_km %> no mapa
+            <%= landmark.name %>
           </span>
+          <span class="caption text-xs text-center"><%= phase.name %>, km <%= format_number landmark.at_km %> no mapa</span>
         </li>
       <% end %>
     <% end %>

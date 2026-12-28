@@ -39,26 +39,27 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "details", text: /História do marco A1/
   end
 
-  test "marcos não alcançados como ?, sem nome" do
+  test "marcos não alcançados com ? e nome, sem carimbo nem história" do
     log_walks users(:viajante), 10
 
     get journal_url
 
     assert_select ".stamp-unknown", 2
-    assert_select "*", text: /Fase A2, km 5 no mapa/     # Marco A2, na fase de hoje
-    assert_select "*", text: /Fase B2, km 10 no mapa/    # Marco B2, fase por vir
-    assert_no_match "Marco A2", response.body
-    assert_no_match "Marco B2", response.body
+    assert_select ".stamp-slot", text: /Marco ainda não alcançado,\s+Marco A2\s+Fase A2, km 5 no mapa/     # na fase de hoje
+    assert_select ".stamp-slot", text: /Marco ainda não alcançado,\s+Marco B2\s+Fase B2, km 10 no mapa/    # fase por vir
+    assert_select "img[src*='art/stamps/a2_mark'], img[src*='art/stamps/b2_mark']", 0
+    assert_no_match "História do marco A2", response.body
+    assert_no_match "História do marco B2", response.body
   end
 
-  test "marco pulado numa fase que já passou mostra a fase e o km" do
+  test "marco pulado numa fase que já passou mostra o nome, a fase e o km" do
     travel_to Date.new(2030, 2, 5).noon
 
     get journal_url
 
     assert_select ".stamp-unknown", 3
-    assert_select "*", text: /Fase A1, km 4 no mapa/
-    assert_select "*", text: /Fase A2, km 5 no mapa/
+    assert_select ".stamp-slot", text: /Marco A1\s+Fase A1, km 4 no mapa/
+    assert_select ".stamp-slot", text: /Marco A2\s+Fase A2, km 5 no mapa/
   end
 
   test "título da página" do
