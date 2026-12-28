@@ -349,6 +349,18 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert journey.boss_out_of_reach?(phase("a2"))
   end
 
+  test "chefes que ficaram para trás: só os que esperam em fases anteriores à atual" do
+    on "2030-01-22"
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_empty journey.bosses_left_behind          # o da fase atual não conta
+
+    on "2030-02-05"                                  # os dois da Beta já esperam, a fase é a B1
+    assert_equal [ phase("a2") ], journey.bosses_left_behind
+
+    walk "2030-02-05", 12                            # derruba o A2
+    assert_empty journey.bosses_left_behind
+  end
+
   test "sem aviso com o chefe escondido, derrotado ou sem semana, nem em fase sem chefe" do
     on "2030-01-20"
     assert_not journey.boss_out_of_reach?(phase("a2"))    # escondido

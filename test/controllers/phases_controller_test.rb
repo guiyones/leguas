@@ -253,6 +253,28 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=boss]", text: "Chefe vencido em 22/1"
   end
 
+  test "chefe que ficou para trás continua à espera, uma linha por fase" do
+    travel_to Date.new(2030, 2, 6).noon
+    climb_on @user, 1, 12              # derruba b1: a fase atual é a B2, já em outra região
+
+    open_phase
+
+    assert_select "[data-testid=phase]", text: /Fase B2/
+    assert_select "[data-testid=boss]", text: /Chefe B2/
+    assert_select "[data-testid=waiting-boss]", 1
+    assert_select "[data-testid=waiting-boss]", text: "Ainda à sua espera: Chefe A2. x"
+    assert_no_match(/atras|perdeu|falhou|prazo/i, response.body)
+  end
+
+  test "chefe da fase atual não repete na linha dos que ficaram para trás" do
+    travel_to Date.new(2030, 1, 23).noon
+
+    open_phase
+
+    assert_select "[data-testid=boss]", text: /Chefe A2/
+    assert_select "[data-testid=waiting-boss]", 0
+  end
+
   test "fase sem chefe não fala em chefe nem desenha o ponto dele" do
     change_a2 { it.delete("boss") }
 

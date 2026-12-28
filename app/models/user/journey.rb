@@ -90,6 +90,11 @@ class User::Journey
     end
   end
 
+  # Phases before the current one whose boss still waits.
+  def bosses_left_behind
+    world.phases.take_while { it != current_phase }.select { boss_status(it) == :waiting }
+  end
+
   def phase_completed?(phase)
     phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
   end
