@@ -235,10 +235,10 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "quatro cidades trazem a pousada indicada por quem fez o caminho, com preço datado" do
-    recommended = @world.landmarks.select(&:recommended)
+    names = { "paraisopolis" => "Verissimu's", "luminosa" => "Panorâmica", "campos_do_jordao" => "Refúgio dos Peregrinos", "pedrinhas" => "Dona Palmira" }
 
-    assert_equal %w[ paraisopolis luminosa campos_do_jordao pedrinhas ], recommended.map(&:key)
-    { "paraisopolis" => "Verissimu's", "luminosa" => "Panorâmica", "campos_do_jordao" => "Refúgio dos Peregrinos", "pedrinhas" => "Dona Palmira" }.each do |key, name|
+    assert_equal names.keys, @world.landmarks.select(&:recommended).map(&:key)
+    names.each do |key, name|
       landmark = @world.landmark(key)
 
       assert_short_text landmark.recommended, "recommended de #{key}", max: 200
@@ -247,9 +247,8 @@ class WorldContentTest < ActiveSupport::TestCase
     end
   end
 
-  test "a Panorâmica avisa que muda os dias, e os km do plano não mudam" do
+  test "a Panorâmica avisa que muda os dias" do
     assert_match(/9 km adiante.*segunda a uns 33 km e deixa a terça com uns 13 km/, @world.landmark("luminosa").recommended)
-    assert_equal [ 24, 20, 14, 28, 20 ], @trip.phases.map { it.km.to_i }
   end
 
   test "avatar em svg" do

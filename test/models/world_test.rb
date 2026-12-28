@@ -65,10 +65,10 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   test "a pousada indicada é opcional" do
-    data = [ world_data("01_alpha"), world_data("02_beta") ]
-    data.last["phases"].flat_map { it["landmarks"].to_a }.find { it["key"] == "b2_mark" }["recommended"] = "Pousada indicada"
+    data = beta_data
+    data["phases"].second["landmarks"].first["recommended"] = "Pousada indicada"
 
-    assert_equal "Pousada indicada", World.new(data).landmark("b2_mark").recommended
+    assert_equal "Pousada indicada", World.new([ alpha_data, data ]).landmark("b2_mark").recommended
     assert_nil @world.landmark("b2_mark").recommended
   end
 

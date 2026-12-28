@@ -10,10 +10,14 @@
       </summary>
       <div class="place__details">
         <p class="place__story"><%= place.story %></p>
-        <% if place.tips.any? %>
+        <% if place.recommended.present? || place.tips.any? %>
           <dl>
+            <% if place.recommended.present? %>
+              <dt class="place__recommended">Indicação de quem fez o caminho</dt>
+              <dd><%= place.recommended %></dd>
+            <% end %>
             <% place.tips.each do |label, tip| %>
-              <%= tag.dt label, class: ("place__recommended" if label == PlacesHelper::RECOMMENDED) %>
+              <dt><%= label %></dt>
               <dd><%= tip %></dd>
             <% end %>
           </dl>
