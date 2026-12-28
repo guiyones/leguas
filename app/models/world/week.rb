@@ -16,7 +16,10 @@ class World::Week
   end
 
   def starts_on = phase.region.week_starts_on(region_number)
-  def ends_on = starts_on + 6
+
+  # No domingo, ou antes, quando a região seguinte começa no meio da semana.
+  def ends_on = [ starts_on + 6, phase.region.ends_on ].compact.min
+
   def covers?(date) = date.between?(starts_on, ends_on)
 
   # Em que dia a longa costuma cair. É só sugestão: ela vale em qualquer dia da semana.

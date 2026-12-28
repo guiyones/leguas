@@ -66,10 +66,10 @@ class World
     # A última região não tem fim.
     def validate_weeks_fit
       regions.select { it.ends_on && it.weeks.any? }.each do |region|
-        last_day = region.weeks.last.ends_on
+        last_week = region.weeks.last
 
-        if last_day > region.ends_on
-          raise Invalid, "região #{region.key}: as semanas vão até #{last_day}, depois do fim dela, em #{region.ends_on}"
+        if last_week.starts_on > region.ends_on
+          raise Invalid, "região #{region.key}: a semana #{last_week.region_number} começa em #{last_week.starts_on}, depois do fim dela, em #{region.ends_on}"
         end
       end
     end

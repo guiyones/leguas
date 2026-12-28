@@ -261,10 +261,28 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
-  test "starts_on que não é segunda, ilegível ou ausente é inválido" do
+  test "starts_on ilegível, ausente ou, com semanas, fora da segunda é inválido" do
     [ "2030-01-08", "janeiro", nil ].each do |starts_on|
       assert_raises(World::Invalid) { World.new([ alpha_data.merge("starts_on" => starts_on) ]) }
     end
+  end
+
+  test "região sem semanas pode começar em qualquer dia" do
+    world = World.new([ alpha_data, beta_data.merge("starts_on" => "2030-02-05") ])
+
+    assert_equal Date.new(2030, 2, 5), world.trip.starts_on
+    assert_equal Date.new(2030, 2, 5), world.trip.phases.first.trip_day
+  end
+
+  test "viagem que começa no meio da última semana encurta a semana" do
+    world = World.new([ alpha_data, beta_data.merge("starts_on" => "2030-02-03") ])
+    last_week = world.region("alpha").weeks.last
+
+    assert_equal Date.new(2030, 1, 28), last_week.starts_on
+    assert_equal Date.new(2030, 2, 2), last_week.ends_on
+    assert_equal last_week, world.week_on(Date.new(2030, 2, 2))
+    assert_nil world.week_on(Date.new(2030, 2, 3))
+    assert_equal "beta", world.region_on(Date.new(2030, 2, 3)).key
   end
 
   test "regiões fora de ordem no calendário são inválidas" do
@@ -279,7 +297,7 @@ class WorldTest < ActiveSupport::TestCase
 
     data["phases"].second["weeks"] << {}
     error = assert_raises(World::Invalid) { World.new([ data, beta_data ]) }
-    assert_equal "região alpha: as semanas vão até 2030-02-10, depois do fim dela, em 2030-02-03", error.message
+    assert_equal "região alpha: a semana 5 começa em 2030-02-04, depois do fim dela, em 2030-02-03", error.message
 
     assert_equal 5, World.new([ data ]).region("alpha").weeks.size   # a última região não tem fim
   end

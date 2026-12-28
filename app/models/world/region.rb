@@ -10,9 +10,11 @@ class World::Region
     @start_name, @start_story = data.values_at("start_name", "start_story")
     @number = number
     @start_km = start_km
-    @starts_on = parse_monday(data["starts_on"])
+    @starts_on = parse_date(data["starts_on"])
     @planned_km = parse_planned_km(data["planned_km"])
     @phases = build_phases(data.fetch("phases"))
+
+    validate_weeks_start_on_monday
   end
 
   def end_km = phases.last.end_km
@@ -57,11 +59,16 @@ class World::Region
       end
     end
 
-    def parse_monday(value)
-      Date.iso8601(value.to_s).tap do |date|
-        raise World::Invalid, "região #{key}: starts_on #{date} não é segunda-feira" unless date.monday?
-      end
+    def parse_date(value)
+      Date.iso8601(value.to_s)
     rescue Date::Error
       raise World::Invalid, "região #{key}: starts_on precisa ser uma data, veio #{value.inspect}"
+    end
+
+    # Uma viagem começa em qualquer dia.
+    def validate_weeks_start_on_monday
+      if weeks.any? && !starts_on.monday?
+        raise World::Invalid, "região #{key}: starts_on #{starts_on} não é segunda-feira"
+      end
     end
 end
