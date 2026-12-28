@@ -6,7 +6,8 @@ name: Rumo a Paraisópolis
 inspired_by: Caminho da Fé, de Águas da Prata a Paraisópolis
 trophy_name: Chegada a Paraisópolis
 starts_on: 2027-01-04
-planned_km: 560
+# O plano a 5 km/h soma 524 km; 520 dá folga para chegar a Paraisópolis cumprindo só ele.
+planned_km: 520
 phases:
   - key: ate_andradas
     name: Até Andradas

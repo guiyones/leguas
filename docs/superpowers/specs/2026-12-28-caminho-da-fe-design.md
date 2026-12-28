@@ -65,7 +65,7 @@ Dois arquivos em `config/world/`. O Vento Austral vai para `config/world/standby
 
 - Começa em 2027-01-04. Tem 17 semanas em 4 fases.
 - O mapa é o ramal principal do Caminho da Fé, de Águas da Prata a Paraisópolis: cerca de 184 km. Trechos (provisórios, a conferir nas planilhas oficiais da AACF na etapa do mapa): Águas da Prata –32– Andradas –16– Serra dos Lima –6– Barra –14– Crisólia –6– Ouro Fino –10– Inconfidentes –20– Borda da Mata –18– Tocos do Moji –22– Estiva –19– Consolação –21– Paraisópolis.
-- **Escala.** O treino inteiro soma perto de 560 km (estimativa: longas, domingos e caminhadas da semana a 4,5 km cada). O mapa tem 184 km. Cada km caminhado move o viajante `km do mapa ÷ km planejados` (perto de 0,33 km). A tela sempre mostra os km reais; só o boneco anda em escala. O total planejado fica no YAML da região (`planned_km`).
+- **Escala.** O treino inteiro soma de 524 km (caminhadas da semana a 5 km/h) a 555 km (a 6 km/h), contando longas, dias seguintes e caminhadas da semana. O total planejado é 520 km, um pouco abaixo, para que cumprir só o plano, mesmo a 5 km/h, já leve a Paraisópolis com folga. O mapa tem 184 km. Cada km caminhado move o viajante `km do mapa ÷ km planejados` (perto de 0,35 km). A tela sempre mostra os km reais; só o boneco anda em escala. O total planejado fica no YAML da região (`planned_km`).
 
 | Fase | Semanas | Datas | Termina em (km do mapa) | Chefe (semana) |
 |---|---|---|---|---|

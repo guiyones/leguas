@@ -76,7 +76,18 @@ class WorldContentTest < ActiveSupport::TestCase
   test "mapa da região 1 tem 184 km e fases em 32, 74, 122 e 184" do
     assert_equal 184, @training.km
     assert_equal [ 32, 74, 122, 184 ], @training.phases.map(&:end_km)
-    assert_equal 560, @training.planned_km
+    assert_equal 520, @training.planned_km
+  end
+
+  test "quem cumpre o plano a 5 km/h chega a Paraisópolis" do
+    plan_km = @training.weeks.sum do |week|
+      walks = challenge(week, :walks)
+      long_km, next_day_km = %i[ long_walk next_day_walk ].map { challenge(week, it)&.km || 0 }
+
+      long_km + next_day_km + walks.count * walks.min_minutes / 60.0 * 5
+    end
+
+    assert_operator plan_km, :>=, @training.planned_km
   end
 
   test "marcos da região 1 na ordem do ramal" do
