@@ -56,6 +56,11 @@ module ActiveSupport
       travel_to last_day.noon
     end
 
+    # Dá por vistas as comemorações pendentes, menos a que o teste quer abrir.
+    def celebrate_all(user, except: nil)
+      user.reload.pending_celebration_keys.excluding(except).each { user.celebrate(it) }
+    end
+
     # Joga o resto do teste no mundo pequeno, com o relógio na data.
     def play_test_world(on:)
       @world_before_test ||= World.current

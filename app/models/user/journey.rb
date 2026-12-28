@@ -187,6 +187,10 @@ class User::Journey
       completed_weeks.map { "week:#{it.phase.key}:#{it.number}" }
   end
 
+  def defeated_boss_keys
+    world.phases.select { it.boss? && phase_completed?(it) }.map { "boss:#{it.key}" }
+  end
+
   private
     def weeks = world.phases.flat_map(&:weeks)
 

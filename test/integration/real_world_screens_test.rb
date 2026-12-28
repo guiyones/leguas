@@ -35,19 +35,13 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
   end
 
   test "toda comemoração do mundo abre" do
+    travel_to Date.new(2027, 5, 2).noon           # os quatro chefes esperando
+    sign_in @user
+    assert_equal %w[ boss ], open_all_celebrations
+
     travel_whole_world @user
     2.times { walk_on @user, 5, on: Date.new(2027, 1, 6), minutes: 50 }   # fecham a semana 1
-    sign_in @user
-    kinds = []
-
-    while key = @user.reload.next_celebration_key
-      get celebration_url
-      assert_response :success, key
-      kinds << key.split(":").first
-      @user.celebrate key
-    end
-
-    assert_equal %w[ boss landmark phase region title week ], kinds.uniq.sort
+    assert_equal %w[ landmark phase region title week ], open_all_celebrations
   end
 
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
@@ -70,9 +64,23 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def open_all_celebrations
+      kinds = []
+
+      while key = @user.reload.next_celebration_key
+        get celebration_url
+        assert_response :success, key
+        kinds << key.split(":").first
+        @user.celebrate key
+      end
+
+      kinds.uniq.sort
+    end
+
     def open_all_screens(on:)
       travel_to Date.parse(on).noon
       sign_in @user
+      celebrate_all @user
 
       SCREENS.each do |screen|
         get url_for([ screen ])

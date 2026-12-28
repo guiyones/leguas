@@ -17,7 +17,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "sequência: carimbo e depois início" do
     walk_on @user, 1, 4
-    celebrate_all
+    celebrate_all @user
     post walks_url, params: { walk: { km: "4", walked_on: Date.current.iso8601 } }   # 8 km: o 4 do mapa
 
     get celebration_url
@@ -34,7 +34,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "fase vencida mostra a insígnia" do
     walk_on @user, 0, 12   # derruba o Chefe A2
-    celebrate_all except: "phase:a2"
+    celebrate_all @user, except: "phase:a2"
 
     get celebration_url
 
@@ -46,7 +46,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "título novo mostra o retrato" do
     walk_on @user, 1, 80
-    celebrate_all except: "title:andarilho"
+    celebrate_all @user, except: "title:andarilho"
 
     get celebration_url
 
@@ -71,7 +71,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
   test "região completa apresenta a próxima" do
     walk_on @user, 1, 60
     walk_on @user, 0, 12
-    celebrate_all except: "region:alpha"
+    celebrate_all @user, except: "region:alpha"
 
     get celebration_url
 
@@ -84,7 +84,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 5, on: Date.new(2030, 1, 2)    # antes do começo do jogo
     walk_on @user, 1, 60
     walk_on @user, 0, 12
-    celebrate_all except: "region:alpha"
+    celebrate_all @user, except: "region:alpha"
 
     get celebration_url
 
@@ -94,7 +94,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "região completa com o chefe esperando mostra só as insígnias ganhas e não conta o XP da fase dele" do
     walk_on @user, 60, on: Date.new(2030, 1, 10)   # antes de o chefe aparecer
-    celebrate_all except: "region:alpha"
+    celebrate_all @user, except: "region:alpha"
 
     get celebration_url
 
@@ -107,7 +107,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
   test "região completa não diz que a próxima espera quando ela já começou" do
     walk_on @user, 60, on: Date.new(2030, 1, 10)
     travel_to Date.new(2030, 2, 5).noon
-    celebrate_all except: "region:alpha"
+    celebrate_all @user, except: "region:alpha"
 
     get celebration_url
 
@@ -117,7 +117,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "última região completa é o fim do mundo conhecido" do
     travel_whole_world @user
-    celebrate_all except: "region:beta"
+    celebrate_all @user, except: "region:beta"
 
     get celebration_url
 
@@ -132,7 +132,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
   test "semana conquistada mostra o selo, o número na região e as datas" do
     2.times { walk_on @user, 1, 2, minutes: 40 }
     walk_on @user, 0, 3                # a longa da semana 3
-    celebrate_all except: "week:a2:3"
+    celebrate_all @user, except: "week:a2:3"
 
     get celebration_url
 
@@ -155,9 +155,4 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to celebration_url
     assert_equal [ "landmark:a1_mark" ], @user.celebrations.pluck(:key)
   end
-
-  private
-    def celebrate_all(except: nil)
-      @user.reload.pending_celebration_keys.excluding(except).each { @user.celebrate(it) }
-    end
 end

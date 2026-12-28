@@ -315,6 +315,7 @@ Títulos (`title:*`) são a exceção combinada: valem em qualquer mundo, então
 - `data-controller="strava-sync"` na página, como na Fase, e tire-o do Menu e da Fase para não buscar duas vezes.
 - Depois de conectar, desconectar ou "Buscar agora", o usuário volta ao painel: troque `menu_path` por `root_path` em `strava/syncs_controller.rb`, `strava/authorizations_controller.rb` e `strava/connections_controller.rb`, e nos testes deles.
 - Aviso do chefe fora de alcance (Tarefa 1.4, Step 4b) também no bloco Semana.
+- Comemoração pendente aparece antes do painel, como na Fase: redireciona para `celebration_path`, e o aviso de XP vai junto.
 
 - [ ] **Step 1:** Testes de controller que falham (mundo de teste, `travel_to`):
 

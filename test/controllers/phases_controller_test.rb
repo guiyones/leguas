@@ -13,8 +13,27 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "Fase · Léguas"
   end
 
-  test "HUD com nome, nível, título e xp" do
+  test "comemoração pendente aparece antes da Fase, e o aviso de XP vai junto" do
+    travel_to Date.new(2030, 1, 21).noon
+    post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
+    assert_match(/\A\+/, flash[:notice])
+
     get phase_url
+    assert_redirected_to celebration_url
+    follow_redirect!
+    assert_select "h1", text: /Um chefe apareceu!/
+    assert_select ".flash--notice", text: /\A\+\d+ XP/
+
+    post celebration_url, params: { key: "boss:a2" }
+    follow_redirect!
+    assert_redirected_to phase_url
+    follow_redirect!
+    assert_response :success
+    assert_select "[data-testid=boss]", text: /Chefe A2/
+  end
+
+  test "HUD com nome, nível, título e xp" do
+    open_phase
 
     assert_select "[data-testid=hud]" do
       assert_select "*", text: /Tião/
@@ -29,7 +48,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 1, 9
     walk_on @user, 0, 9
 
-    get phase_url
+    open_phase
 
     assert_response :success
     assert_select "[data-testid=hud]", text: /\b0 XP/
@@ -42,7 +61,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "depois da última semana a fase abre sem desafios" do
     travel_to Date.new(2030, 2, 10).noon
 
-    get phase_url
+    open_phase
 
     assert_response :success
     assert_select "[data-testid=phase]", text: /Fase B1/
@@ -52,7 +71,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "fase atual em km do mapa e próximo marco em km de verdade" do
     walk_on @user, 0, 24               # km 12 no mapa
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]" do
       assert_select "*", text: /Fase A2/
@@ -64,7 +83,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "região sem dicas esconde o painel de dica" do
     travel_to Date.new(2030, 2, 5).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]", text: /Fase B1/
     assert_select "[data-testid=tip]", 0
@@ -74,13 +93,13 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     travel_to Date.new(2030, 2, 6).noon
     climb_on @user, 1, 12              # derruba b1: a fase atual é a B2, lendária
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase] h2.text-legend", text: "Fase B2"
   end
 
   test "desafios da semana, viajante novo" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]" do
       assert_select "h2", text: "Desafios da semana"
@@ -95,7 +114,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "desafio sem contagem não mostra fração" do
     travel_to Date.new(2030, 1, 15).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges] [data-done=false]", text: /No dia seguinte, 2 km/ do |rows|
       assert_no_match "/", rows.first.text
@@ -106,7 +125,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 2, 3
     walk_on @user, 1, 2, minutes: 40
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges] [data-done=false]", text: /2 caminhadas de 40 min.*1\/2/m do |rows|
       assert_no_match "✓", rows.first.text
@@ -116,7 +135,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "desafio cumprido com visto e xp, não cumprido com caixa vazia" do
     walk_on @user, 1, 9
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges] [data-done=true]", text: /Longa de 3 km/ do
       assert_select "*", text: /✓/
@@ -132,14 +151,14 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "sem a missão do dia" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=mission]", 0
     assert_no_match(/Missão/, response.body)
   end
 
   test "bônus do dia sem caminhada" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=daily-bonus].caption", text: "Hoje: 0 km · bônus do dia em 3 km"
   end
@@ -148,7 +167,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     @user.walks.create!(km: 3.55, walked_on: Date.current)
     @user.missions.update_all(goal_km: 5)
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=daily-bonus]", text: "Hoje: 3,55 km · bônus do dia em 5 km"
   end
@@ -156,7 +175,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "bônus do dia cumprido" do
     @user.walks.create!(km: 3, walked_on: Date.current)
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=daily-bonus].text-gold", text: "Hoje: 3 km · ✓ bônus do dia +20 XP"
   end
@@ -164,7 +183,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "chefe esperando não tira os desafios da semana" do
     travel_to Date.new(2030, 1, 23).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=scene] [data-scene-boss=waiting]"
     assert_select "[data-testid=challenges]", text: /Semana 3 de 4/
@@ -173,7 +192,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "chefe esperando sem semana mostra o painel dele, sem cobrança" do
     travel_to Date.new(2030, 2, 5).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]", 0
     assert_select "[data-testid=boss]", text: /Chefe B1/
@@ -183,7 +202,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "chefe escondido: a semana e o dia em que ele aparece, sem o nome" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]"
     assert_select "[data-testid=boss]", text: "O chefe desta fase aparece na semana 3, em 21/1"
@@ -193,7 +212,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "chefe esperando com a longa ainda abaixo do feito" do
     travel_to Date.new(2030, 1, 23).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=boss]", text: /Chefe A2/
     assert_select "[data-testid=boss]", text: /O chefe pede uma caminhada de 12 km; sua longa sugerida ainda é 3 km\. Ele espera\./
@@ -208,7 +227,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 10, on: Date.new(2030, 1, 15)
     travel_to Date.new(2030, 1, 23).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=boss]", text: /O chefe pede 24 km em 2 dias seguidos; sua longa sugerida ainda é 11,5 km\. Ele espera\./
   end
@@ -218,7 +237,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 11, on: Date.new(2030, 1, 15)
     travel_to Date.new(2030, 1, 23).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=boss]", text: /Chefe A2.*Ele espera o tempo que for preciso/m
     assert_no_match "O chefe pede", response.body
@@ -228,7 +247,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 12, on: Date.new(2030, 1, 22)
     travel_to Date.new(2030, 1, 24).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]"
     assert_select "[data-testid=boss]", text: "Chefe vencido em 22/1"
@@ -237,7 +256,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "fase sem chefe não fala em chefe nem desenha o ponto dele" do
     change_a2 { it.delete("boss") }
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]"
     assert_select "[data-testid=boss]", 0
@@ -253,7 +272,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     end
     walk_on @user, 12.5, on: Date.new(2030, 1, 5)
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]" do
       assert_select "[data-done=false]", text: /Longa de 14,5 km/
@@ -263,7 +282,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "longa do plano não fala em sugerida" do
-    get phase_url
+    open_phase
 
     assert_no_match(/plano:|sugerida/, css_select("[data-testid=challenges]").text)
   end
@@ -271,13 +290,13 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "lembrete da semana" do
     travel_to Date.new(2030, 1, 15).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]", text: /Mochila: Sem carga.*Lembrete 2/m
   end
 
   test "botão grande de registrar" do
-    get phase_url
+    open_phase
 
     assert_select "a[href=?]", new_walk_path, text: "Registrar caminhada"
   end
@@ -285,14 +304,14 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "sem escada na semana não mostra o registro de escada" do
     change_a2 { it["weeks"].first["stairs"] = "não" }
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]"
     assert_select "a[href=?]", new_stair_session_path, count: 0
   end
 
   test "botão de registrar escada na semana com escada" do
-    get phase_url
+    open_phase
 
     assert_select "a.btn-game--secondary[href=?]", new_stair_session_path, text: "Registrar escada"
   end
@@ -300,7 +319,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "com o km completo o viajante fica no fim da fase" do
     walk_on @user, 1, 80
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]" do
       assert_select "*", text: /Fase A2/
@@ -312,7 +331,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "fim do mundo conhecido, sem semana e com o chefe vencido" do
     travel_whole_world @user
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]", text: /fim do mundo conhecido/
     assert_select "[data-testid=challenges]", 0
@@ -323,7 +342,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     travel_to Date.new(2030, 2, 10).noon
     walk_on @user, 1, 70
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]", text: /fim do mundo conhecido/
     assert_select "[data-testid=boss]", text: /Ele espera o tempo que for preciso/
@@ -333,7 +352,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 1, 40
     travel_to Date.new(2030, 1, 15).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]", text: /Semana 2 de 4/
   end
@@ -341,13 +360,13 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "semana leve" do
     travel_to Date.new(2030, 1, 29).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=challenges]", text: %r{Semana 4 de 4 · 28/1 a 3/2 · alívio}
   end
 
   test "foco da fase perto do nome" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]", text: /Foco A2/
     assert_no_match(/Chefão:/, response.body)
@@ -357,20 +376,20 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 1, 5
     climb_on @user, 1, 100
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=phase]", text: /m subidos/
   end
 
   test "sem dica do plano, pra o botão de registrar caber sem rolar" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=tip]", 0
     assert_no_match "Dica do plano", response.body
   end
 
   test "barra com Fase, Mapa, Diário e Menu" do
-    get phase_url
+    open_phase
 
     assert_select "nav[aria-label=?]", "Navegação principal" do
       assert_select "a[href=?]", phase_path
@@ -384,31 +403,31 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "cena da fase com viajante na posição" do
     walk_on @user, 1, 40               # km 20 no mapa: metade da A2
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=scene][aria-label=?]", "Mapa da fase: 10 de 20 km no mapa"
     assert_select "[data-testid=scene] [data-traveler][data-fraction=?]", "0.5"
   end
 
   test "zero km: viajante no começo" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=scene] [data-traveler][data-fraction=?]", "0.0"
   end
 
   test "marco futuro sem nome na cena, alcançado com nome" do
-    get phase_url
+    open_phase
     assert_select "[data-landmark=a2_mark][data-reached=false]", text: /\?\?\?/
 
     walk_on @user, 1, 30
-    get phase_url
+    open_phase
     assert_select "[data-landmark=a2_mark][data-reached=true]", text: /Marco A2/
   end
 
   test "marco do fim da fase é o chefe na cena" do
     change_a2 { it["landmarks"] << { "key" => "a2_end", "name" => "Fim A2", "at_km" => 20, "story" => "x" } }
 
-    get phase_url
+    open_phase
 
     assert_select "[data-landmark=a2_mark]"
     assert_select "[data-landmark=a2_end]", 0
@@ -417,14 +436,14 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "chefe pulsa quando espera" do
     travel_to Date.new(2030, 1, 21).noon
 
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=scene] [data-scene-boss=waiting]", text: "Chefe"
     assert_no_match(/#\h{6}/, css_select("[data-testid=scene]").to_s)
   end
 
   test "chefe escondido na cena sem o nome" do
-    get phase_url
+    open_phase
 
     assert_select "[data-testid=scene] [data-scene-boss=hidden]" do
       assert_select "*", text: /Chefe A2/, count: 0
@@ -432,6 +451,12 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # A Fase só abre com as comemorações vistas.
+    def open_phase
+      celebrate_all @user
+      get phase_url
+    end
+
     def change_a2
       data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
       yield data["phases"].second
