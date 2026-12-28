@@ -40,3 +40,4 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 ### Painel (origem: revisão de 2026-12-28, para a etapa 5)
 - Quando a busca automática não acha nada novo, "Última busca no Strava" só se atualiza ao recarregar a página. Ideia: devolver o texto no JSON do sync e o controller Stimulus trocar a linha.
 - Painel aberto de um dia para o outro: "hoje", "Faltam N dias" e a semana ficam parados, e a busca não roda de novo. Ideia: recarregar quando a aba volta a ficar visível e o dia mudou.
+- Passo do roteiro da etapa 2 que só dá para fazer a partir de 4/1 (origem: construção, 2026-12-28): registrar uma caminhada de 50 min e voltar ao painel. Esperado: ela aparece no dia certo e "2 caminhadas de 45 min" passa a "1 de 2".
