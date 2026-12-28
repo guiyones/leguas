@@ -36,3 +36,7 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
 - Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP no certificado e na comemoração.
 - Etapa 7 (origem: revisão de 2026-12-28): em 3/5 o Mapa passa a desenhar só a viagem, e um chefe do treino não vencido some dele.
+
+### Painel (origem: revisão de 2026-12-28, para a etapa 5)
+- Quando a busca automática não acha nada novo, "Última busca no Strava" só se atualiza ao recarregar a página. Ideia: devolver o texto no JSON do sync e o controller Stimulus trocar a linha.
+- Painel aberto de um dia para o outro: "hoje", "Faltam N dias" e a semana ficam parados, e a busca não roda de novo. Ideia: recarregar quando a aba volta a ficar visível e o dia mudou.
