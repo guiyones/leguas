@@ -30,6 +30,21 @@ class User::TrainingLogTest < ActiveSupport::TestCase
     assert_equal 102, log.climbed_m
   end
 
+  test "longest_km é a caminhada mais longa do período, não a soma do dia" do
+    today = Date.current
+    # insert! pula os callbacks de Walk: aqui só interessa o que o diário lê do banco.
+    [ [ 9, 20 ], [ 5, 8.5 ], [ 5, 4 ], [ 2, 6 ], [ 0, 15 ] ].each do |days_ago, km|
+      @user.walks.insert!({ km: km, walked_on: today - days_ago })
+    end
+    log = User::TrainingLog.new(@user)
+
+    assert_equal 8.5, log.longest_km((today - 8)..(today - 1))
+    assert_equal 20, log.longest_km((today - 9)..today)
+    assert_equal 15, log.longest_km(today..today)
+    assert_equal 0, log.longest_km((today - 30)..(today - 10))
+    assert_kind_of BigDecimal, log.longest_km((today - 30)..(today - 10))
+  end
+
   test "memoizado no usuário e renovado quando um registro muda" do
     log = @user.training_log
     assert_same log, @user.training_log

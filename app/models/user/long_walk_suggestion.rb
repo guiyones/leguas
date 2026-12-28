@@ -1,0 +1,40 @@
+# The long walk suggested for a week: the plan's, held back when the traveler's
+# longest walk of the 30 days before it is too short to build on.
+class User::LongWalkSuggestion
+  CAP = BigDecimal("1.15")
+  FLOOR_KM = 10
+  WINDOW_DAYS = 30
+
+  def initialize(week, log:)
+    @week = week
+    @log = log
+  end
+
+  def planned_km = km_of(:long_walk)
+
+  def km
+    [ planned_km, [ cap_km, FLOOR_KM ].max ].min if planned_km
+  end
+
+  def capped?
+    planned_km.present? && km < planned_km
+  end
+
+  def next_day_km
+    if planned_next_day_km = km_of(:next_day_walk)
+      capped? ? round_to_half(planned_next_day_km * km / planned_km) : planned_next_day_km
+    end
+  end
+
+  private
+    def cap_km = round_to_half(@log.longest_km(window) * CAP)
+
+    def window = (@week.starts_on - WINDOW_DAYS)..(@week.starts_on - 1)
+
+    def km_of(kind)
+      km = @week.challenges.find { it.kind == kind }&.km
+      BigDecimal(km.to_s) if km
+    end
+
+    def round_to_half(km) = (km * 2).round / BigDecimal(2)
+end
