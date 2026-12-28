@@ -56,6 +56,16 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal Date.new(2030, 2, 5), @world.phase("b2").trip_day
   end
 
+  test "semanas do mundo, na ordem das fases" do
+    assert_equal @world.region("alpha").weeks, @world.weeks
+    assert_equal [ 1, 2, 3, 4 ], @world.weeks.map(&:region_number)
+  end
+
+  test "a viagem do mundo é a região sem semanas, quando há" do
+    assert_equal @world.region("beta"), @world.trip
+    assert_nil World.new([ world_data("01_alpha") ]).trip
+  end
+
   test "marco fora da fase é inválido" do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)

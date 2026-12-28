@@ -1,4 +1,4 @@
-<% departure = journey.world.regions.last.starts_on %>
+<% trip = journey.world.trip %>
 <header class="topbar">
   <p class="topbar__logo">Léguas</p>
 
@@ -12,8 +12,8 @@
     <%= link_to "Menu", menu_path %>
   </nav>
 
-  <% if countdown = days_to_departure(departure) %>
-    <p class="topbar__departure" data-testid="departure"><strong class="text-gold"><%= countdown %></strong> para a largada · <%= short_day departure %></p>
+  <% if trip && countdown = days_to_departure(trip.starts_on) %>
+    <p class="topbar__departure" data-testid="departure"><strong class="text-gold"><%= countdown %></strong> para a largada · <%= short_day trip.starts_on %></p>
   <% end %>
 
   <div class="topbar__strava" data-testid="strava">

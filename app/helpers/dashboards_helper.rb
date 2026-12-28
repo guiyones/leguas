@@ -49,7 +49,7 @@ module DashboardsHelper
 
   # A lista do mapa: a partida, quando a região a nomeia, e os marcos.
   def map_places(journey)
-    current = current_landmark(journey)
+    current = journey.current_landmark
 
     journey.world.regions.flat_map do |region|
       landmarks = region.phases.flat_map(&:landmarks)
@@ -57,19 +57,14 @@ module DashboardsHelper
     end
   end
 
-  def training_weeks(world) = world.phases.flat_map(&:weeks)
-
-  def long_walk_km(week) = week.challenges.find { it.kind == :long_walk }&.km
-
   def bar_height(km, longest_km) = "height: #{(km * 100 / longest_km.to_f).round}%"
 
   # A coluna da semana por extenso, para quem não vê as cores.
   def week_column_text(week, current:, conquered:)
-    km = long_walk_km(week)
     [
       "Semana #{week.region_number}",
       week_span(week),
-      ("longa de #{format_km(km)}" if km),
+      ("longa de #{format_km(week.long_walk_km)}" if week.long_walk_km),
       ("alívio" if week.light?),
       ("semana de chefe" if week.boss?),
       ("com carimbo" if conquered),
@@ -81,12 +76,6 @@ module DashboardsHelper
   def trip_span(region) = [ region.starts_on, region.phases.last.trip_day ].map { day_and_month(it) }.join(" a ")
 
   private
-    # O último marco até a posição no mapa. Quem mudou de região está no começo da nova,
-    # mesmo sem ter alcançado os marcos que pulou.
-    def current_landmark(journey)
-      journey.world.landmarks.reverse.find { it.world_km <= journey.position_km }
-    end
-
     def starting_place(journey, region, here:)
       if region.start_name
         Place.new(name: region.start_name, region: region, notes: ("você está aqui" if here), here: here, reached: true, goal: false)

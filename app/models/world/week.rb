@@ -16,6 +16,8 @@ class World::Week
   def ends_on = starts_on + 6
   def covers?(date) = date.between?(starts_on, ends_on)
 
+  def long_walk_km = challenges.find { it.kind == :long_walk }&.km
+
   def light? = @light
   def boss? = phase.boss&.week == region_number
   def stairs? = stairs.present? && stairs != "não"

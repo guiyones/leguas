@@ -50,7 +50,7 @@ class User::Journey
   end
 
   def current_week
-    started? ? world.week_on(Date.current) : weeks.first
+    started? ? world.week_on(Date.current) : world.weeks.first
   end
 
   # The traveler leaves the map only at the end of the last region.
@@ -103,6 +103,12 @@ class User::Journey
 
   def phase_progress
     km_in_phase / current_phase.km
+  end
+
+  # The last landmark up to the position on the map. Who changed regions is at the beginning
+  # of the new one, even without having reached the landmarks skipped.
+  def current_landmark
+    world.landmarks.reverse.find { it.world_km <= position_km }
   end
 
   def next_milestone
@@ -159,7 +165,7 @@ class User::Journey
   def xp
     @xp ||= (total_km * XP_PER_KM).floor + reached_milestones.sum(&:xp) +
       Mission::XP * accomplished_missions.count + (climbed_m / CLIMB_M_PER_XP).floor +
-      weeks.sum { week_progress(it).xp }
+      world.weeks.sum { week_progress(it).xp }
   end
 
   def week_progress(week)
@@ -176,7 +182,7 @@ class User::Journey
   end
 
   def completed_weeks
-    weeks.select { week_progress(it).conquered? }
+    world.weeks.select { week_progress(it).conquered? }
   end
 
   def level
@@ -193,8 +199,6 @@ class User::Journey
   end
 
   private
-    def weeks = world.phases.flat_map(&:weeks)
-
     def dates_in(region) = dates.select { it.between?(region.starts_on, region.ends_on || it) }
 
     def km_on(dates) = dates.sum(BigDecimal(0)) { @log.km_on(it) }

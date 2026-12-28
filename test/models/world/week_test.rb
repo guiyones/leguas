@@ -57,6 +57,11 @@ class World::WeekTest < ActiveSupport::TestCase
     assert_same a2, a2.weeks.first.phase
   end
 
+  test "km da longa do plano, quando a semana tem uma" do
+    assert_equal 3, alpha.weeks.first.long_walk_km
+    assert_nil build_week({ "walks" => { "count" => 2, "min_minutes" => 40 } }).long_walk_km
+  end
+
   test "chave desconhecida em challenges levanta Invalid" do
     assert_raises(World::Invalid) { build_week({ "foo" => { "count" => 1 } }) }
   end

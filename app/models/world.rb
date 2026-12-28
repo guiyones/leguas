@@ -25,11 +25,13 @@ class World
   end
 
   def phases = regions.flat_map(&:phases)
+  def weeks = regions.flat_map(&:weeks)
   def landmarks = phases.flat_map(&:landmarks)
   def milestones = @milestones ||= regions.flat_map(&:milestones)
   def total_km = regions.last.end_km
   def starts_on = regions.first.starts_on
 
+  def trip = regions.find(&:trip?)
   def region(key) = regions.find { it.key == key }
   def phase(key) = phases.find { it.key == key }
   def landmark(key) = landmarks.find { it.key == key }

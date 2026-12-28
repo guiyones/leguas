@@ -125,6 +125,18 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=weeks]"
   end
 
+  test "mundo sem viagem abre sem a contagem e sem a coluna dela" do
+    World.current = World.new([ world_data("01_alpha") ])
+    travel_to Date.new(2030, 1, 1).noon
+
+    open_dashboard
+
+    assert_response :success
+    assert_select "[data-testid=departure]", 0
+    assert_select "[data-week]", 4
+    assert_select "[data-trip]", 0
+  end
+
   test "com o mundo inteiro andado o painel diz que chegou ao fim" do
     travel_whole_world @user
 

@@ -1,5 +1,5 @@
-<% weeks = training_weeks(journey.world)
-   longest_km = weeks.filter_map { long_walk_km(it) }.max
+<% weeks = journey.world.weeks
+   longest_km = weeks.filter_map(&:long_walk_km).max
    conquered_weeks = journey.completed_weeks %>
 <section class="panel dashboard__weeks flex flex-col gap-2" data-testid="weeks" aria-labelledby="weeks-title">
   <div class="flex flex-wrap justify-between gap-x-4">
@@ -8,7 +8,7 @@
   </div>
   <ol class="weeks">
     <% weeks.each do |week| %>
-      <% km = long_walk_km(week)
+      <% km = week.long_walk_km
          current = week == journey.current_week
          conquered = conquered_weeks.include?(week) %>
       <%= tag.li class: [ "week-column", ("week-column--light" if week.light?), ("week-column--boss" if week.boss?), ("week-column--current" if current) ],
@@ -25,7 +25,7 @@
         <span class="week-column__name" aria-hidden="true">S<%= week.region_number %></span>
       <% end %>
     <% end %>
-    <% journey.world.regions.select(&:trip?).each do |region| %>
+    <% if region = journey.world.trip %>
       <% current = region == journey.current_region %>
       <%= tag.li class: [ "week-column week-column--trip", ("week-column--current" if current) ],
             data: { trip: region.key }, aria: { current: ("step" if current) } do %>

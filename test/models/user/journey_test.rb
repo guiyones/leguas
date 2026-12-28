@@ -116,6 +116,22 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal "landmark:b2_mark", journey.next_milestone.key
   end
 
+  test "marco atual: nenhum antes do primeiro, depois o último alcançado" do
+    on "2030-01-10"
+    walk "2030-01-08", 7.9
+    assert_nil journey.current_landmark
+
+    walk "2030-01-09", 0.1                           # km 4 no mapa: Marco A1
+    assert_equal @world.landmark("a1_mark"), journey.current_landmark
+  end
+
+  test "na virada para a viagem o marco atual é o último do treino, mesmo sem alcançar os pulados" do
+    on "2030-02-04"
+
+    assert_equal @world.landmark("a2_mark"), journey.current_landmark
+    assert_not journey.landmark_reached?(@world.landmark("a2_mark"))
+  end
+
   test "fase sem chefe é vencida pelo km no mapa" do
     on "2030-01-09"
     walk "2030-01-07", 19
