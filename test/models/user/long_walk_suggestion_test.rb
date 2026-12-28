@@ -39,6 +39,15 @@ class User::LongWalkSuggestionTest < ActiveSupport::TestCase
     assert_equal 10, suggestion.km
   end
 
+  test "no piso só quando o teto fica abaixo dele e o plano pede mais" do
+    assert suggestion.at_floor?
+    assert_not suggestion(long_walk: 10).at_floor?
+
+    walked 8.7, on: MONDAY - 3             # teto 10,005 → 10
+    assert_equal 10, suggestion.km
+    assert_not suggestion.at_floor?
+  end
+
   test "plano abaixo do piso não sobe" do
     suggestion = suggestion(long_walk: 8, next_day_walk: 5)
 

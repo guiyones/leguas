@@ -129,7 +129,7 @@ O desafio `stairs` sai. Nenhum desafio exige peso de mochila.
 - `teto` = a caminhada mais longa dos 30 dias anteriores à segunda × 1,15, arredondado para 0,5 km;
 - `sugerida` = o menor entre a longa do plano e o teto, e nunca menos que 10 km (o começo do plano).
 - Sem nenhuma caminhada nos 30 dias: 10 km.
-O desafio da longa usa a sugerida. Quando ela é menor que a do plano, o painel mostra as duas ("plano: 19 km; sugerida: 14 km, pela sua mais longa do mês"). O 1,15 e o piso de 10 km são proposta desta spec: o estudo citado no relatório fala em risco acima de 10 a 30% e é com corredores. O próprio plano nunca cresce mais que cerca de 12% sobre a mais longa do mês.
+O desafio da longa usa a sugerida. Quando ela é menor que a do plano, o painel mostra as duas ("plano: 19 km; sugerida: 14 km, pela sua mais longa do mês"). Quando a sugerida é o piso, o painel diz isso ("plano: 11 km; sugerida: 10 km, o começo do plano"). O 1,15 e o piso de 10 km são proposta desta spec: o estudo citado no relatório fala em risco acima de 10 a 30% e é com corredores. O próprio plano nunca cresce mais que cerca de 12% sobre a mais longa do mês.
 A conta usa sempre as caminhadas que o Léguas tem no momento. Se uma caminhada antiga chegar depois (é o caso da primeira conexão com o Strava), a sugerida de uma semana pode mudar, e o carimbo junto. Isso é aceito: na prática só acontece em torno da primeira conexão.
 O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai na mesma proporção, arredondado para 0,5 km.
 

@@ -20,6 +20,11 @@ class User::LongWalkSuggestion
     planned_km.present? && km < planned_km
   end
 
+  # Held back to the floor, not to the longest walk of the month.
+  def at_floor?
+    capped? && cap_km < FLOOR_KM
+  end
+
   def next_day_km
     if planned_next_day_km = km_of(:next_day_walk)
       capped? ? round_to_half(planned_next_day_km * km / planned_km) : planned_next_day_km

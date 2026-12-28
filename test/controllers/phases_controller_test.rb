@@ -326,6 +326,18 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "longa segurada no piso diz que é o começo do plano" do
+    change_a2 { it["weeks"].first["challenges"]["long_walk"]["km"] = 11 }
+
+    open_phase
+
+    assert_select "[data-testid=challenges]" do
+      assert_select "[data-done=false]", text: /Longa de 10 km/
+      assert_select ".caption", text: "plano: 11 km; sugerida: 10 km, o começo do plano"
+      assert_select "*", text: /mais longa do mês/, count: 0
+    end
+  end
+
   test "longa do plano não fala em sugerida" do
     open_phase
 
