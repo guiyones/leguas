@@ -15,6 +15,8 @@ class World::Challenge < Data.define(:kind, :count, :min_minutes, :km, :load_kg)
     end
   end
 
+  def needs_km? = kind.in?(%i[ long_walk next_day_walk ])
+
   def max_xp = User::WeekProgress.xp_per(self) * (count || 1)
 
   private

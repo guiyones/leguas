@@ -60,7 +60,21 @@ class World::WeekTest < ActiveSupport::TestCase
   end
 
   test "chave desconhecida em challenges levanta Invalid" do
-    assert_raises(World::Invalid) { build_week("foo" => { "count" => 1 }) }
+    assert_raises(World::Invalid) { build_week({ "foo" => { "count" => 1 } }) }
+  end
+
+  test "longa e dia seguinte sem km são inválidos, dizendo a semana" do
+    [ { "long_walk" => {} }, { "long_walk" => { "km" => 10 }, "next_day_walk" => {} } ].each do |challenges|
+      error = assert_raises(World::Invalid) { build_week(challenges, region_number: 6) }
+
+      assert_equal "semana 6: falta km em #{challenges.keys.last}", error.message
+    end
+  end
+
+  test "dia seguinte sem longa na semana é inválido, dizendo a semana" do
+    error = assert_raises(World::Invalid) { build_week({ "next_day_walk" => { "km" => 5 } }, region_number: 6) }
+
+    assert_equal "semana 6: next_day_walk precisa de long_walk na mesma semana", error.message
   end
 
   private
@@ -70,7 +84,7 @@ class World::WeekTest < ActiveSupport::TestCase
       World::Challenge.new(kind:, count: nil, min_minutes: nil, km: nil, load_kg: nil, **attrs)
     end
 
-    def build_week(challenges)
-      World::Week.new({ "challenges" => challenges }, number: 1, region_number: 1, phase: nil)
+    def build_week(challenges, region_number: 1)
+      World::Week.new({ "challenges" => challenges }, number: 1, region_number: region_number, phase: nil)
     end
 end

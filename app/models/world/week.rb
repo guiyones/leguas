@@ -8,6 +8,8 @@ class World::Week
     @region_number = region_number
     @phase = phase
     @challenges = build_challenges(data["challenges"] || {})
+
+    validate_challenges
   end
 
   def starts_on = phase.region.week_starts_on(region_number)
@@ -21,8 +23,17 @@ class World::Week
   private
     def build_challenges(data)
       unknown = data.keys - World::Challenge::KINDS.map(&:to_s)
-      raise World::Invalid, "semana #{number}: desafio desconhecido #{unknown.join(", ")}" if unknown.any?
+      raise World::Invalid, "semana #{region_number}: desafio desconhecido #{unknown.join(", ")}" if unknown.any?
 
       World::Challenge::KINDS.filter_map { |kind| World::Challenge.from(kind, data[kind.to_s]) if data[kind.to_s] }
+    end
+
+    def validate_challenges
+      without_km = challenges.select { it.needs_km? && it.km.blank? }.map(&:kind)
+      raise World::Invalid, "semana #{region_number}: falta km em #{without_km.join(", ")}" if without_km.any?
+
+      if challenges.any? { it.kind == :next_day_walk } && challenges.none? { it.kind == :long_walk }
+        raise World::Invalid, "semana #{region_number}: next_day_walk precisa de long_walk na mesma semana"
+      end
     end
 end
