@@ -15,7 +15,7 @@ O Léguas passa a ser o painel desse treino, com cara de jogo. Ele abre no PC, v
 3. Durante o treino, o viajante anda pelas cidades reais do ramal até chegar a Paraisópolis. A viagem de 3 a 7/5 é a parte final do jogo, km por km até Aparecida. Os marcos da parte final ficam visíveis desde o começo, com as informações do relatório.
 4. Força fica fora do Léguas. O jogo só lê e cobra caminhada. A mochila não é cobrada: o jogo mostra o peso da semana e, se ele escrever o peso na atividade do Strava, o Léguas lê.
 5. O painel do PC é o da versão "semana em foco" do mockup: https://claude.ai/artifact/PXHuCUw5svnVCBbdAz7LqZ
-6. O jogo começa do zero em 4/1/2027. Nada é apagado. As caminhadas de dezembro que vierem do Strava servem só para a regra dos 30 dias.
+6. O jogo começa do zero em 4/1/2027. Nada é apagado, nem as comemorações do Vento Austral (ver "Comemorações antigas"). As caminhadas de dezembro que vierem do Strava servem só para a regra dos 30 dias.
 7. Até 4/1 entra o treino funcionando no painel. O capricho (mapa com histórias, arte nova, parte final) vem depois.
 
 Outras regras dele:
@@ -76,7 +76,7 @@ Dois arquivos em `config/world/`. O Vento Austral vai para `config/world/standby
 
 A semana depois do chefe é sempre a de alívio. Nomes das fases, das insígnias e textos dos marcos: a cargo de quem construir, no tom do `STYLE.md`, com cidades e fatos reais.
 
-**Desafios de cada semana** (da tabela do relatório; em faixa, vale o menor número):
+**Desafios de cada semana.** Longa, dia seguinte e mochila vêm da tabela do relatório (em faixa, vale o menor número). A quantidade de caminhadas da semana também, menos na semana 16, onde o relatório só diz "volume −25%". Os minutos são proposta desta spec: o relatório só dá minutos nas semanas 1 a 3 (45 a 60) e 17 (30 a 45).
 
 | Sem. | Longa (km) | Dia seguinte (km) | Caminhadas da semana | Mochila (texto) |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ O que a tabela do relatório tem e o jogo só mostra como texto da semana, sem c
 - Paraisópolis → Luminosa → Campista → Campos do Jordão → Pedrinhas → Aparecida, com os km e os desníveis da tabela "Terça é o dia da serra e quinta é o dia dos joelhos" do relatório.
 - Os marcos trazem o que o relatório levantou: onde dormir, trechos sem apoio, altitude, horários.
 - Recomendação para quem construir: uma fase por dia (5 fases), cada dia com seu chefe, para reusar a regra "um chefe por fase". A Serra da Luminosa (terça) e a descida das Pedrinhas (quinta) são os chefes de destaque. Esta parte só precisa estar pronta em abril e pode ser detalhada numa spec curta própria.
-- Até lá, a região 2 já existe no YAML com os marcos, para aparecer no mapa desde o começo.
+- Na etapa 1 a região 2 já entra no YAML, para aparecer no mapa desde o começo: 5 fases, uma por dia, cada uma com nome, km (o menor da faixa do relatório: 24, 20, 14, 28 e 20) e um marco na cidade de chegada, com uma linha de texto. Sem chefes, sem semanas e sem as dicas completas, que entram na etapa 7.
 
 ## Regras do jogo que mudam
 
@@ -114,10 +114,14 @@ O que a tabela do relatório tem e o jogo só mostra como texto da semana, sem c
 
 **Carimbo da semana.** Sai quando todos os desafios da semana estão feitos, na hora. Não depende mais de o viajante alcançar um km. Semana encerrada sem os desafios fica sem carimbo, para sempre, e nada mais acontece.
 
+**Carimbo dourado dos marcos.** Deixa de existir. Hoje ele liga a semana ao marco que fica no km final dela, e com a semana por data esse vínculo some. Ficam o selo da semana (pelos desafios) e o carimbo comum da cidade (quando o viajante passa por ela). Escolha desta spec.
+
 **Desafios.** Três tipos:
 - `long_walk`: uma caminhada na semana com pelo menos os km da longa sugerida (ver a regra dos 30 dias). Vale em qualquer dia, não só no sábado.
 - `next_day_walk` (novo): no dia seguinte ao da longa, uma caminhada com pelo menos os km do "dia seguinte". Os dois dias precisam estar na mesma semana.
 - `walks`: N caminhadas de pelo menos X minutos (já existe). A longa e a do dia seguinte não contam aqui.
+Qual é qual: a longa é a caminhada de mais km da semana (empate: a primeira). A do dia seguinte é a de mais km do dia logo depois dela. Todas as outras, inclusive uma segunda caminhada comprida, contam em `walks` se tiverem os minutos.
+XP: `next_day_walk` vale 30, igual à longa.
 O desafio `stairs` sai. Nenhum desafio exige peso de mochila.
 
 **Regra dos 30 dias (longa sugerida).** Na segunda-feira de cada semana o jogo calcula a longa sugerida:
@@ -125,14 +129,25 @@ O desafio `stairs` sai. Nenhum desafio exige peso de mochila.
 - `sugerida` = o menor entre a longa do plano e o teto, e nunca menos que 10 km (o começo do plano).
 - Sem nenhuma caminhada nos 30 dias: 10 km.
 O desafio da longa usa a sugerida. Quando ela é menor que a do plano, o painel mostra as duas ("plano: 19 km; sugerida: 14 km, pela sua mais longa do mês"). O 1,15 e o piso de 10 km são proposta desta spec: o estudo citado no relatório fala em risco acima de 10 a 30% e é com corredores. O próprio plano nunca cresce mais que cerca de 12% sobre a mais longa do mês.
-O "dia seguinte" não é ajustado; se a sugerida da longa cair, ele cai na mesma proporção, arredondado para 0,5 km.
+A conta usa sempre as caminhadas que o Léguas tem no momento. Se uma caminhada antiga chegar depois (é o caso da primeira conexão com o Strava), a sugerida de uma semana pode mudar, e o carimbo junto. Isso é aceito: na prática só acontece em torno da primeira conexão.
+O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai na mesma proporção, arredondado para 0,5 km.
 
 **Posição no mapa.**
 - Só contam caminhadas a partir de 2027-01-04.
-- Na região 1: posição = km caminhados na região × escala, limitada ao fim da fase cujo chefe ainda não caiu (como hoje) e, no máximo, a Paraisópolis. O que passar fica guardado, como hoje.
-- A partir de 2027-05-03 o viajante está em Paraisópolis, tenha chegado ou não, e só as caminhadas dessa data em diante movem a região 2.
+- Na região 1: posição = km caminhados na região × escala, no máximo até Paraisópolis.
+- A partir de 2027-05-03 o viajante está em Paraisópolis, tenha chegado ou não, e só as caminhadas dessa data em diante movem a região 2. Marcos da região 1 que ele não alcançou ficam sem carimbo e sem XP.
 
-**Chefes.** O chefe aparece na segunda-feira da semana dele (campo novo `week` no chefe), e não mais quando o viajante chega ao fim da fase. A partir daí pode cair em qualquer dia, inclusive depois que a semana fechou. Continuam em ordem: um chefe só cai depois do anterior. O viajante continua parado no fim da fase enquanto o chefe dela não cai. Tipos usados: `distance` e `consecutive_days` (com `load_kg: 0`). Os tipos de escada saem.
+**Chefes (proposta, a confirmar na revisão).** O chefe deixa de travar o viajante.
+- O chefe aparece na segunda-feira da semana dele (campo novo `week` no chefe).
+- Cai quando ele faz o feito do chefe, nessa semana ou em qualquer dia depois: uma caminhada de X km (`distance`) ou dois dias seguidos somando X km (`consecutive_days`, com `load_kg: 0`).
+- Um chefe não depende do anterior, e os da viagem não dependem dos do treino. Os mesmos dias podem derrubar mais de um.
+- Derrubar o chefe dá a insígnia da fase. Chefe que não caiu fica esperando, sem prazo e sem consequência.
+- O jogo nunca manda fazer o chefe. O que o painel pede na semana é a longa sugerida. Se a sugerida estiver abaixo do feito do chefe, o painel diz que o chefe espera ("o chefe pede 24 km em dois dias; sua longa sugerida ainda é 12 km").
+- A fase atual do painel é a da data de hoje. A fase conta como concluída (insígnia) quando o chefe cai, não importa a data.
+- Saem do `User::Journey` a trava no fim da fase e os km guardados. Os tipos de chefe de escada saem.
+Por que mudar: com a trava de hoje, um chefe perdido seguraria o viajante e todos os chefes seguintes, e o chefe com km fixo cobraria mais do que a regra dos 30 dias permite.
+
+**Comemorações antigas.** Hoje, a cada caminhada salva, o Léguas apaga as comemorações cuja chave não está na jornada atual (`User::Celebrations`). Com o mundo trocado isso apagaria as do Vento Austral. A limpeza passa a apagar só chaves que existem no mundo atual.
 
 **XP e nível.** Como hoje, menos o que saiu: 10 XP por km real, marcos, fases, desafios da semana e carimbo. Saem o XP de escada e o da missão do dia. Tudo zerado em 4/1.
 
@@ -153,7 +168,7 @@ Ele assina e cria o app por volta de 10/1. O código fica pronto antes, testado 
 
 ## O painel do PC
 
-Página inicial nova (`root`), pensada para tela larga, seguindo o quadro A do mockup. Cores e fontes do Léguas de hoje (`app/assets/tailwind/application.css`). Quatro blocos e um topo:
+Página inicial nova (`root`), pensada para tela larga, seguindo o quadro A do mockup (cópia em `docs/superpowers/specs/assets/2026-12-28-painel/semana-em-foco.html`). Disposição: à esquerda, mais larga, a Semana em cima e os Dias embaixo; à direita, o Mapa em lista vertical; embaixo, na largura toda, as 17 semanas. Cores e fontes do Léguas de hoje (`app/assets/tailwind/application.css`). Quatro blocos e um topo:
 
 - **Topo:** dias que faltam para a largada (3/5/2027), situação do Strava (quando buscou, "Buscar agora", ou "Ligar ao Strava" se não houver conexão).
 - **Semana:** fase, "Semana N de 17", datas, os desafios com o estado de cada um, a mochila da semana e o texto de lembrete.
