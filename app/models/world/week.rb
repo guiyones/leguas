@@ -10,7 +10,7 @@ class World::Week
     @challenges = build_challenges(data["challenges"] || {})
   end
 
-  def starts_on = phase.region.starts_on + (region_number - 1).weeks
+  def starts_on = phase.region.week_starts_on(region_number)
   def ends_on = starts_on + 6
   def covers?(date) = date.between?(starts_on, ends_on)
 

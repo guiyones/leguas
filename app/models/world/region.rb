@@ -12,14 +12,13 @@ class World::Region
     @starts_on = parse_monday(data["starts_on"])
     @planned_km = data["planned_km"] && BigDecimal(data["planned_km"].to_s)
     @phases = build_phases(data.fetch("phases"))
-
-    phases.filter_map(&:boss).each(&:validate_week)
   end
 
   def end_km = phases.last.end_km
   def km = end_km - start_km
   def next = @world.regions[number]
   def weeks = phases.flat_map(&:weeks)
+  def week_starts_on(number) = starts_on + (number - 1).weeks
   def ends_on = self.next&.starts_on&.yesterday
 
   # Quanto cada km caminhado anda no mapa.

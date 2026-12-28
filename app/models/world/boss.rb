@@ -27,16 +27,15 @@ class World::Boss
 
   def climb? = kind.start_with?("climb")
 
-  def appears_on
-    week ? phase.region.starts_on + (week - 1).weeks : phase.region.starts_on
-  end
+  def appears_on = phase.region.week_starts_on(week || 1)
 
-  # Quem chama é a região: o total de semanas só existe depois que todas as fases foram montadas.
+  # Quem chama é a fase, depois de montar as semanas dela.
   def validate_week
     if phase.weeks.none?
       raise World::Invalid, "chefe #{name}: fase sem semanas não aceita week" if week
-    elsif !(week.is_a?(Integer) && week.between?(1, phase.region.weeks.size))
-      raise World::Invalid, "chefe #{name}: week precisa ser de 1 a #{phase.region.weeks.size}, veio #{week.inspect}"
+    elsif phase.weeks.none? { it.region_number.eql?(week) }
+      range = phase.weeks.map(&:region_number).minmax.join(" a ")
+      raise World::Invalid, "chefe #{name}: week precisa ser uma semana da fase (#{range}), veio #{week.inspect}"
     end
   end
 

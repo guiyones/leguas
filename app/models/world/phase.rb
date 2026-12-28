@@ -50,5 +50,7 @@ class World::Phase
       if landmarks.any? { !(it.at_km > 0 && it.at_km <= km) }
         raise World::Invalid, "fase #{key}: marco precisa ficar depois do km 0 e até o km #{km.to_s("F")}"
       end
+
+      boss&.validate_week
     end
 end

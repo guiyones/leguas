@@ -189,6 +189,13 @@ class WorldTest < ActiveSupport::TestCase
     assert_nil @world.week_on(Date.new(2030, 2, 10)) # beta não tem semanas
   end
 
+  test "segunda de cada semana da região" do
+    region = @world.region("alpha")
+
+    assert_equal Date.new(2030, 1, 7), region.week_starts_on(1)
+    assert_equal Date.new(2030, 1, 28), region.week_starts_on(4)
+  end
+
   test "starts_on aceita data ou texto" do
     [ "2030-01-07", Date.new(2030, 1, 7) ].each do |starts_on|
       assert_equal Date.new(2030, 1, 7), World.new([ alpha_data.merge("starts_on" => starts_on) ]).starts_on
@@ -212,6 +219,21 @@ class WorldTest < ActiveSupport::TestCase
       data = alpha_data
       data["phases"].second["boss"]["week"] = week
       assert_raises(World::Invalid, "week: #{week.inspect}") { World.new([ data ]) }
+    end
+  end
+
+  test "chefe só aceita semana da própria fase, não de outra da região" do
+    data = alpha_data
+    data["phases"].first["weeks"] = [ {}, {} ]   # semanas 1 e 2 da região; a fase A2 fica com 3 a 6
+
+    [ 2, 7, 3.0 ].each do |week|
+      data["phases"].second["boss"]["week"] = week
+      assert_raises(World::Invalid, "week: #{week}") { World.new([ data ]) }
+    end
+
+    [ 3, 6 ].each do |week|
+      data["phases"].second["boss"]["week"] = week
+      assert_equal week, World.new([ data ]).phase("a2").boss.week
     end
   end
 
