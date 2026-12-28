@@ -21,7 +21,7 @@
             <% end %>
           </span>
         </div>
-        <span class="week-column__km" aria-hidden="true"><%= format_number km if km %></span>
+        <span aria-hidden="true"><%= format_number km if km %></span>
         <span class="week-column__name" aria-hidden="true">S<%= week.region_number %></span>
       <% end %>
     <% end %>
@@ -31,7 +31,7 @@
             data: { trip: region.key }, aria: { current: ("step" if current) } do %>
         <span class="sr-only"><%= [ "Viagem", trip_span(region), format_km(region.km), ("você está aqui" if current) ].compact.join(", ") %></span>
         <div class="week-column__chart" aria-hidden="true"><span class="week-column__bar" style="height: 100%"></span></div>
-        <span class="week-column__km" aria-hidden="true"><%= format_km region.km %></span>
+        <span aria-hidden="true"><%= format_km region.km %></span>
         <span class="week-column__name" aria-hidden="true">viagem, <%= trip_span region %></span>
       <% end %>
     <% end %>
