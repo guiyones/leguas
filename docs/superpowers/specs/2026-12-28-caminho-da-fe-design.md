@@ -121,6 +121,7 @@ O que a tabela do relatório tem e o jogo só mostra como texto da semana, sem c
 - `next_day_walk` (novo): no dia seguinte ao da longa, uma caminhada com pelo menos os km do "dia seguinte". Os dois dias precisam estar na mesma semana.
 - `walks`: N caminhadas de pelo menos X minutos (já existe). A longa e a do dia seguinte não contam aqui.
 Qual é qual: só pode ser a longa uma caminhada que chega aos km da longa sugerida. Entre essas, vale a de mais km (empate: a primeira), com preferência para as que têm o dia seguinte cumprido; assim, uma caminhada maior feita depois não desfaz o par nem tira um carimbo já ganho. A do dia seguinte é a de mais km do dia logo depois da longa, e também precisa chegar aos km pedidos. Todas as outras, inclusive uma segunda caminhada comprida ou uma que ficou abaixo do pedido, contam em `walks` se tiverem os minutos.
+Os km da longa, do dia seguinte e dos chefes são comparados com uma casa decimal, como a tela mostra: 9,96 km aparece como 10 km e vale 10. No chefe de dias seguidos, arredonda-se a soma dos dias.
 XP: `next_day_walk` vale 30, igual à longa.
 O desafio `stairs` sai. Nenhum desafio exige peso de mochila.
 

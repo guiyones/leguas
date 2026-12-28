@@ -22,6 +22,11 @@ class Walk < ApplicationRecord
   after_destroy :ignore_strava_activity, if: :strava?
   after_commit :forget_unreached_celebrations
 
+  # Feats compare the km the screens show, with one decimal: 9.96 reads "10 km" and is worth 10.
+  def self.km_reach?(km, target_km) = km.round(1) >= target_km
+
+  def reaches?(target_km) = self.class.km_reach?(km, target_km)
+
   def strava?
     strava_activity_id.present?
   end

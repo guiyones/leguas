@@ -19,6 +19,24 @@ class World::BossTest < ActiveSupport::TestCase
     assert_not boss.defeated_on?(today, log: log(today => [ walk(15, 4.9) ]), since: today)
   end
 
+  test "distance compara o km que a tela mostra: 11,96 aparece como 12" do
+    bosses = [ boss(kind: "distance", km: 12), boss(kind: "distance_with_load", km: 12, load_kg: 5) ]
+
+    bosses.each do |boss|
+      assert boss.defeated_on?(today, log: log(today => [ walk(11.96, 5) ]), since: today)
+      assert_not boss.defeated_on?(today, log: log(today => [ walk(11.94, 5) ]), since: today)
+    end
+  end
+
+  test "consecutive_days arredonda a soma dos dias, não cada caminhada" do
+    boss = boss(kind: "consecutive_days", days: 2, km: 24, load_kg: 0)
+    two_days = ->(first, second) { log(today - 1 => [ walk(first) ], today => [ walk(second) ]) }
+
+    assert boss.defeated_on?(today, log: two_days.(11.94, 12.02), since: today - 1)          # 23,96
+    assert_not boss.defeated_on?(today, log: two_days.(11.92, 12.02), since: today - 1)      # 23,94
+    assert_not boss.defeated_on?(today, log: two_days.(11.96, 11.96), since: today - 1)      # 23,92
+  end
+
   test "climb soma as sessões do dia; climb_with_load só as com carga" do
     # 50 degraus × 0,17 = 8,5 m por subida
     assert boss(kind: "climb", climb_m: 100).defeated_on?(today, log: log(today => [ climb(6), climb(6) ]), since: today)

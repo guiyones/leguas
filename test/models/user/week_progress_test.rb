@@ -22,6 +22,14 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     assert_not progress.done?(challenge(@week1, :long_walk))
   end
 
+  test "longa e dia seguinte comparam o km que a tela mostra: 9,96 aparece como 10" do
+    week = week_of(long_walk: 10, next_day_walk: 5)
+
+    assert_equal [ 1, 1 ], done(progress(week, walks: [ walk(9.96), walk(4.96, day: 1) ]))
+    assert_equal [ 1, 0 ], done(progress(week, walks: [ walk(9.96), walk(4.94, day: 1) ]))
+    assert_equal [ 0, 0 ], done(progress(week, walks: [ walk(9.94), walk(4.96, day: 1) ]))
+  end
+
   test "desafio de longa usa a sugerida quando ela é menor que o plano" do
     week = week_of(long_walk: 19, next_day_walk: 10)
     walk_on @user, 12, on: week.starts_on - 5                # sugere 14, e 7,5 no dia seguinte

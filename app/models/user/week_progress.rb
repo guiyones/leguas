@@ -83,7 +83,7 @@ class User::WeekProgress
 
     def walks_reaching(kind)
       if challenge = challenge(kind)
-        @walks.select { it.km >= target_km(challenge) }
+        @walks.select { it.reaches?(target_km(challenge)) }
       else
         []
       end
