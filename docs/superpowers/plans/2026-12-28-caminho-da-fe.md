@@ -437,13 +437,13 @@ Quando: de preferência antes de 4/1, quando o jogo começa a contar, porque a p
 A arte é decisão dele. Antes de produzir, a skill `superpowers:brainstorming` com mockup renderizado (regra dele: imagem de verdade, com link).
 
 - [ ] **4.1 Proposta:** um mockup com 1 insígnia, 2 carimbos de cidade, 1 chefe e o selo da semana, no estilo de `docs/superpowers/specs/2026-10-21-visual-crepusculo-austral-design.md`, com tema do Caminho (seta amarela, serra, Basílica). Mande o link e espere o ok.
-- [ ] **4.2 Produção:** com o ok, os SVG definitivos no lugar das cópias provisórias da Tarefa 1.5: 9 insígnias (4 fases do treino e 5 dias), 4 chefes, 16 carimbos de cidade, e os dois troféus (placa com 4 encaixes para o treino e com 5 para a viagem), com as insígnias que faltam em silhueta. `TrophiesHelper::SLOT_CENTERS` passa a ser por troféu. O teste "toda chave tem arte" já existe; acrescente um que proíbe dois arquivos idênticos (pega cópia provisória esquecida).
+- [ ] **4.2 Produção:** com o ok, os SVG definitivos no lugar das cópias provisórias da Tarefa 1.5: 10 insígnias (4 fases do treino e 6 dias), 4 chefes, 16 carimbos de cidade, e os dois troféus (placa com 4 encaixes para o treino e com 6 para a viagem), com as insígnias que faltam em silhueta. `TrophiesHelper::SLOT_CENTERS` passa a ser por troféu. O teste "toda chave tem arte" já existe; acrescente um que proíbe dois arquivos idênticos (pega cópia provisória esquecida).
 - [ ] **4.3 Comemorações:** revise os textos de `app/views/celebrations/*` para o mundo novo (semana com carimbo, chefe, fase, chegada a Consolação).
 - [ ] Commit e push por lote.
 
 **Roteiro de teste (etapa 4):**
 1. Abra Troféus.
-   Esperado: dois troféus, o do treino com 4 encaixes e o da viagem com 5; as insígnias não conquistadas em silhueta.
+   Esperado: dois troféus, o do treino com 4 encaixes e o da viagem com 6; as insígnias não conquistadas em silhueta.
 2. Abra o Mapa e o Diário.
    Esperado: cada cidade com o seu carimbo, todos diferentes entre si.
 3. Abra a Fase.
