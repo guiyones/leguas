@@ -1,6 +1,7 @@
 require "application_system_test_case"
 
 class StravaTest < ApplicationSystemTestCase
+  setup { play_test_world on: "2030-01-10" }
   teardown { Strava::Client.test_double = nil }
 
   test "abrir a fase importa e mostra a celebração" do

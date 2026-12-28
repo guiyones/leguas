@@ -36,7 +36,3 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
 - Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP no certificado e na comemoração.
 - Etapa 7 (origem: revisão de 2026-12-28): em 3/5 o Mapa passa a desenhar só a viagem, e um chefe do treino não vencido some dele.
-
-## Ambiente
-- Os 14 testes de sistema dão erro antes de começar (`Selenium::WebDriver::Error::InvalidArgumentError: * is not a valid URL`, Chrome 159). Já acontece no `main`. Origem: construção, 2026-12-12.
-- `test/system/journey_flow_test.rb` e `test/system/map_test.rb` ainda citam fases do Vento Austral. Passar para o mundo de teste quando o ambiente voltar (começo da etapa 2).
