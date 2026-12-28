@@ -33,6 +33,9 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 - Km entre as cidades da região 1: provisórios, a conferir nas planilhas da AACF (etapa 3). Algumas histórias dos marcos citam esses km e mudam junto.
 - Na mesma conferência da etapa 3, confirmar os fatos das histórias que ainda não têm fonte escrita: Andradas (divisa entre São Paulo e Minas), Crisólia (distrito de Ouro Fino) e Ouro Fino (sul de Minas).
 - O certificado da viagem sai sem data de chegada até a etapa 7: a região 2 não tem fim no calendário.
+- Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
+- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP no certificado e na comemoração.
+- Etapa 7 (origem: revisão de 2026-12-28): em 3/5 o Mapa passa a desenhar só a viagem, e um chefe do treino não vencido some dele.
 
 ## Ambiente
 - Os 14 testes de sistema dão erro antes de começar (`Selenium::WebDriver::Error::InvalidArgumentError: * is not a valid URL`, Chrome 159). Já acontece no `main`. Origem: construção, 2026-12-12.
