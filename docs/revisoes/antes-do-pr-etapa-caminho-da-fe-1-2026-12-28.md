@@ -5,7 +5,7 @@ atualizado: 2026-12-28
 2. [corrigir: longa só a que atinge a sugerida, preferindo a que tem par; atualizar a spec] Qual caminhada é a longa: caminhar mais tira carimbo, e a mais comprida some do contador (comportamento, alta)
 3. [corrigir: região conclui ao chegar no fim dela; chefe pendente só deixa a insígnia faltando; frase nova na spec] A região conclui com os 4 chefes, antes de chegar a Paraisópolis (comportamento, alta; depende do 1)
 4. [corrigir: comparar km arredondado a 1 casa na longa, no dia seguinte e nos chefes; no de dois dias, na soma] 9,96 km aparece como 10 km e não cumpre a longa de 10 (comportamento, média)
-5. [pendente] "Um chefe apareceu!" só sai depois de salvar uma caminhada (comportamento, média)
+5. [corrigir: ao abrir a Fase, comemoração pendente aparece primeiro; chefe já vencido vai direto para a vitória; painel da etapa 2 segue a mesma regra] "Um chefe apareceu!" só sai depois de salvar uma caminhada (comportamento, média)
 6. [pendente] Chefe não vencido some da Fase quando a fase dele acaba (comportamento, média)
 7. [pendente] A cena esconde a cidade do fim da fase atrás do ponto do chefe (comportamento, média)
 8. [pendente] "Sua longa sugerida ainda é 10 km" engana em semana de alívio e no chefe de dois dias (comportamento, baixa)
