@@ -381,6 +381,10 @@ test "avisa quando o chefe está acima da longa sugerida"
 Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e voltar para peregrinação, que quero fazer mais várias depois". A base é o app centrado na peregrinação (plano, mapa, caminhadas, viagem), com alguma gamificação junto. Vem logo depois da etapa 3 e absorve a antiga etapa 6b ("as outras telas no estilo do painel"), para cada tela ser redesenhada uma vez só.
 
 - [ ] **3b.1 Desenho:** com `superpowers:brainstorming`. Proposta do que fica do jogo, do que sai e com que nome, e mockups renderizados de antes e depois do painel e das outras telas (Fase, Mapa, Diário, Troféus, Histórico, Menu, Perfil), em artifact com link, uma decisão por mensagem. Nome novo do app decidido por ele.
+  - **Decidido em 2026-12-28, o que fica do jogo:** o carimbo de cada cidade, o carimbo da semana cumprida, os 4 chefes como "ensaios" (12, 24, 33 e 46 km), a festa quando sai um carimbo e o certificado da chegada.
+  - **O que sai:** XP, níveis e títulos, insígnias e troféus, a missão do dia, a contagem em léguas e o nome Léguas.
+  - **Molde do painel e da credencial** (a credencial junta Diário e Troféus): https://claude.ai/artifact/UnFveKaCNy6HLPJWZMqUmS
+  - **Em aberto:** nome novo do app, próximas rotas e se terão plano de treino, o que guardar das terminadas, mockups das outras telas.
 - [ ] **3b.2 Spec e plano:** uma spec curta própria com o que ele escolher, incluindo como o app guarda várias peregrinações (rota, plano de treino, dias da viagem e credencial de cada uma), e as tarefas da construção acrescentadas aqui. Nada é construído antes do ok dele na spec.
 - [ ] **3b.3 Construção:** tarefas e roteiro de teste definidos em 3b.2.
 
