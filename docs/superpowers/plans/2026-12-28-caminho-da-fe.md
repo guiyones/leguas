@@ -386,7 +386,8 @@ Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e 
   - **Molde do painel e da credencial** (a credencial junta Diário e Troféus): https://claude.ai/artifact/UnFveKaCNy6HLPJWZMqUmS
   - **Nome novo do app, decidido em 2026-12-28:** Rumo, com a seta amarela no desenho ao lado do nome e a peregrinação do momento embaixo ("Caminho da Fé, 2027"). Mockup (o primeiro topo): https://claude.ai/artifact/5gTQiyAajqieASG7z7BEwF
   - **Próximas peregrinações, decidido em 2026-12-28:** cada uma traz rota e plano de treino próprios (cidades, semanas até a largada, dias da viagem e credencial), montados juntos numa sessão quando ele decidir a próxima. Sem tela de cadastro por enquanto.
-  - **Em aberto:** o que guardar das terminadas, mockups das outras telas.
+  - **Peregrinação terminada, decidido em 2026-12-28:** fica guardada na tela Credencial, em "Peregrinações feitas", com os carimbos e as datas, o certificado, os números e o link para as caminhadas dela. Semana e Caminho ficam só para a peregrinação do momento. Mockup aprovado: https://claude.ai/artifact/EFr1SysuKdZ8BF7qbcLpFC
+  - **Em aberto:** mockups das outras telas (Caminho, que junta Mapa e Fase; Caminhadas).
 - [ ] **3b.2 Spec e plano:** uma spec curta própria com o que ele escolher, incluindo como o app guarda várias peregrinações (rota, plano de treino, dias da viagem e credencial de cada uma), e as tarefas da construção acrescentadas aqui. Nada é construído antes do ok dele na spec.
 - [ ] **3b.3 Construção:** tarefas e roteiro de teste definidos em 3b.2.
 
