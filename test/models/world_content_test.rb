@@ -214,10 +214,13 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_match(/circular até o Horto/, @world.landmark("pedrinhas").support)
   end
 
-  test "as dicas de viagem são só da viagem" do
-    @training.phases.flat_map(&:landmarks).each do |landmark|
-      assert_equal [ nil, nil, nil ], [ landmark.sleep, landmark.support, landmark.altitude ], landmark.key
-    end
+  test "no treino, só Paraisópolis tem dica: onde dormir na véspera da largada" do
+    paraisopolis, *others = @training.phases.flat_map(&:landmarks).reverse
+
+    assert_short_text paraisopolis.sleep, "sleep de paraisopolis", max: 200
+    assert_match(%r{\ANoite de domingo, 2/5: .+em nov/2026}, paraisopolis.sleep)
+    assert_equal [ nil, nil ], [ paraisopolis.support, paraisopolis.altitude ]
+    others.each { assert_equal [ nil, nil, nil ], [ it.sleep, it.support, it.altitude ], it.key }
   end
 
   test "avatar em svg" do

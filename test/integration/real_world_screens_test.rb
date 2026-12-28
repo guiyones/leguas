@@ -56,7 +56,8 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
     assert_select "[data-place=Andradas] .place__teaser", text: "Andradas já é Minas Gerais, a 30 km de mapa de Águas da Prata."
     assert_select "[data-place=Luminosa] dd", text: /Casa da Família/
-    assert_select "[data-testid=map] dl", 5
+    assert_select "[data-place=Paraisópolis] dd", text: /Noite de domingo/
+    assert_select "[data-testid=map] dl", 6
   end
 
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do

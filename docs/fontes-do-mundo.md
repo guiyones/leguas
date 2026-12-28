@@ -46,4 +46,4 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 
 ## Dicas da viagem
 
-`sleep`, `support` e `altitude` dos marcos da região 2 vêm do relatório da viagem (preços de nov/2026) e dos marcos de km da [Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf).
+`sleep`, `support` e `altitude` dos marcos da região 2, e o `sleep` de Paraisópolis, vêm do relatório da viagem (preços de nov/2026) e dos marcos de km da [Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf).
