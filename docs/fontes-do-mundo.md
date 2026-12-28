@@ -24,14 +24,14 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 | Crisólia | A igreja no centro, com jardim, bancos e sombra; distrito de Ouro Fino | [UFJF, tese de Haudrey Calvelli, 2006](https://repositorio.ufjf.br/jspui/bitstream/ufjf/3262/1/haudreygerminianicalvelli.pdf) |
 | Ouro Fino | O nome vem do ouro nas bateias | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/ourofino.pdf) |
 | Ouro Fino | Monumento ao Menino da Porteira na entrada, à margem da MG-290 | [A Crítica](https://acritica.net/cultura/o-menino-da-porteira-71-anos-filme-monumento-grammy/) |
-| Inconfidentes | Colônia agrícola de 205 lotes e as nacionalidades | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/inconfidentes.pdf) |
+| Inconfidentes | O povoado que virou colônia agrícola em 1909, os 205 lotes e as nacionalidades | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/inconfidentes.pdf) |
 | Inconfidentes | O nome homenageia os inconfidentes, em especial Alvarenga Peixoto, que teve fazenda na região | [AACF, Inconfidentes](https://caminhodafe.com.br/us/?p=255) |
 | Borda da Mata | Capital Nacional do Pijama | [Diário do Comércio](https://diariodocomercio.com.br/negocios/falta-mao-de-obra-producao-pijamas-borda-da-mata/) |
 | Borda da Mata | Povoação à margem da estrada, no limite da mata com o campo | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/bordadamata.pdf) |
 | Tocos do Moji | Montanhas de até 1.600 m; primeira cidade banhada pelo Moji-Guaçu; café, morango e batata | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/tocosdomoji.pdf) |
 | Estiva | Os burros perdidos nos atoleiros e a estiva de 210 m | [IBGE](https://biblioteca.ibge.gov.br/visualizacao/dtb/minasgerais/estiva.pdf) |
 | Estiva | Terra do Morango | [Estado de Minas](https://www.em.com.br/emfoco/2026/09/28/cidade-mineira-a-965-metros-de-altitude-virou-terra-do-morango-apos-iniciar-o-cultivo-em-1963/) |
-| Consolação | A fábrica de farinha na entrada e a mandioca secando dos dois lados da estrada | [AACF, Consolação](https://caminhodafe.com.br/us/?p=259) |
+| Consolação | A fábrica de polvilho na entrada e a mandioca secando dos dois lados da estrada (página sem data) | [AACF, Consolação](https://caminhodafe.com.br/ptbr/package/consolacao-mg/) |
 | Paraisópolis | “Terra do vento”; Amílcar de Castro nasceu lá; a obra na praça Coronel José Vieira | [Prefeitura, cartilha do patrimônio](https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2025/09/Cartilha-Ed-Patrimonial-PNAB.pdf) |
 | Paraisópolis | Pontos de emissão da credencial | [AACF, Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf) |
 | Luminosa | Agricultores familiares que plantam banana | [IFSULDEMINAS, trabalho de Dario Ramos](https://portal.ifs.ifsuldeminas.edu.br/arquivos/paginas/menu_institucional/departamentos/Biblioteca/tcc/Dario_Carvalho_Ramos.pdf) |

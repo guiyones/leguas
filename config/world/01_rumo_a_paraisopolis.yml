@@ -181,11 +181,11 @@ phases:
       - key: inconfidentes
         name: Inconfidentes
         at_km: 10
-        story: A cidade começou como colônia agrícola, dividida em 205 lotes para italianos, alemães, russos, estonianos e gente de outros países. O nome homenageia os participantes da Inconfidência Mineira.
+        story: Em 1909, o povoado virou uma colônia agrícola, dividida em 205 lotes para italianos, alemães, russos, estonianos e gente de outros países. O nome homenageia os participantes da Inconfidência Mineira.
       - key: borda_da_mata
         name: Borda da Mata
         at_km: 30
-        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo, e daí o nome. Até Paraisópolis faltam 80 km de mapa.
+        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo. Até Paraisópolis faltam 80 km de mapa.
       - key: tocos_do_moji
         name: Tocos do Moji
         at_km: 48
@@ -257,7 +257,7 @@ phases:
       - key: consolacao
         name: Consolação
         at_km: 41
-        story: Na entrada da cidade há uma fábrica de farinha, e a mandioca seca ao sol dos dois lados da estrada. É a última cidade antes de Paraisópolis, que fica a 21 km de mapa.
+        story: O guia do Caminho conta que, na entrada da cidade, há uma fábrica de polvilho, com a mandioca secando dos dois lados da estrada. É a última cidade antes de Paraisópolis, a 21 km de mapa.
       - key: paraisopolis
         name: Paraisópolis
         at_km: 62

@@ -192,6 +192,12 @@ class WorldContentTest < ActiveSupport::TestCase
     end
   end
 
+  test "as histórias dizem só o que a fonte diz" do
+    assert_match(/fábrica de polvilho/, @world.landmark("consolacao").story)
+    assert_match(/Em 1909, o povoado virou uma colônia agrícola/, @world.landmark("inconfidentes").story)
+    assert_no_match(/daí o nome/, @world.landmark("borda_da_mata").story)
+  end
+
   test "Águas da Prata tem história; a viagem parte de Paraisópolis, que já tem a dela" do
     assert_short_text @training.start_story, "história da partida", max: 280
     assert_nil @trip.start_story
