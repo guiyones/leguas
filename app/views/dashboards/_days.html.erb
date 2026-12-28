@@ -1,7 +1,7 @@
 <section class="panel flex flex-col gap-3" data-testid="days" aria-labelledby="days-title">
-  <h2 id="days-title" class="eyebrow"><%= week && !journey.started? ? "Os dias da semana #{week.region_number}" : "Os dias desta semana" %></h2>
+  <h2 id="days-title" class="eyebrow"><%= dashboard_days_title journey.current_region, week %></h2>
   <ol class="days">
-    <% dashboard_days(week).each do |date| %>
+    <% dashboard_days(journey.current_region, week).each do |date| %>
       <% walks = journey.user.training_log.walks_on(date) %>
       <%= tag.li class: [ "day", ("day--walked" if walks.any?), ("day--today" if date.today?) ],
             data: { day: date.iso8601 }, aria: { current: ("date" if date.today?) } do %>

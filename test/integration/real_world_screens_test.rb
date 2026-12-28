@@ -75,6 +75,22 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".week-column--trip .sr-only", text: "Viagem, 2/5 a 7/5, 127 km"
   end
 
+  test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
+    sign_in @user
+
+    %w[ 2027-05-02 2027-05-05 2027-05-07 ].each do |date|
+      assert_days "Os dias da viagem", "2027-05-02".."2027-05-07", on: date
+    end
+  end
+
+  test "no treino e depois da viagem o quadro dos dias vai de segunda a domingo" do
+    sign_in @user
+
+    assert_days "Os dias da semana 1", "2027-01-04".."2027-01-10", on: "2026-12-28"
+    assert_days "Os dias desta semana", "2027-04-26".."2027-05-02", on: "2027-05-01"
+    assert_days "Os dias desta semana", "2027-05-03".."2027-05-09", on: "2027-05-08"
+  end
+
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
     travel_to Date.new(2026, 12, 28).noon
     sign_in @user
@@ -95,6 +111,15 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def assert_days(title, dates, on:)
+      travel_to Date.parse(on).noon
+      celebrate_all @user
+      get root_url
+
+      assert_select "#days-title", text: title
+      assert_equal (Date.parse(dates.begin)..Date.parse(dates.end)).map(&:iso8601), css_select("[data-testid=days] [data-day]").map { it["data-day"] }, on
+    end
+
     def open_all_celebrations
       kinds = []
 

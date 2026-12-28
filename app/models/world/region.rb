@@ -26,6 +26,7 @@ class World::Region
 
   # Sem semanas de treino, a região é uma viagem: cada fase é um dia.
   def trip? = weeks.none?
+  def trip_days = phases.filter_map(&:trip_day)
 
   def ends_on = self.next&.starts_on&.yesterday
 

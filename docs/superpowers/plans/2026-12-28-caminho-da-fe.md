@@ -416,7 +416,7 @@ Quando: de preferência antes de 4/1, quando o jogo começa a contar, porque a p
 - [x] **3c.2 Regra do calendário**, com teste.
 - [x] **3c.3 Mundo**, arte provisória, fontes e testes de conteúdo.
 - [x] **3c.4 Documentos:** spec, `CLAUDE.md` e a etapa 7.
-- [ ] **3c.5** Revisão, correções e cartões.
+- [x] **3c.5** Revisão, correções e cartões.
 
 **Roteiro de teste** (tudo na tela do Painel):
 1. Olhe a contagem para a largada, no alto.

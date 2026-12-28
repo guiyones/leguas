@@ -4,7 +4,7 @@ atualizado: 2026-12-28
 
 Quatro revisores. Os achados foram conferidos no código por quem construiu, sem o agente verificador.
 
-1. [pendente] (comportamento) O quadro dos dias parte a viagem em duas semanas — `app/helpers/dashboards_helper.rb:33`
+1. [feito] (comportamento) O quadro dos dias parte a viagem em duas semanas — `app/helpers/dashboards_helper.rb:33`
 2. [feito] A história de Borda da Mata ainda contava os km até Paraisópolis — `config/world/01_rumo_a_consolacao.yml:188`
 3. [feito] Etapa 4 do plano falava em 9 insígnias e 5 encaixes na viagem
 4. [feito] Validação da segunda usa `trip?` — `app/models/world/region.rb`
