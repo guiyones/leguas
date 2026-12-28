@@ -42,6 +42,11 @@ class WorldTest < ActiveSupport::TestCase
     assert_nil @world.region("beta").next
   end
 
+  test "região reúne os marcos das fases, na ordem" do
+    assert_equal %w[ a1_mark a2_mark ], @world.region("alpha").landmarks.map(&:key)
+    assert_equal %w[ b2_mark ], @world.region("beta").landmarks.map(&:key)
+  end
+
   test "a partida da região é opcional" do
     assert_equal "Partida Alfa", @world.region("alpha").start_name
     assert_nil @world.region("beta").start_name

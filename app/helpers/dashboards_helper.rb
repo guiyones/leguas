@@ -48,8 +48,7 @@ module DashboardsHelper
     current = journey.current_landmark
 
     journey.world.regions.flat_map do |region|
-      landmarks = region.phases.flat_map(&:landmarks)
-      [ starting_place(journey, region, here: current.nil?), *landmarks.map { landmark_place(journey, it, here: it == current, goal: it == landmarks.last) } ].compact
+      [ starting_place(journey, region, here: current.nil?), *region.landmarks.map { landmark_place(journey, it, here: it == current, goal: it == region.landmarks.last) } ].compact
     end
   end
 

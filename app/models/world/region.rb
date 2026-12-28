@@ -19,6 +19,7 @@ class World::Region
   def km = end_km - start_km
   def next = @world.regions[number]
   def weeks = phases.flat_map(&:weeks)
+  def landmarks = phases.flat_map(&:landmarks)
   def week_starts_on(number) = starts_on + (number - 1).weeks
 
   # Sem semanas de treino, a região é uma viagem: cada fase é um dia.

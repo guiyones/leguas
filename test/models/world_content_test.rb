@@ -108,7 +108,7 @@ class WorldContentTest < ActiveSupport::TestCase
     expected = { "andradas" => 30, "serra_dos_lima" => 46, "barra" => 52, "crisolia" => 66, "ouro_fino" => 72,
       "inconfidentes" => 82, "borda_da_mata" => 102, "tocos_do_moji" => 120, "estiva" => 142, "consolacao" => 161, "paraisopolis" => 182 }
 
-    assert_equal expected, @training.phases.flat_map(&:landmarks).to_h { [ it.key, it.world_km ] }
+    assert_equal expected, @training.landmarks.to_h { [ it.key, it.world_km ] }
   end
 
   test "chefes nas semanas 3, 7, 11 e 15" do
@@ -204,14 +204,14 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "toda parada da viagem diz onde dormir, o apoio do dia e o relevo" do
-    @trip.phases.flat_map(&:landmarks).each do |landmark|
+    @trip.landmarks.each do |landmark|
       %i[ sleep support altitude ].each { assert_short_text landmark.public_send(it), "#{it} de #{landmark.key}", max: 200 }
       assert_match(/em nov\/2026/, landmark.sleep, "#{landmark.key}: preço sem data")
     end
   end
 
   test "os gargalos pedem reserva cedo" do
-    early = @trip.phases.flat_map(&:landmarks).select { it.sleep.match?(/reserve o quanto antes/i) }
+    early = @trip.landmarks.select { it.sleep.match?(/reserve o quanto antes/i) }
 
     assert_equal %w[ luminosa campista aparecida ], early.map(&:key)
   end
@@ -226,7 +226,7 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "no treino, só Paraisópolis tem dica: onde dormir na véspera da largada" do
-    paraisopolis, *others = @training.phases.flat_map(&:landmarks).reverse
+    paraisopolis, *others = @training.landmarks.reverse
 
     assert_short_text paraisopolis.sleep, "sleep de paraisopolis", max: 200
     assert_match(%r{\ANoite de domingo, 2/5: .+em nov/2026}, paraisopolis.sleep)
