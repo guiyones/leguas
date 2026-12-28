@@ -32,6 +32,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     get trophies_url
     assert_select "[data-testid=certificate]", 2
+    assert_select "[data-insignia]", 9
   end
 
   test "toda comemoração do mundo abre" do

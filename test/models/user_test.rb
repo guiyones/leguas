@@ -67,7 +67,10 @@ class UserTest < ActiveSupport::TestCase
     b1 = World.current.phase("b1")
     assert_equal :defeated, user.journey.boss_status(b1)
 
-    user.update!(stair_steps: 40)
+    user.update!(stair_steps: 40)                 # 81,6 m: volta a esperar
     assert_equal :waiting, user.journey.boss_status(b1)
+
+    user.update!(stair_steps: 50)
+    assert_equal :defeated, user.journey.boss_status(b1)
   end
 end

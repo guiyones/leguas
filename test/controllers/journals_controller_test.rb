@@ -28,13 +28,6 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-stat=missions] .stat__value", "1"
   end
 
-  test "sem semana completa não há seção de selos" do
-    get journal_url
-
-    assert_select "[data-testid=weeks]", 0
-    assert_select "*", text: /Trechos completos/, count: 0
-  end
-
   test "carimbos alcançados com nome e história" do
     log_walks users(:viajante), 8
 

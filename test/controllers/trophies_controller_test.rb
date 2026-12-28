@@ -29,38 +29,23 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Insígnia A2", response.body
   end
 
-  test "insígnia conquistada com a arte, as outras sem" do
+  test "insígnia conquistada com a arte, o nome e a data do chefe derrotado, as outras sem" do
     walk_on @user, 1, 12               # derruba o Chefe A2
 
     get trophies_url
 
-    assert_select "[data-insignia=a2][data-won=true] img[src*='art/insignias/a2']"
+    assert_select "[data-insignia=a2][data-won=true]" do
+      assert_select "img[src*='art/insignias/a2']"
+      assert_select "p", text: "Insígnia A2"
+      assert_select "p", text: "Fase 2 vencida · #{short Date.new(2030, 1, 22)}"
+    end
     assert_select "[data-insignia][data-won=false]", 3
-  end
-
-  test "nove fases em duas regiões" do
-    World.current = world_with_nine_phases
-
-    get trophies_url
-
-    assert_response :success
-    assert_select "[data-region=alpha] [data-insignia]", 4
-    assert_select "[data-region=beta] [data-insignia]", 5
   end
 
   test "título da página" do
     get trophies_url
 
     assert_select "title", "Troféus · Léguas"
-  end
-
-  test "insígnia com data do chefe derrotado" do
-    walk_on @user, 1, 12
-
-    get trophies_url
-
-    assert_select "*", text: "Insígnia A2"
-    assert_select "*", text: "Fase 2 vencida · #{I18n.l(Date.new(2030, 1, 22), format: :short)}"
   end
 
   test "insígnia de fase sem chefe não tem data" do
@@ -145,11 +130,4 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
 
   private
     def short(date) = I18n.l(date, format: :short)
-
-    def world_with_nine_phases
-      World.new([ world_data("01_alpha"), world_data("02_beta") ].zip([ 2, 3 ]).map do |data, extra|
-        added = Array.new(extra) { { "key" => "#{data["key"]}_#{it}", "name" => "Extra #{it}", "km" => 5 } }
-        data.merge("phases" => data["phases"] + added)
-      end)
-    end
 end

@@ -182,6 +182,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
         assert_select "image[href*='art/insignias/a1']"
       end
       assert_select "[data-world-phase=a2][data-status=current]", text: /você está aqui/
+      assert_select "[data-world-phase]", text: /você está aqui/, count: 1
     end
     assert_select "#fase-a2 [data-phase=a2]"
   end
@@ -204,12 +205,6 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     get map_url
 
     assert_select "[data-world-phase] .world-map__focus-ring", 4
-  end
-
-  test "nó da fase atual diz você está aqui" do
-    get map_url
-
-    assert_select "[data-layout=tall] [data-world-phase]", text: /você está aqui/, count: 1
   end
 
   test "fase lendária tem o nó em cor de lenda" do

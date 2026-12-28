@@ -201,18 +201,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal :waiting, journey.boss_status(phase("a2"))
   end
 
-  test "mudar os degraus do perfil derruba ou devolve um chefe de escada" do
-    on "2030-02-06"
-    climb "2030-02-05", 12                           # 102 m
-    assert_equal :defeated, journey.boss_status(phase("b1"))
-
-    @user.update!(stair_steps: 40)                   # 81,6 m
-    assert_equal :waiting, journey.boss_status(phase("b1"))
-
-    @user.update!(stair_steps: 50)
-    assert_equal :defeated, journey.boss_status(phase("b1"))
-  end
-
   test "fase atual é a do calendário" do
     on "2030-01-23"
     assert_equal "a2", journey.current_phase.key
