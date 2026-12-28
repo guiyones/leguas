@@ -22,18 +22,19 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 
 | Tela | Arquivo | Artifact |
 |---|---|---|
-| Semana e Credencial | `semana.html`, `credencial.html` | https://claude.ai/artifact/UnFveKaCNy6HLPJWZMqUmS |
+| Semana | `semana.html` | https://claude.ai/artifact/N516DVvJLZZHYGEwGqRGaf |
+| Credencial | `credencial.html` | https://claude.ai/artifact/UnFveKaCNy6HLPJWZMqUmS |
 | Caminho | `caminho.html` | https://claude.ai/artifact/XiuhS52WeUyB4dFWnS6zB1 |
 | Caminhadas | `caminhadas.html` | https://claude.ai/artifact/7mULiHMZDyKS7d34EBDoU9 |
 | Peregrinações feitas | `peregrinacoes-feitas.html` | https://claude.ai/artifact/EFr1SysuKdZ8BF7qbcLpFC |
 
-`semana.html` e `credencial.html` são de antes de duas decisões. Neles, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. `peregrinacoes-feitas.html` mostra "Próxima peregrinação" no topo; vale a regra de "Várias peregrinações". Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
+`credencial.html` é de antes de duas decisões. Nele, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. `peregrinacoes-feitas.html` mostra "Próxima peregrinação" no topo; vale a regra de "Várias peregrinações". Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
 
 ## As telas
 
 **Topo, igual nas quatro.** Seta, Rumo, a peregrinação, o menu das quatro telas, "Faltam N dias para a largada" (some depois da largada, como hoje) e "Buscar no Strava" (ou "Conectar com Strava", sem conexão). O horário da última busca fica em Caminhadas.
 
-**Semana** (página inicial). O perfil de altitude da rota inteira, com onde ele está; clicar numa cidade abre a tela Caminho nela. Os itens da semana, os sete dias, a próxima parada, o próximo ensaio e a fila das 17 semanas. Cinco coisas do painel de hoje não aparecem no mockup e ficam: o peso da mochila da semana, a nota da semana, o aviso de quando a regra dos 30 dias reduz a longa, o aviso de que o ensaio pede mais do que o sugerido e por isso espera, e os ensaios atrasados. "Próximo ensaio" é o do trecho atual; os atrasados aparecem abaixo dele, em uma linha cada. O perfil substitui a lista de cidades que hoje fica à direita.
+**Semana** (página inicial). O perfil de altitude da rota inteira, com onde ele está; clicar numa cidade abre a tela Caminho nela. Os itens da semana, os sete dias, a próxima parada, o próximo ensaio e a fila das 17 semanas. Além do molde, ficam cinco coisas do painel de hoje, já no mockup novo: o peso da mochila da semana, a nota da semana, o aviso de quando a regra dos 30 dias reduz a longa, o aviso de que o ensaio pede mais do que o sugerido e por isso espera, e os ensaios atrasados. "Próximo ensaio" é o do trecho atual; os atrasados aparecem abaixo dele, em uma linha cada. Na fila das 17 semanas, o símbolo de uma semana de ensaio fica azul com borda vinho quando a semana está feita e o ensaio espera, e todo vinho quando os dois saíram. O perfil substitui a lista de cidades que hoje fica à direita.
 
 **Caminho.** Junta Mapa e Fase: o perfil, o quadro da cidade escolhida (história, onde dormir com a indicada em destaque, apoio e relevo; só o que houver) e embaixo os quatro trechos do treino e os dias da viagem. Sem escolha, abre na próxima parada; com a rota completa, em Aparecida (a última cidade). A placa "Próxima parada" da Semana segue a mesma regra.
 

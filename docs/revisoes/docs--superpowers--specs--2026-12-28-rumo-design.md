@@ -1,9 +1,10 @@
 # Revisão guiada: docs/superpowers/specs/2026-12-28-rumo-design.md
-hash: d2a0fadac4e72c13c2a95f0107b852772535a576
+hash: 8c1b48f83725a06d108b8528c1cca2697a0d353e
 leitor: 2026-12-28
-atualizado: 2026-12-28 20:44
+atualizado: 2026-12-28 20:56
 
-1. [pendente] O que a Semana mostra além do mockup
+1. [mudado: cores da fila das semanas] O que a Semana mostra além do mockup
+1b. [pendente] Ensaio como uma caminhada só: distâncias (pedido dele durante a decisão 1)
 2. [pendente] Quando tem festa
 3. [pendente] Os 16 carimbos na parte 3, e a etapa 4 acaba
 4. [pendente] O que precisa estar pronto em 4/1 (do leitor novo)
