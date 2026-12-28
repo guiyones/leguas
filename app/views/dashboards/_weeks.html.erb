@@ -9,7 +9,7 @@
   <ol class="weeks">
     <% weeks.each do |week| %>
       <% km = week.long_walk_km
-         current = week == journey.current_week
+         current = journey.started? && week == journey.current_week
          conquered = conquered_weeks.include?(week) %>
       <%= tag.li class: [ "week-column", ("week-column--light" if week.light?), ("week-column--boss" if week.boss?), ("week-column--current" if current) ],
             data: { week: week.region_number }, aria: { current: ("step" if current) } do %>

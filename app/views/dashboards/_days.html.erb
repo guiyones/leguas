@@ -1,5 +1,5 @@
 <section class="panel flex flex-col gap-3" data-testid="days" aria-labelledby="days-title">
-  <h2 id="days-title" class="eyebrow">Os dias desta semana</h2>
+  <h2 id="days-title" class="eyebrow"><%= week && !journey.started? ? "Os dias da semana #{week.region_number}" : "Os dias desta semana" %></h2>
   <ol class="days">
     <% dashboard_days(week).each do |date| %>
       <% walks = journey.user.training_log.walks_on(date) %>

@@ -106,10 +106,26 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "[data-day]", 7
     assert_select "[data-day='2030-01-07']"
+    assert_select "#days-title", text: "Os dias da semana 1"
     assert_select "[data-day][aria-current=date]", 0
     assert_select "[data-day]", text: /km/, count: 0
     assert_select "[data-testid=map]", text: /Você andou 0 km/
     assert_select "[data-place='Marco A1']", text: /próximo marco, faltam 8 km/
+  end
+
+  test "antes do começo nenhuma semana é a atual na faixa" do
+    travel_to Date.new(2030, 1, 6).noon
+    open_dashboard
+    assert_select "[data-testid=weeks]" do
+      assert_select "[aria-current=step]", 0
+      assert_select ".week-column--current", 0
+      assert_select "[data-week='1'] .sr-only", text: "Semana 1, 7/1 a 13/1, longa de 3 km"
+    end
+
+    travel_to Date.new(2030, 1, 7).noon
+    open_dashboard
+    assert_select "#days-title", text: "Os dias desta semana"
+    assert_select "[data-week='1'].week-column--current[aria-current=step]", text: /você está aqui/
   end
 
   test "depois da última semana não quebra" do
