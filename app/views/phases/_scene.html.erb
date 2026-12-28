@@ -1,7 +1,5 @@
 <% progress = journey.phase_progress.to_f
-   traveler_x, traveler_y = scene_traveler_point(progress)
-   boss_x, boss_y = scene_boss_point
-   boss_status = journey.boss_status(phase) %>
+   traveler_x, traveler_y = scene_traveler_point(progress) %>
 
 <svg class="phase-scene" viewBox="0 0 280 420" role="img" data-testid="scene" style="<%= scene_palette_style(phase) %>"
   aria-label="Mapa da fase: <%= number_with_precision journey.km_in_phase, precision: 1, strip_insignificant_zeros: true %> de <%= number_with_precision phase.km, precision: 1, strip_insignificant_zeros: true %> km no mapa">
@@ -94,16 +92,19 @@
     </g>
   <% end %>
 
-  <g data-scene-boss="<%= boss_status %>">
-    <% if boss_status == :waiting %>
-      <circle class="phase-scene__boss-glow" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="30" fill="url(#phase-scene-glow)"/>
-    <% end %>
-    <circle class="phase-scene__boss phase-scene__boss--<%= boss_status %>" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="8"/>
-    <text class="phase-scene__label" x="<%= (boss_x + 22).round(1) %>" y="<%= (boss_y + 26).round(1) %>" text-anchor="end">
-      <tspan class="phase-scene__boss-name">Chefe</tspan>
-      <tspan x="<%= (boss_x + 22).round(1) %>" dy="11">km <%= number_with_precision phase.km, precision: 1, strip_insignificant_zeros: true %></tspan>
-    </text>
-  </g>
+  <% if phase.boss? %>
+    <% boss_x, boss_y = scene_boss_point
+       boss_status = journey.boss_status(phase) %>
+    <g data-scene-boss="<%= boss_status %>">
+      <% if boss_status == :waiting %>
+        <circle class="phase-scene__boss-glow" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="30" fill="url(#phase-scene-glow)"/>
+      <% end %>
+      <circle class="phase-scene__boss phase-scene__boss--<%= boss_status %>" cx="<%= boss_x.round(1) %>" cy="<%= boss_y.round(1) %>" r="8"/>
+      <text class="phase-scene__label" x="<%= (boss_x + 22).round(1) %>" y="<%= (boss_y + 26).round(1) %>" text-anchor="end">
+        <tspan class="phase-scene__boss-name">Chefe</tspan>
+      </text>
+    </g>
+  <% end %>
 
   <g data-traveler data-fraction="<%= progress.round(2) %>">
     <circle cx="<%= traveler_x.round(1) %>" cy="<%= (traveler_y - 10).round(1) %>" r="28" fill="url(#phase-scene-glow)" opacity=".8"/>

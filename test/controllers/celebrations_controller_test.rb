@@ -95,8 +95,8 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "semana conquistada mostra o selo, o número na região e as datas" do
-    walk_on @user, 1, 2, minutes: 40
-    walk_on @user, 0, 3, minutes: 40   # a segunda de 40 min e a longa da semana 3
+    2.times { walk_on @user, 1, 2, minutes: 40 }
+    walk_on @user, 0, 3                # a longa da semana 3
     celebrate_all except: "week:a2:3"
 
     get celebration_url

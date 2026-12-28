@@ -135,8 +135,8 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "semana conquistada ganha o visto" do
-    walk_on @user, 2, 2, minutes: 40
-    walk_on @user, 1, 3, minutes: 40
+    2.times { walk_on @user, 2, 2, minutes: 40 }
+    walk_on @user, 1, 3
 
     get map_url
 

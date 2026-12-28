@@ -73,6 +73,16 @@ class User::Journey
     end
   end
 
+  # The boss asks for more than the current week's walks add up to.
+  def boss_out_of_reach?(phase)
+    if boss_status(phase) == :waiting
+      suggested_km = suggested_km_for(phase.boss)
+      suggested_km.present? && phase.boss.km > suggested_km
+    else
+      false
+    end
+  end
+
   def phase_completed?(phase)
     phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
   end
@@ -148,6 +158,10 @@ class User::Journey
     end
   end
 
+  def long_walk_suggestion
+    week_progress(current_week).suggestion if current_week
+  end
+
   def completed_weeks
     weeks.select { week_progress(it).conquered? }
   end
@@ -163,6 +177,16 @@ class User::Journey
 
   private
     def weeks = world.phases.flat_map(&:weeks)
+
+    # Nil when the week has no long walk or the feat isn't measured by it.
+    def suggested_km_for(boss)
+      if long_km = long_walk_suggestion&.km
+        case boss.kind
+        when "distance" then long_km
+        when "consecutive_days" then long_km + (long_walk_suggestion.next_day_km || 0)
+        end
+      end
+    end
 
     def km_on(dates) = dates.sum(BigDecimal(0)) { @log.km_on(it) }
 

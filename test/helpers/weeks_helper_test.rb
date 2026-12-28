@@ -7,4 +7,22 @@ class WeeksHelperTest < ActionView::TestCase
     assert_equal "7/1 a 13/1", week_span(weeks.first)
     assert_equal "28/1 a 3/2", week_span(weeks.last)
   end
+
+  test "cabeçalho com o número na região e as datas" do
+    travel_to Date.new(2030, 1, 30)
+    weeks = test_world.phase("a2").weeks
+
+    assert_equal "Semana 1 de 4 · 7/1 a 13/1", week_heading(weeks.first)
+    assert_equal "Semana 4 de 4 · 28/1 a 3/2 · alívio", week_heading(weeks.last)
+  end
+
+  test "cabeçalho de semana que ainda não começou diz quando começa" do
+    week = test_world.phase("a2").weeks.first
+
+    travel_to Date.new(2030, 1, 6)
+    assert_equal "Semana 1 de 4 · 7/1 a 13/1 · começa em 7/1", week_heading(week)
+
+    travel_to Date.new(2030, 1, 7)
+    assert_equal "Semana 1 de 4 · 7/1 a 13/1", week_heading(week)
+  end
 end

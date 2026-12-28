@@ -3,11 +3,13 @@ require "test_helper"
 class World::WeekTest < ActiveSupport::TestCase
   test "rótulos dos desafios" do
     assert_equal "3 caminhadas de 40 min", challenge(:walks, count: 3, min_minutes: 40).label
-    assert_equal "Longão de 8 km", challenge(:long_walk, km: 8).label
-    assert_equal "Longão de 15 km com 8 kg", challenge(:long_walk, km: 15, load_kg: 8).label
-    assert_equal "Longão de 14,5 km", challenge(:long_walk, km: 14.5).label
+    assert_equal "Longa de 8 km", challenge(:long_walk, km: 8).label
+    assert_equal "Longa de 15 km", challenge(:long_walk, km: 15, load_kg: 8).label
+    assert_equal "Longa de 14,5 km", challenge(:long_walk, km: 14.5).label
+    assert_equal "Longa de 14 km", challenge(:long_walk, km: 19).label(km: 14)
     assert_equal "No dia seguinte, 6 km", challenge(:next_day_walk, km: 6).label
     assert_equal "No dia seguinte, 7,5 km", challenge(:next_day_walk, km: 7.5).label
+    assert_equal "No dia seguinte, 7,5 km", challenge(:next_day_walk, km: 10).label(km: 7.5)
     assert_equal "1 sessão de escada", challenge(:stairs, count: 1).label
     assert_equal "2 sessões de escada", challenge(:stairs, count: 2).label
   end

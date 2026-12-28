@@ -52,9 +52,10 @@
     </section>
 
     <% if @week %>
-      <%= render "phases/challenges", week: @week, phase: phase, progress: @week_progress %>
-    <% elsif @journey.boss_status(phase) == :waiting %>
-      <%= render "phases/boss", phase: phase %>
+      <%= render "phases/challenges", week: @week, progress: @week_progress %>
+    <% end %>
+    <% if phase.boss? %>
+      <%= render "phases/boss", phase: phase, journey: @journey %>
     <% end %>
 
     <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game text-lg py-4 lg:text-sm lg:py-2" %>

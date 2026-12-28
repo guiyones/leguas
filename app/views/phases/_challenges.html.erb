@@ -1,13 +1,18 @@
 <section class="panel flex flex-col gap-3 lg:gap-2" data-testid="challenges">
-  <p class="eyebrow">Trecho <%= week.number %> de <%= phase.weeks.size %><%= " · trecho leve" if week.light? %></p>
-  <h2>Desafios do trecho</h2>
+  <p class="eyebrow"><%= week_heading week %></p>
+  <h2>Desafios da semana</h2>
   <ul class="flex flex-col gap-2 lg:gap-1">
     <% week.challenges.each do |challenge| %>
       <% done = progress.done?(challenge) %>
       <li class="flex items-baseline gap-2 <%= "text-gold" if done %>" data-done="<%= done %>">
         <span aria-hidden="true"><%= done ? "✓" : "☐" %></span>
         <span class="sr-only"><%= done ? "feito" : "a fazer" %></span>
-        <span class="flex-1"><%= challenge.label %></span>
+        <span class="flex-1">
+          <%= challenge.label(km: progress.target_km(challenge)) %>
+          <% if challenge.kind == :long_walk && progress.suggestion.capped? %>
+            <span class="caption block">plano: <%= format_km progress.suggestion.planned_km %>; sugerida pela sua mais longa do mês</span>
+          <% end %>
+        </span>
         <% if challenge.count %>
           <span class="caption"><%= progress.done(challenge) %>/<%= challenge.count %></span>
         <% end %>
@@ -15,7 +20,10 @@
       </li>
     <% end %>
   </ul>
-  <% if phase.note %>
-    <p class="caption"><%= phase.note %></p>
+  <% if week.load.present? %>
+    <p class="caption">Mochila: <%= week.load %></p>
+  <% end %>
+  <% if week.note.present? %>
+    <p class="caption"><%= week.note %></p>
   <% end %>
 </section>

@@ -271,25 +271,24 @@ class User::JourneyTest < ActiveSupport::TestCase
 
   test "caminhada cai na semana da data dela" do
     on "2030-01-20"
+    walk "2030-01-10", 3                             # a longa da semana 1
     walk "2030-01-13", 2, minutes: 40                # domingo da semana 1
     walk "2030-01-14", 2, minutes: 40                # segunda da semana 2
+    walk "2030-01-16", 3                             # a longa da semana 2
     walk "2030-01-20", 2, minutes: 45
     week1, week2, week3 = @alpha.weeks
 
     assert_equal [ 1, 2, 0 ], [ week1, week2, week3 ].map { |week| done(week, :walks) }
   end
 
-  test "carga da longa e escada contam na semana da data" do
+  test "longa, dia seguinte e escada contam na semana da data" do
     on "2030-01-20"
     walk "2030-01-15", 3
+    walk "2030-01-16", 2
     climb "2030-01-15", 2
     week2 = @alpha.weeks.second
 
-    assert_equal 0, done(week2, :long_walk)
-    assert_equal 1, done(week2, :stairs)
-
-    walk "2030-01-16", 3, load_kg: 5
-    assert_equal 1, done(week2, :long_walk)
+    assert_equal [ 1, 1, 1 ], %i[ long_walk next_day_walk stairs ].map { |kind| done(week2, kind) }
   end
 
   test "semana completa é conquistada na hora, dá xp e entra nas conquistas" do
@@ -323,6 +322,57 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert suggestion.capped?
     assert_equal 14, suggestion.km                   # 12 × 1,15 = 13,8
+  end
+
+  test "chefe de distância fora do alcance da longa sugerida" do
+    @world = world_with(long_walk: 12)
+    on "2030-01-22"
+    assert_equal 10, journey.long_walk_suggestion.km
+    assert journey.boss_out_of_reach?(phase("a2"))
+
+    walk "2030-01-15", 11                            # sugere os 12 do plano, o que o chefe pede
+    assert_equal 12, journey.long_walk_suggestion.km
+    assert_not journey.boss_out_of_reach?(phase("a2"))
+  end
+
+  test "chefe de dois dias compara com a longa mais o dia seguinte" do
+    boss = { "name" => "B", "description" => "x", "kind" => "consecutive_days", "days" => 2, "km" => 15, "load_kg" => 0, "week" => 3 }
+    on "2030-01-22"
+
+    @world = world_with(long_walk: 10, next_day_walk: 5, boss: boss)
+    assert_not journey.boss_out_of_reach?(phase("a2"))
+
+    @world = world_with(long_walk: 10, next_day_walk: 4.5, boss: boss)
+    assert journey.boss_out_of_reach?(phase("a2"))
+
+    @world = world_with(long_walk: 10, boss: boss)
+    assert journey.boss_out_of_reach?(phase("a2"))
+  end
+
+  test "sem aviso com o chefe escondido, derrotado ou sem semana, nem em fase sem chefe" do
+    on "2030-01-20"
+    assert_not journey.boss_out_of_reach?(phase("a2"))    # escondido
+    assert_not journey.boss_out_of_reach?(phase("a1"))    # sem chefe
+
+    on "2030-02-05"
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_nil journey.long_walk_suggestion
+    assert_not journey.boss_out_of_reach?(phase("a2"))    # sem semana
+
+    on "2030-01-22"
+    walk "2030-01-22", 12
+    assert_not journey.boss_out_of_reach?(phase("a2"))    # derrotado
+  end
+
+  test "sem aviso em semana sem longa e em chefe de outro tipo" do
+    on "2030-01-22"
+
+    @world = world_with(long_walk: nil)
+    assert_not journey.boss_out_of_reach?(phase("a2"))
+
+    @world = world_with(long_walk: 3, boss: { "name" => "B", "description" => "x", "kind" => "climb", "climb_m" => 500, "week" => 3 })
+    assert_equal :waiting, journey.boss_status(phase("a2"))
+    assert_not journey.boss_out_of_reach?(phase("a2"))
   end
 
   test "xp soma km reais, marcos e escada do jogo" do
@@ -428,6 +478,15 @@ class User::JourneyTest < ActiveSupport::TestCase
     def world_with_long_walk(km)
       data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
       data["phases"].second["weeks"].first["challenges"]["long_walk"]["km"] = km
+      World.new([ data ])
+    end
+
+    # O mundo de teste com outra semana 3, a do chefe da a2.
+    def world_with(long_walk:, next_day_walk: nil, boss: nil)
+      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+      a2 = data["phases"].second
+      a2["boss"] = boss if boss
+      a2["weeks"].third["challenges"] = { "long_walk" => long_walk, "next_day_walk" => next_day_walk }.compact.transform_values { { "km" => it } }
       World.new([ data ])
     end
 end
