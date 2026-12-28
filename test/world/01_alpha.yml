@@ -4,9 +4,6 @@ inspired_by: Trilha de teste A
 trophy_name: Alfa
 starts_on: 2030-01-07
 planned_km: 60
-tips:
-  - Dica um.
-  - Dica dois.
 phases:
   - key: a1
     name: Fase A1

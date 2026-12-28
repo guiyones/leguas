@@ -110,7 +110,7 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal Date.new(2027, 5, 3), @trip.starts_on
     assert_equal [ 24, 20, 14, 28, 20 ], @trip.phases.map(&:km)
     assert_equal 106, @trip.km
-    assert_equal 1, @trip.scale
+    assert_equal 10, @trip.map_km(10)
     assert_empty @trip.weeks
     assert @trip.phases.none?(&:boss?)
   end

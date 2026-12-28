@@ -1,14 +1,13 @@
 class World::Region
   XP = 500
 
-  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :phases, :start_km, :tips, :starts_on, :planned_km
+  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :phases, :start_km, :starts_on, :planned_km
 
   def initialize(data, world:, number:, start_km:)
     @world = world
     @key, @name, @inspired_by, @trophy_name = data.values_at("key", "name", "inspired_by", "trophy_name")
     @number = number
     @start_km = start_km
-    @tips = Array(data["tips"])
     @starts_on = parse_monday(data["starts_on"])
     @planned_km = parse_planned_km(data["planned_km"])
     @phases = build_phases(data.fetch("phases"))
@@ -20,9 +19,6 @@ class World::Region
   def weeks = phases.flat_map(&:weeks)
   def week_starts_on(number) = starts_on + (number - 1).weeks
   def ends_on = self.next&.starts_on&.yesterday
-
-  # Quanto cada km caminhado anda no mapa.
-  def scale = planned_km ? km / planned_km : BigDecimal(1)
 
   # Multiplicam antes de dividir: a escala pode ser dízima, e os km planejados
   # precisam dar exatamente o fim do mapa.

@@ -148,7 +148,7 @@ class WorldTest < ActiveSupport::TestCase
 
     assert_equal Date.new(2030, 1, 7), region.starts_on
     assert_equal 60, region.planned_km
-    assert_equal BigDecimal("0.5"), region.scale # 30 km de mapa / 60 planejados
+    assert_equal 5, region.map_km(10) # 30 km de mapa / 60 planejados
     assert_equal [ 1, 2, 3, 4 ], region.weeks.map(&:region_number)
     assert_equal Date.new(2030, 2, 3), region.ends_on
   end
@@ -168,7 +168,7 @@ class WorldTest < ActiveSupport::TestCase
     region = @world.region("beta")
 
     assert_nil region.planned_km
-    assert_equal 1, region.scale
+    assert_equal 10, region.map_km(10)
     assert_empty region.weeks
     assert_nil region.ends_on
   end
@@ -270,11 +270,6 @@ class WorldTest < ActiveSupport::TestCase
     data = beta_data
     data["phases"].first["boss"]["week"] = 1
     assert_raises(World::Invalid) { World.new([ data ]) }
-  end
-
-  test "dicas da região" do
-    assert_equal [ "Dica um.", "Dica dois." ], @world.region("alpha").tips
-    assert_equal [], @world.region("beta").tips
   end
 
   test "achievement boss aponta para a fase" do
