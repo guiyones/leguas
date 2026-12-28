@@ -29,7 +29,38 @@ class DashboardTest < ApplicationSystemTestCase
     assert_equal left_of("week"), left_of("map")
   end
 
+  [ [ 1366, 768 ], [ 1920, 1080 ] ].each do |width, height|
+    test "em #{width}x#{height} a cidade abre a história e as dicas, uma por vez, sem rolagem horizontal" do
+      resize_viewport width, height
+      visit root_url
+      assert_no_text "Onde dormir"
+
+      place("Luminosa").find("summary").click
+      within(place("Luminosa")) { assert_text "Onde dormir" }
+      assert_no_horizontal_scroll
+
+      place("Campista").find("summary").click
+      within(place("Campista")) { assert_text "Onde dormir" }
+      within(place("Luminosa")) { assert_no_text "Onde dormir" }
+      assert_no_horizontal_scroll
+    end
+  end
+
+  test "a primeira frase do próximo marco some quando a história abre, também pelo teclado" do
+    resize_viewport 1366, 768
+    visit root_url
+
+    within place("Andradas") do
+      assert_selector ".place__teaser"
+      find("summary").send_keys :enter
+      assert_selector ".place__story", text: "parapentes"
+      assert_no_selector ".place__teaser"
+    end
+  end
+
   private
+    def place(name) = find("[data-place='#{name}']")
+
     def sign_in_at(date)
       travel_to date.noon
       sign_in_as users(:viajante)

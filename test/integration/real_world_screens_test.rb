@@ -45,6 +45,20 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_equal %w[ landmark phase region title week ], open_all_celebrations
   end
 
+  test "o painel conta a história e as dicas de cada cidade do Caminho" do
+    travel_to Date.new(2027, 1, 6).noon
+    sign_in @user
+    celebrate_all @user
+
+    get root_url
+
+    assert_select "[data-testid=map] details[name=place]", World.current.landmarks.size + 1
+    assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
+    assert_select "[data-place=Andradas] .place__teaser", text: "Aqui você já está em Minas, a 30 km de Águas da Prata."
+    assert_select "[data-place=Luminosa] dd", text: /Casa da Família/
+    assert_select "[data-testid=map] dl", 5
+  end
+
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
     travel_to Date.new(2026, 12, 28).noon
     sign_in @user

@@ -2,17 +2,6 @@
   <h2 id="map-title" class="eyebrow">O mapa: do treino até a chegada</h2>
   <p class="caption">Você andou <strong class="text-text"><%= format_km journey.total_km %></strong>. Em cinza, o treino. Em azul, a viagem. Em dourado, onde você já passou.</p>
   <ol class="places">
-    <% map_places(journey).each do |place| %>
-      <%= tag.li class: [ "place", ("place--trip" if place.region.trip?), ("place--goal" if place.goal), ("place--reached" if place.reached), ("place--here" if place.here) ],
-            data: { place: place.name, reached: place.reached }, aria: { current: ("location" if place.here) } do %>
-        <span class="place__name"><%= place.name %></span>
-        <% if place.reached && !place.here %>
-          <span class="sr-only">alcançado</span>
-        <% end %>
-        <% if place.notes.present? %>
-          <span class="place__notes"><%= place.notes %></span>
-        <% end %>
-      <% end %>
-    <% end %>
+    <%= render partial: "dashboards/place", collection: map_places(journey) %>
   </ol>
 </section>

@@ -748,16 +748,20 @@
 
   .place {
     --place-color: var(--color-muted);
+    --place-indent: 1.4rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .place__line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.6rem;
     padding: 0.05rem 0 0.05rem 0.75rem;
-    font-size: 0.875rem;
-    color: var(--color-muted);
   }
 
-  .place::before {
+  .place__line::before {
     content: "";
     flex-shrink: 0;
     width: 0.8rem;
@@ -769,12 +773,53 @@
   .place--trip { --place-color: var(--color-lake); }
   .place--reached { --place-color: var(--color-gold); }
   .place--here { --place-color: var(--color-gold); }
-  .place--here::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 35%, transparent); }
+  .place--here .place__line::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 35%, transparent); }
   .place--trip .place__name,
   .place--goal .place__name,
   .place--reached .place__name,
   .place--here .place__name { color: var(--color-text); font-weight: 800; }
   .place__notes { font-size: 0.75rem; }
+
+  summary.place__line {
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  summary.place__line::-webkit-details-marker { display: none; }
+  summary.place__line:hover { background: var(--color-ridge); }
+  summary.place__line:focus-visible { outline: 2px solid var(--color-glow); }
+
+  /* A seta de que a linha abre; o texto vazio a esconde do leitor de tela. */
+  summary .place__name::after {
+    content: "›" / "";
+    display: inline-block;
+    margin-left: 0.4rem;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--color-muted);
+  }
+
+  .place details[open] .place__name::after { transform: rotate(90deg); }
+  .place details[open] .place__teaser { display: none; }
+
+  .place__teaser {
+    flex-basis: 100%;
+    padding-left: var(--place-indent);
+    font-size: 0.8125rem;
+    color: var(--color-text);
+  }
+
+  .place__details {
+    padding: 0.25rem 0.5rem 0.75rem calc(0.75rem + var(--place-indent));
+    color: var(--color-text);
+  }
+
+  .place__details dt {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--color-ice);
+  }
 
   .weeks {
     display: flex;

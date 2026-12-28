@@ -350,6 +350,55 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
   end
 
+  test "cada cidade abre a história dela, uma de cada vez, começando pela partida" do
+    open_dashboard
+
+    assert_select "[data-testid=map] details[name=place]:not([open])", 4
+    assert_select "[data-place='Partida Alfa'] details" do
+      assert_select "summary .place__name", text: "Partida Alfa"
+      assert_select ".place__story", text: "História da partida."
+    end
+    assert_select "[data-place='Marco A2'] details .place__story", text: "História do marco A2."
+  end
+
+  test "as dicas aparecem só nas cidades da viagem, com os rótulos" do
+    open_dashboard
+
+    assert_select "[data-testid=map] dl", 1
+    assert_select "[data-place='Marco B2'] details dl" do
+      assert_equal [ "Onde dormir", "Apoio no trecho", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+      assert_equal [ "Pousada B2", "Bar B2", "900 m" ], css_select("[data-place='Marco B2'] dd").map { it.text.strip }
+    end
+  end
+
+  test "dica que falta não deixa rótulo vazio" do
+    change_landmark("b2_mark") { it.delete("support") }
+
+    open_dashboard
+
+    assert_equal [ "Onde dormir", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+  end
+
+  test "cidade sem história é só uma linha, sem botão" do
+    change_landmark("b2_mark") { it.delete("story") }
+
+    open_dashboard
+
+    assert_select "[data-place='Marco B2'] .place__name", text: "Marco B2"
+    assert_select "[data-place='Marco B2'] .place__notes", text: /ter 5\/2/
+    assert_select "[data-place='Marco B2'] details", 0
+  end
+
+  test "só o próximo marco adianta a primeira frase da história" do
+    change_landmark("a1_mark") { it["story"] = "Fica a 1.663 m de altitude. O resto só abrindo." }
+
+    open_dashboard
+
+    assert_select ".place__teaser", 1
+    assert_select "[data-place='Marco A1'] summary .place__teaser", text: "Fica a 1.663 m de altitude."
+    assert_select "[data-place='Marco A1'] .place__story", text: "Fica a 1.663 m de altitude. O resto só abrindo."
+  end
+
   test "faixa com uma coluna por semana e a da viagem no fim" do
     travel_to Date.new(2030, 1, 30).noon
 
@@ -387,8 +436,19 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     end
 
     def change_a2
-      data = world_data("01_alpha")
-      yield data["phases"].second
-      World.current = World.new([ data, world_data("02_beta") ])
+      change_world { |alpha, _| yield alpha["phases"].second }
+    end
+
+    def change_landmark(key)
+      change_world do |*regions|
+        yield regions.flat_map { it["phases"] }.flat_map { it["landmarks"].to_a }.find { it["key"] == key }
+      end
+    end
+
+    # Entrega o YAML das duas regiões para o teste mudar antes de montar o mundo.
+    def change_world
+      regions = [ world_data("01_alpha"), world_data("02_beta") ]
+      yield(*regions)
+      World.current = World.new(regions)
     end
 end

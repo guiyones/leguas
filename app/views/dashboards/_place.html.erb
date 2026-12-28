@@ -1,0 +1,26 @@
+<%= tag.li class: [ "place", ("place--trip" if place.region.trip?), ("place--goal" if place.goal), ("place--reached" if place.reached), ("place--here" if place.here) ],
+      data: { place: place.name, reached: place.reached }, aria: { current: ("location" if place.here) } do %>
+  <% if place.story.present? %>
+    <details name="place">
+      <summary class="place__line">
+        <%= render "dashboards/place_line", place: place %>
+        <% if place.next_stop %>
+          <span class="place__teaser"><%= first_sentence place.story %></span>
+        <% end %>
+      </summary>
+      <div class="place__details">
+        <p class="place__story"><%= place.story %></p>
+        <% if place.tips.any? %>
+          <dl>
+            <% place.tips.each do |label, tip| %>
+              <dt><%= label %></dt>
+              <dd><%= tip %></dd>
+            <% end %>
+          </dl>
+        <% end %>
+      </div>
+    </details>
+  <% else %>
+    <div class="place__line"><%= render "dashboards/place_line", place: place %></div>
+  <% end %>
+<% end %>

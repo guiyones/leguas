@@ -34,13 +34,16 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-phase=a1][data-status=completed]" do
       assert_select "img[alt=?][src*='art/insignias/a1']", "Insígnia Fase A1"
       assert_select "img[alt=?][src*='art/stamps/a1_mark']", "Carimbo Marco A1"
-      assert_select "*", text: /Marco A1/   # marco alcançado aparece pelo nome
+      assert_select "[data-landmark=a1_mark]", text: /Marco A1.*História do marco A1\./m
+      assert_select "[data-landmark=a1_mark]", text: /ainda não alcançado|km 4/, count: 0
     end
     assert_select "#atual[data-phase=a2][data-status=current]" do
       assert_select "*", text: %r{2 / 20 km no mapa}
       assert_select "img[alt=?][src*='art/avatar/traveler']", "Tião"
-      assert_select "*", text: /km 5 no mapa/       # Marco A2 ainda não alcançado
-      assert_select ".stamp-unknown", text: "?"
+      assert_select "[data-landmark=a2_mark]", text: /Marco ainda não alcançado,\s+Marco A2\s+· km 5 no mapa.*História do marco A2\./m do
+        assert_select ".stamp-unknown", text: "?"
+        assert_select "*", text: /\?\?\?/, count: 0
+      end
       assert_select "img[src*='art/stamps/a2_mark']", count: 0
     end
   end
