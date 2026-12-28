@@ -8,7 +8,7 @@ atualizado: 2026-12-28
 5. [corrigir: ao abrir a Fase, comemoração pendente aparece primeiro; chefe já vencido vai direto para a vitória; painel da etapa 2 segue a mesma regra] "Um chefe apareceu!" só sai depois de salvar uma caminhada (comportamento, média)
 6. [corrigir: na Fase, uma linha "Ainda à sua espera" por chefe de fase anterior não vencido, sem prazo] Chefe não vencido some da Fase quando a fase dele acaba (comportamento, média)
 7. [corrigir: todas as cidades da fase na cena, com nome e km, mesmo antes de alcançar; sai o ponto do chefe] A cena esconde a cidade do fim da fase atrás do ponto do chefe (comportamento, média)
-8. [pendente] "Sua longa sugerida ainda é 10 km" engana em semana de alívio e no chefe de dois dias (comportamento, baixa)
+8. [corrigir: "o sugerido para esta semana é X km", com a soma dos dois dias quando for o caso; atualizar a spec] "Sua longa sugerida ainda é 10 km" engana em semana de alívio e no chefe de dois dias (comportamento, baixa)
 
 Técnicos (corrigidos depois das decisões):
 - Mapa revela o chefe antes da semana dele (média); legenda da sugerida falsa quando vale o piso de 10 km (média).
