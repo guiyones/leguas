@@ -185,7 +185,7 @@ phases:
       - key: borda_da_mata
         name: Borda da Mata
         at_km: 30
-        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo. Até Paraisópolis faltam 80 km de mapa.
+        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo. Até Consolação faltam 59 km de mapa.
       - key: tocos_do_moji
         name: Tocos do Moji
         at_km: 48

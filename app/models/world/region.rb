@@ -65,9 +65,8 @@ class World::Region
       raise World::Invalid, "região #{key}: starts_on precisa ser uma data, veio #{value.inspect}"
     end
 
-    # Uma viagem começa em qualquer dia.
     def validate_weeks_start_on_monday
-      if weeks.any? && !starts_on.monday?
+      unless trip? || starts_on.monday?
         raise World::Invalid, "região #{key}: starts_on #{starts_on} não é segunda-feira"
       end
     end

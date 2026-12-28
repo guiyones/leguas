@@ -261,8 +261,14 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
-  test "starts_on ilegível, ausente ou, com semanas, fora da segunda é inválido" do
-    [ "2030-01-08", "janeiro", nil ].each do |starts_on|
+  test "região com semanas precisa começar na segunda" do
+    error = assert_raises(World::Invalid) { World.new([ alpha_data.merge("starts_on" => "2030-01-08") ]) }
+
+    assert_equal "região alpha: starts_on 2030-01-08 não é segunda-feira", error.message
+  end
+
+  test "starts_on ilegível ou ausente é inválido" do
+    [ "janeiro", nil ].each do |starts_on|
       assert_raises(World::Invalid) { World.new([ alpha_data.merge("starts_on" => starts_on) ]) }
     end
   end

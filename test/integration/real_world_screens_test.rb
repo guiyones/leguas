@@ -75,17 +75,6 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".week-column--trip .sr-only", text: "Viagem, 2/5 a 7/5, 127 km"
   end
 
-  test "no domingo da largada a caminhada já é da viagem, não da semana 17" do
-    travel_to Date.new(2027, 5, 2).noon
-    walk_on @user, 21, on: Date.current
-    journey = User::Journey.new(@user, world: World.current)
-
-    assert_nil journey.current_week
-    assert_equal 21, journey.walked_km(World.current.trip)
-    assert_equal 0, journey.walked_km(World.current.regions.first)
-    assert journey.landmark_reached?(World.current.landmark("paraisopolis"))
-  end
-
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
     travel_to Date.new(2026, 12, 28).noon
     sign_in @user

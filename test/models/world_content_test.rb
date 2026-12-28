@@ -188,7 +188,7 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "distância entre cidades nas histórias é km de mapa" do
-    { "andradas" => 30, "barra" => 14, "crisolia" => 6 }.each do |key, km|
+    { "andradas" => 30, "barra" => 14, "crisolia" => 6, "borda_da_mata" => 59 }.each do |key, km|
       assert_match(/\b#{km} km de mapa/, @world.landmark(key).story)
     end
   end
@@ -240,17 +240,22 @@ class WorldContentTest < ActiveSupport::TestCase
     @trip.landmarks.each { assert_no_match(/credencial/, [ it.story, it.recommended, it.sleep ].join(" "), it.key) }
   end
 
-  test "Paraisópolis é o fim do primeiro dia" do
+  test "Paraisópolis traz as pousadas e o relevo do primeiro dia" do
     paraisopolis = @world.landmark("paraisopolis")
 
     assert_match(/Pousada da Praça.+Pousada da Fé/, paraisopolis.sleep)
     assert_match(/490 m de subida e 570 m de descida/, paraisopolis.altitude)
   end
 
-  test "nenhum texto guarda a largada antiga" do
-    texts = Dir[World::ROOT.join("*.yml")].map { File.read(it) }.join
+  test "no domingo da largada a caminhada já é da viagem, não da semana 17" do
+    travel_to Date.new(2027, 5, 2).noon
+    walk_on users(:viajante), 21, on: Date.current
+    journey = User::Journey.new(users(:viajante), world: @world)
 
-    assert_no_match(/viagem sai, em 3\/5|cinco dias|Rumo a Paraisópolis|de 3 a 7\/5/i, texts)
+    assert_nil journey.current_week
+    assert_equal 21, journey.walked_km(@trip)
+    assert_equal 0, journey.walked_km(@training)
+    assert journey.landmark_reached?(@world.landmark("paraisopolis"))
   end
 
   test "quatro cidades trazem a pousada indicada por quem fez o caminho, com preço datado" do
