@@ -60,6 +60,21 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.strava_connection
   end
 
+  test "conectar com caminhada que dá comemoração passa por ela e volta ao painel" do
+    play_test_world on: "2030-01-10"
+    sign_in :viajante
+    @fake.activities_list = [ activity(11, 8, Date.current - 1) ]   # km 4 no mapa: Marco A1
+
+    get new_strava_connection_url
+    get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)
+    assert_redirected_to celebration_path
+    assert_equal "1 caminhada importada do Strava", flash[:notice]
+
+    celebrate_all @user
+    get celebration_url
+    assert_redirected_to root_path
+  end
+
   test "state errado não conecta" do
     get new_strava_connection_url
     get strava_authorization_url(code: "c", state: "outro", scope: SCOPE)
