@@ -16,8 +16,8 @@ class User::TrainingLogTest < ActiveSupport::TestCase
   test "agrupa por dia" do
     walk_on @user, 2, 5
     walk_on @user, 2, 4.5
-    climb_on @user, 1, 10                         # 10 × 50 × 0,17 = 85 m
-    climb_on @user, 1, 2                          # 17 m
+    climb_on @user, 1, 10
+    climb_on @user, 1, 2
 
     log = User::TrainingLog.new(@user)
 
@@ -27,7 +27,6 @@ class User::TrainingLogTest < ActiveSupport::TestCase
     assert_equal 2, log.walks_on(Date.current - 2).size
     assert_equal [], log.walks_on(Date.current - 1)
     assert_equal 2, log.stair_sessions_on(Date.current - 1).size
-    assert_equal 102, log.climbed_m
   end
 
   test "longest_km é a caminhada mais longa do período, não a soma do dia" do

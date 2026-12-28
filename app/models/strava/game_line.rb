@@ -47,15 +47,15 @@ class Strava::GameLine
     end
 
     def conquests
-      stamps + bosses("boss", "Chefe à vista") + bosses("phase", "Chefe derrotado") + titles
+      stamps + defeated_bosses + titles
     end
 
     def stamps
       achievements("landmark").map { "Carimbo #{it.subject.name}" }
     end
 
-    def bosses(kind, label)
-      achievements(kind).filter_map { "#{label}: #{it.subject.boss.name}" if it.subject.boss? }
+    def defeated_bosses
+      achievements("phase").filter_map { "Chefe derrotado: #{it.subject.boss.name}" if it.subject.boss? }
     end
 
     def titles

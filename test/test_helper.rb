@@ -26,14 +26,12 @@ module ActiveSupport
     end
 
     # O dia vem de days_ago ou de uma data em on: walk_on(user, 2, 5) ou walk_on(user, 5, on: date).
-    def walk_on(user, *days_ago, km, on: nil, load_kg: nil, minutes: nil)
-      walked_on = on || Date.current - days_ago.first
-      user.walks.new(km: km, walked_on: walked_on, load_kg: load_kg, duration_s: (minutes * 60 if minutes)).tap { it.save!(validate: false) }
+    def walk_on(user, days_ago = nil, km, on: nil, load_kg: nil, minutes: nil)
+      user.walks.new(km: km, walked_on: day_from(days_ago, on), load_kg: load_kg, duration_s: (minutes * 60 if minutes)).tap { it.save!(validate: false) }
     end
 
-    def climb_on(user, *days_ago, climbs, on: nil, load_kg: nil)
-      climbed_on = on || Date.current - days_ago.first
-      user.stair_sessions.new(climbs: climbs, climbed_on: climbed_on, load_kg: load_kg).tap { it.save!(validate: false) }
+    def climb_on(user, days_ago = nil, climbs, on: nil, load_kg: nil)
+      user.stair_sessions.new(climbs: climbs, climbed_on: day_from(days_ago, on), load_kg: load_kg).tap { it.save!(validate: false) }
     end
 
     # Caminhadas de no máximo 10 km, uma por dia, terminando em until_days_ago.
@@ -72,6 +70,14 @@ module ActiveSupport
       # (it grabs public instance methods matching /^test_/).
       def test_world
         World.load(Rails.root.join("test/world"))
+      end
+
+      def day_from(days_ago, on)
+        if on.nil? && days_ago.nil?
+          raise ArgumentError, "diga o dia: days_ago antes da quantidade ou on: com a data"
+        end
+
+        on || Date.current - days_ago
       end
 
       def cross_region(user, region)

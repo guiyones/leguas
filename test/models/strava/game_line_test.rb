@@ -26,16 +26,6 @@ class Strava::GameLineTest < ActiveSupport::TestCase
     assert line_for(3, days_ago: 0).end_with?(" · Carimbo Marco A1")
   end
 
-  test "chefe à vista entra na linha da caminhada seguinte" do
-    travel_to Date.new(2030, 1, 20).noon
-    keys_before = @user.journey.achievement_keys
-    travel_to Date.new(2030, 1, 21).noon
-    walk = walk_on(@user, 0, 2)
-
-    line = Strava::GameLine.new(walk:, keys_before:, journey: @user.journey).to_s
-    assert_includes line, "Chefe à vista: Chefe A2"
-  end
-
   test "artigo da região se contrai" do
     { "A Trilha" => "na Trilha", "O Vale" => "no Vale", "As Dunas" => "nas Dunas", "Os Campos" => "nos Campos", "Serra Alta" => "em Serra Alta" }.each do |name, expected|
       assert_equal expected, Strava::GameLine.in_region(name)

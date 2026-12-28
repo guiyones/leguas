@@ -73,6 +73,18 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "certificado sem a data final quando a última fase não tem chefe" do
+    data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+    data["phases"].reverse!            # a A1, sem chefe, fica por último
+    World.current = World.new([ data ])
+    travel_whole_world @user
+
+    get trophies_url
+
+    assert_response :success
+    assert_select "[data-testid=certificate] p", text: "De #{I18n.l(Date.new(2030, 1, 7), format: :short)}"
+  end
+
   test "menu leva aos troféus" do
     get root_url
 

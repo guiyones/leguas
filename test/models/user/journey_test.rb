@@ -235,6 +235,33 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal "b2", journey.current_phase.key     # todas concluídas: fica na última
   end
 
+  test "região só de fases sem chefe e sem semanas avança por km" do
+    @world = world_of_plain_phases(24, 20, 14)
+    on "2030-01-10"
+    assert_equal "p1", journey.current_phase.key
+    assert_nil journey.current_week
+    assert_equal [ "landmark:p1_end", 24 ], [ journey.next_milestone.key, journey.km_to_next ]
+
+    walk "2030-01-07", 23
+    assert_equal "p1", journey.current_phase.key
+    assert_equal 23, journey.km_in_phase
+
+    walk "2030-01-08", 6
+    assert_equal 29, journey.position_km
+    assert_equal "p2", journey.current_phase.key
+    assert_equal 5, journey.km_in_phase
+    assert_equal [ "landmark:p2_end", 15 ], [ journey.next_milestone.key, journey.km_to_next ]
+    assert_equal %i[ completed current upcoming ], @world.phases.map { journey.phase_status(it) }
+    assert_equal %w[ landmark:p1_end phase:p1 ], journey.reached_milestones.map(&:key)
+
+    walk "2030-01-09", 40
+    assert journey.finished?
+    assert_equal 58, journey.position_km
+    assert_equal "p3", journey.current_phase.key
+    assert_nil journey.next_milestone
+    assert_nil journey.km_to_next
+  end
+
   test "depois da última semana current_week é nil" do
     on "2030-02-10"
 
@@ -387,6 +414,15 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     def done(week, kind)
       journey.week_progress(week).done(week.challenges.find { it.kind == kind })
+    end
+
+    # A forma da segunda região real: cada fase termina no marco da cidade de chegada.
+    def world_of_plain_phases(*kms)
+      phases = kms.map.with_index(1) do |km, number|
+        { "key" => "p#{number}", "name" => "P#{number}", "km" => km,
+          "landmarks" => [ { "key" => "p#{number}_end", "name" => "Fim #{number}", "at_km" => km, "story" => "x" } ] }
+      end
+      World.new([ { "key" => "plain", "name" => "Plana", "starts_on" => "2030-01-07", "phases" => phases } ])
     end
 
     def world_with_long_walk(km)

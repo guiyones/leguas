@@ -43,7 +43,7 @@ class User::Journey
   end
 
   def current_week
-    started? ? world.week_on(Date.current) : world.regions.flat_map(&:weeks).first
+    started? ? world.week_on(Date.current) : weeks.first
   end
 
   # The traveler leaves the map only when the whole world is done.

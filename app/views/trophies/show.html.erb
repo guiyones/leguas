@@ -30,7 +30,9 @@
     <%= stat @journey.total_km, unit: "km" %>
     <p class="caption mt-1">
       De <%= trophy_short_date @journey.dates.first %>
-      a <%= trophy_short_date @journey.boss_defeated_on(@phases.last) %>
+      <% if last_defeat_on = @journey.boss_defeated_on(@phases.last) %>
+        a <%= trophy_short_date last_defeat_on %>
+      <% end %>
     </p>
   </section>
 <% else %>
