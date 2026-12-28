@@ -52,7 +52,7 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     get journal_url
 
     assert_select ".stamp-unknown", 2
-    assert_select "*", text: /km 5\b/                # Marco A2, na fase de hoje
+    assert_select "*", text: /km 5 no mapa/          # Marco A2, na fase de hoje
     assert_select "*", text: /fase 2\b/              # Marco B2, fase por vir
     assert_no_match "Marco A2", response.body
     assert_no_match "Marco B2", response.body
@@ -64,8 +64,8 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
     get journal_url
 
     assert_select ".stamp-unknown", 3
-    assert_select "*", text: /km 4\b/
-    assert_select "*", text: /km 5\b/
+    assert_select "*", text: /km 4 no mapa/
+    assert_select "*", text: /km 5 no mapa/
   end
 
   test "título da página" do

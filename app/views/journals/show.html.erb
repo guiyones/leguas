@@ -31,7 +31,7 @@
           <span class="stamp-unknown stamp-unknown--large" aria-hidden="true">?</span>
           <span class="caption text-xs text-center">
             <span class="sr-only">Marco ainda não alcançado,</span>
-            <%= @journey.phase_status(phase) == :upcoming ? "fase #{phase.number}" : "km #{number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true}" %>
+            <%= @journey.phase_status(phase) == :upcoming ? "fase #{phase.number}" : "km #{number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true} no mapa" %>
           </span>
         </li>
       <% end %>

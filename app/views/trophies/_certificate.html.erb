@@ -6,8 +6,8 @@
   <%= stat journey.walked_km(region), unit: "km" %>
   <p class="caption mt-1">
     De <%= trophy_short_date journey.region_begun_on(region) %>
-    <% if completed_on = journey.region_completed_on(region) %>
-      a <%= trophy_short_date completed_on %>
+    <% if region.ends_on&.past? %>
+      a <%= trophy_short_date region.ends_on %>
     <% end %>
   </p>
 </div>

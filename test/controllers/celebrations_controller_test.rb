@@ -80,6 +80,29 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "*", text: /A próxima região te espera: Região Beta/
   end
 
+  test "região completa conta os km e o XP de verdade, não os do mapa" do
+    walk_on @user, 5, on: Date.new(2030, 1, 2)    # antes do começo do jogo
+    walk_on @user, 1, 60
+    walk_on @user, 0, 12
+    celebrate_all except: "region:alpha"
+
+    get celebration_url
+
+    assert_select "dd", text: "72 km"             # 30 km no mapa
+    assert_select "dd", text: "1620"              # 720 dos km + 900 dos marcos, fases e região
+  end
+
+  test "XP da região não conta marco que ficou para trás" do
+    walk_on @user, 1, 12                          # derruba o Chefe A2 no km 4 do mapa
+    World.current = world_without_a1
+    celebrate_all except: "region:alpha"
+
+    get celebration_url
+
+    assert_select "dd", text: "12 km"
+    assert_select "dd", text: "870"               # 120 dos km + 250 da fase + 500 da região
+  end
+
   test "última região completa é o fim do mundo conhecido" do
     travel_whole_world @user
     celebrate_all except: "region:beta"
@@ -88,7 +111,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", text: /NÍVEL COMPLETO/
     assert_select "*", text: /Região Beta/
-    assert_select "*", text: /70 km/
+    assert_select "*", text: "80 km"
     assert_select "img[alt=?][src*='art/insignias/b2']", "Fase B2"
     assert_select "*", text: /fim do mundo conhecido/
     assert_select "*", text: /completou o mundo inteiro/, count: 0
@@ -122,6 +145,14 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # Só a A2, com o marco dela no km 15 do mapa: 12 km andados não chegam lá.
+    def world_without_a1
+      data = YAML.load_file(Rails.root.join("test/world/01_alpha.yml"), permitted_classes: [ Date ])
+      data["phases"].shift
+      data["phases"].first["landmarks"].first["at_km"] = 15
+      World.new([ data ])
+    end
+
     def celebrate_all(except: nil)
       @user.reload.pending_celebration_keys.excluding(except).each { @user.celebrate(it) }
     end

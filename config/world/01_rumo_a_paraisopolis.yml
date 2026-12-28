@@ -77,7 +77,7 @@ phases:
       - long_walk: 14,5 km, e 6 km no dia seguinte
         short_walks: 3 de 45 min
         load: 4–5 kg
-        note: Primeiro fim de semana duplo. Carnaval na terça, 9/2.
+        note: Primeiro fim de semana duplo. Mantenha a descida semanal. Carnaval na terça, 9/2.
         challenges:
           long_walk: { km: 14.5 }
           next_day_walk: { km: 6 }
@@ -110,7 +110,7 @@ phases:
       - key: serra_dos_lima
         name: Serra dos Lima
         at_km: 16
-        story: O trecho de serra que vem 16 km depois de Andradas.
+        story: Fica 16 km depois de Andradas.
       - key: barra
         name: Barra
         at_km: 22
@@ -152,7 +152,7 @@ phases:
       - long_walk: 21 km, e 12 km no dia seguinte
         short_walks: 3 de 45 min
         load: 6–7 kg
-        note: Leve os bastões na longa e teste o lanche da viagem.
+        note: Mantenha a descida semanal, leve os bastões na longa e teste o lanche da viagem.
         challenges:
           long_walk: { km: 21 }
           next_day_walk: { km: 12 }
@@ -199,7 +199,7 @@ phases:
       - long_walk: 23 km, e 15 km no dia seguinte
         short_walks: 3 de 45 min
         load: peso real
-        note: Na longa, busque 600 m de subida e anote seu ritmo nela.
+        note: Na longa, busque 600 m de subida e anote seu ritmo na subida.
         challenges:
           long_walk: { km: 23 }
           next_day_walk: { km: 15 }

@@ -1,4 +1,5 @@
 <% region = achievement.subject %>
+<% journey = Current.user.journey %>
 <h1 class="celebration__kicker text-gold">NÍVEL COMPLETO!</h1>
 <h2 class="celebration__name"><%= region.name %></h2>
 <div class="celebration__art flex flex-wrap justify-center gap-2">
@@ -7,9 +8,9 @@
   <% end %>
 </div>
 <dl class="grid grid-cols-3 gap-2 w-full text-sm">
-  <div class="panel"><dt class="caption">Distância</dt><dd class="font-display text-gold text-lg"><%= region.km.to_i %> km</dd></div>
+  <div class="panel"><dt class="caption">Distância</dt><dd class="font-display text-gold text-lg"><%= format_km journey.walked_km(region) %></dd></div>
   <div class="panel"><dt class="caption">Fases</dt><dd class="font-display text-gold text-lg"><%= region.phases.size %></dd></div>
-  <div class="panel"><dt class="caption">XP</dt><dd class="font-display text-gold text-lg"><%= region.xp %></dd></div>
+  <div class="panel"><dt class="caption">XP</dt><dd class="font-display text-gold text-lg"><%= journey.region_xp(region) %></dd></div>
 </dl>
 <% if next_region = region.next %>
   <p>A próxima região te espera: <strong><%= next_region.name %></strong>.</p>

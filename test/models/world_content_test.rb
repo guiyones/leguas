@@ -67,6 +67,12 @@ class WorldContentTest < ActiveSupport::TestCase
     end
   end
 
+  test "a descida semanal aparece nos lembretes das semanas 5 a 7 e 11" do
+    notes = @training.weeks.map(&:note)
+
+    assert_equal [ 5, 6, 7, 11 ], notes.each_index.select { notes[it].match?(/descida/i) }.map(&:next)
+  end
+
   test "mapa da região 1 tem 184 km e fases em 32, 74, 122 e 184" do
     assert_equal 184, @training.km
     assert_equal [ 32, 74, 122, 184 ], @training.phases.map(&:end_km)

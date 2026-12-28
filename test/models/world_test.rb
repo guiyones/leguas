@@ -37,11 +37,9 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal expected, @world.milestones.map { [ it.key, it.at_km, it.xp ] }
   end
 
-  test "região conhece a próxima e o xp total dela" do
+  test "região conhece a próxima" do
     assert_equal @world.region("beta"), @world.region("alpha").next
     assert_nil @world.region("beta").next
-    assert_equal 600 + 25 + 100 + 25 + 250 + 500, @world.region("alpha").xp   # 60 km planejados
-    assert_equal 700 + 250 + 25 + 250 + 500, @world.region("beta").xp         # sem planejado, os 70 do mapa
   end
 
   test "marco fora da fase é inválido" do

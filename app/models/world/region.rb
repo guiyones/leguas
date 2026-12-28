@@ -33,11 +33,6 @@ class World::Region
     phases.flat_map(&:milestones) + [ World::Milestone.new(key: "region:#{key}", kind: :region, at_km: end_km, xp: XP, subject: self) ]
   end
 
-  # O XP é por km caminhado, não por km de mapa.
-  def xp
-    ((planned_km || km) * User::Journey::XP_PER_KM).floor + milestones.sum(&:xp)
-  end
-
   private
     def build_phases(phases_data)
       phase_start = start_km

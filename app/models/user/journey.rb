@@ -30,7 +30,12 @@ class User::Journey
 
   # Real km, walked in the region's dates.
   def walked_km(region)
-    km_on(dates.select { it.between?(region.starts_on, region.ends_on || it) })
+    km_on(dates_in(region))
+  end
+
+  # What the region gave: its km and the milestones reached in it.
+  def region_xp(region)
+    (walked_km(region) * XP_PER_KM).floor + region.milestones.select { reached?(it) }.sum(&:xp)
   end
 
   # When a region starts the traveler is at its beginning, having finished the one before or not.
@@ -117,15 +122,9 @@ class User::Journey
 
   def region_completed?(region) = region.phases.all? { phase_completed?(it) }
 
-  # Bosses may fall after the region's dates, so the first day has no upper limit.
+  # Bosses may fall after the region's dates, with nothing walked in them.
   def region_begun_on(region)
-    dates.find { it >= region.starts_on }
-  end
-
-  # Nil when a phase has no boss: only bosses leave a date.
-  def region_completed_on(region)
-    defeats = region.phases.map { boss_defeated_on(it) }
-    defeats.max if defeats.all?
+    dates_in(region).first || region.starts_on
   end
 
   def region_status(region)
@@ -202,6 +201,8 @@ class User::Journey
         end
       end
     end
+
+    def dates_in(region) = dates.select { it.between?(region.starts_on, region.ends_on || it) }
 
     def km_on(dates) = dates.sum(BigDecimal(0)) { @log.km_on(it) }
 
