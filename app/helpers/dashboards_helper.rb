@@ -43,12 +43,6 @@ module DashboardsHelper
     safe_join parts.map { tag.span(it, class: "whitespace-nowrap") }, " · "
   end
 
-  # "58 min" ou "1h05"
-  def short_duration(seconds)
-    hours, minutes = (seconds / 60).divmod(60)
-    hours.zero? ? "#{minutes} min" : format("%dh%02d", hours, minutes)
-  end
-
   # A lista do mapa: a partida, quando a região a nomeia, e os marcos.
   def map_places(journey)
     current = journey.current_landmark

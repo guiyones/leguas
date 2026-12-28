@@ -15,4 +15,10 @@ module WorkoutHelper
   def duration_text(duration_s)
     Walk.format_duration(duration_s)
   end
+
+  # "58 min" ou "1h05"
+  def short_duration(seconds)
+    hours, minutes = (seconds / 60).divmod(60)
+    hours.zero? ? "#{minutes} min" : format("%dh%02d", hours, minutes)
+  end
 end
