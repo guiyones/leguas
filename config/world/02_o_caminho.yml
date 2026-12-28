@@ -1,11 +1,29 @@
-# A viagem: de 3 a 7/5/2027, um dia por fase, cada km caminhado é um km no mapa.
+# A viagem: de 2 a 7/5/2027, um dia por fase, cada km caminhado é um km no mapa.
 # Os chefes entram na etapa da viagem. Fontes das histórias e das dicas em docs/fontes-do-mundo.md.
 key: o_caminho
 name: O Caminho
-inspired_by: Caminho da Fé, de Paraisópolis a Aparecida
+inspired_by: Caminho da Fé, de Consolação a Aparecida
 trophy_name: Santuário de Aparecida
-starts_on: 2027-05-03
+starts_on: 2027-05-02
 phases:
+  - key: dia_paraisopolis
+    name: Dia de Paraisópolis
+    focus: Domingo, 2/5, o primeiro dia, por estrada rural
+    inspired_by: Consolação → Paraisópolis
+    km: 21
+    rarity: rare
+    symbol: cata-vento no alto de um morro
+    insignia_name: Primeiro Dia a Pé
+    landmarks:
+      - key: paraisopolis
+        name: Paraisópolis
+        at_km: 21
+        story: A “terra do vento” é a cidade natal do escultor Amílcar de Castro. Uma obra dele, de ferro dobrado, fica na praça Coronel José Vieira.
+        recommended: "Pousada Verissimu's: R$ 90 a R$ 120 por pessoa, em nov/2026."
+        sleep: "Pousada da Praça (R$ 150 a R$ 200, com café) ou Pousada da Fé (a partir de R$ 150), por pessoa, em nov/2026."
+        support: "Há pousadas rurais até uns 8 km da saída, um café no bairro Pedra Branca, a uns 10 km, e dois apoios no Machadão, a uns 16 km. É domingo: confirme antes se abrem."
+        altitude: 490 m de subida e 570 m de descida no dia.
+
   - key: dia_luminosa
     name: Dia de Luminosa
     focus: Segunda, 3/5, sobe e desce por estrada de terra
@@ -84,12 +102,12 @@ phases:
     km: 20
     rarity: legendary
     symbol: a Basílica de Aparecida ao meio-dia
-    insignia_name: Cinco Dias a Pé
+    insignia_name: Seis Dias a Pé
     landmarks:
       - key: aparecida
         name: Aparecida
         at_km: 20
-        story: Em 1717, três pescadores tiraram do rio Paraíba do Sul o corpo de uma imagem e, no lance seguinte da rede, a cabeça. Ela está no Santuário Nacional, onde terminam os seus cinco dias a pé.
+        story: Em 1717, três pescadores tiraram do rio Paraíba do Sul o corpo de uma imagem e, no lance seguinte da rede, a cabeça. Ela está no Santuário Nacional, onde terminam os seus seis dias a pé.
         sleep: "Libertador Hotel, Pousada São Benedito ou Hostel Utopía: R$ 49 a R$ 160 por pessoa, em nov/2026. É fim de semana do Dia das Mães: reserve o quanto antes e confirme o preço de sexta."
         support: "Não há trecho longo sem apoio: há bares e áreas de descanso entre Pedrinhas, Potim e Aparecida. Leve água, porque a sexta no vale é quente."
         altitude: 580 m. Cerca de 80 m de subida e 180 m de descida no dia.

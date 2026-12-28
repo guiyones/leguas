@@ -5,29 +5,30 @@ class WorldContentTest < ActiveSupport::TestCase
 
   setup do
     @world = World.load(World::ROOT)
-    @training = @world.region("rumo_a_paraisopolis")
+    @training = @world.region("rumo_a_consolacao")
     @trip = @world.region("o_caminho")
   end
 
   test "só o treino e a viagem entram no jogo; standby fica de fora" do
-    assert_equal %w[ rumo_a_paraisopolis o_caminho ], @world.regions.map(&:key)
+    assert_equal %w[ rumo_a_consolacao o_caminho ], @world.regions.map(&:key)
     assert World::ROOT.join("standby/04_vento_austral.yml").exist?
   end
 
-  test "região 1 tem 17 semanas de 4/1 a 2/5/2027" do
+  test "região 1 tem 17 semanas de 4/1 a 1/5/2027, véspera da largada" do
     assert_equal 17, @training.weeks.size
     assert_equal Date.new(2027, 1, 4), @training.weeks.first.starts_on
-    assert_equal Date.new(2027, 5, 2), @training.weeks.last.ends_on
+    assert_equal Date.new(2027, 5, 1), @training.weeks.last.ends_on
     assert_equal [ 4, 4, 4, 5 ], @training.phases.map { it.weeks.size }
   end
 
   test "o treino parte de Águas da Prata, e a viagem de onde o treino termina" do
     assert_equal "Águas da Prata", @training.start_name
     assert_nil @trip.start_name
+    assert_equal "consolacao", @training.landmarks.last.key
   end
 
-  test "a viagem tem um dia por fase, de 3 a 7/5" do
-    assert_equal (Date.new(2027, 5, 3)..Date.new(2027, 5, 7)).to_a, @trip.phases.map(&:trip_day)
+  test "a viagem tem um dia por fase, de 2 a 7/5" do
+    assert_equal (Date.new(2027, 5, 2)..Date.new(2027, 5, 7)).to_a, @trip.phases.map(&:trip_day)
   end
 
   test "longas do plano" do
@@ -87,13 +88,13 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal [ 5, 6, 7, 11 ], notes.each_index.select { notes[it].match?(/descida/i) }.map(&:next)
   end
 
-  test "mapa da região 1 tem 182 km e fases em 30, 72, 120 e 182" do
-    assert_equal 182, @training.km
-    assert_equal [ 30, 72, 120, 182 ], @training.phases.map(&:end_km)
+  test "mapa da região 1 tem 161 km e fases em 30, 72, 120 e 161" do
+    assert_equal 161, @training.km
+    assert_equal [ 30, 72, 120, 161 ], @training.phases.map(&:end_km)
     assert_equal 520, @training.planned_km
   end
 
-  test "quem cumpre o plano a 5 km/h chega a Paraisópolis" do
+  test "quem cumpre o plano a 5 km/h chega a Consolação" do
     plan_km = @training.weeks.sum do |week|
       walks = challenge(week, :walks)
       long_km, next_day_km = %i[ long_walk next_day_walk ].map { challenge(week, it)&.km || 0 }
@@ -106,7 +107,7 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "marcos da região 1 na ordem do ramal" do
     expected = { "andradas" => 30, "serra_dos_lima" => 46, "barra" => 52, "crisolia" => 66, "ouro_fino" => 72,
-      "inconfidentes" => 82, "borda_da_mata" => 102, "tocos_do_moji" => 120, "estiva" => 142, "consolacao" => 161, "paraisopolis" => 182 }
+      "inconfidentes" => 82, "borda_da_mata" => 102, "tocos_do_moji" => 120, "estiva" => 142, "consolacao" => 161 }
 
     assert_equal expected, @training.landmarks.to_h { [ it.key, it.world_km ] }
   end
@@ -120,17 +121,17 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal [ nil, 2, 2, 2 ], bosses.map(&:days)
   end
 
-  test "região 2 começa em 3/5/2027 com 5 fases somando 106 km" do
-    assert_equal Date.new(2027, 5, 3), @trip.starts_on
-    assert_equal [ 24, 20, 14, 28, 20 ], @trip.phases.map(&:km)
-    assert_equal 106, @trip.km
+  test "região 2 começa em 2/5/2027 com 6 fases somando 127 km" do
+    assert_equal Date.new(2027, 5, 2), @trip.starts_on
+    assert_equal [ 21, 24, 20, 14, 28, 20 ], @trip.phases.map(&:km)
+    assert_equal 127, @trip.km
     assert_equal 10, @trip.map_km(10)
     assert_empty @trip.weeks
     assert @trip.phases.none?(&:boss?)
   end
 
   test "cada dia da viagem termina no marco da cidade de chegada" do
-    assert_equal %w[ luminosa campista campos_do_jordao pedrinhas aparecida ], @trip.phases.map { it.landmarks.sole.key }
+    assert_equal %w[ paraisopolis luminosa campista campos_do_jordao pedrinhas aparecida ], @trip.phases.map { it.landmarks.sole.key }
     @trip.phases.each { assert_equal it.km, it.landmarks.sole.at_km }
   end
 
@@ -187,7 +188,7 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "distância entre cidades nas histórias é km de mapa" do
-    { "andradas" => 30, "barra" => 14, "crisolia" => 6, "consolacao" => 21 }.each do |key, km|
+    { "andradas" => 30, "barra" => 14, "crisolia" => 6 }.each do |key, km|
       assert_match(/\b#{km} km de mapa/, @world.landmark(key).story)
     end
   end
@@ -198,7 +199,7 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_no_match(/daí o nome/, @world.landmark("borda_da_mata").story)
   end
 
-  test "Águas da Prata tem história; a viagem parte de Paraisópolis, que já tem a dela" do
+  test "Águas da Prata tem história; a viagem parte de Consolação, que já tem a dela" do
     assert_short_text @training.start_story, "história da partida", max: 280
     assert_nil @trip.start_story
   end
@@ -225,14 +226,31 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_match(/quase 16 km sem nada/, @world.landmark("pedrinhas").support)
   end
 
-  test "no treino, só Paraisópolis tem dica: onde dormir na véspera da largada" do
-    paraisopolis, *others = @training.landmarks.reverse
+  test "no treino, só Consolação tem dica: onde dormir na véspera da largada" do
+    consolacao, *others = @training.landmarks.reverse
 
-    assert_short_text paraisopolis.sleep, "sleep de paraisopolis", max: 200
-    assert_match(%r{\ANoite de domingo, 2/5: Pousada Verissimu's}, paraisopolis.recommended)
-    assert_match(%r{Praça \(R\$ 150 a R\$ 200, com café\) ou Pousada da Fé \(a partir de R\$ 150\).+em nov/2026}, paraisopolis.sleep)
-    assert_equal [ nil, nil ], [ paraisopolis.support, paraisopolis.altitude ]
+    assert_short_text consolacao.sleep, "sleep de consolacao", max: 200
+    assert_match(%r{\ANoite de sábado, 1/5: Pousada Dona Elza .+em dez/2026}, consolacao.sleep)
+    assert_equal [ nil, nil ], [ consolacao.support, consolacao.altitude ]
     others.each { assert_equal [ nil, nil, nil ], [ it.sleep, it.support, it.altitude ], it.key }
+  end
+
+  test "a credencial se tira em Consolação, de onde a viagem sai" do
+    assert_match(%r{credencial.+Santo Sabor.+2/5}, @world.landmark("consolacao").story)
+    @trip.landmarks.each { assert_no_match(/credencial/, [ it.story, it.recommended, it.sleep ].join(" "), it.key) }
+  end
+
+  test "Paraisópolis é o fim do primeiro dia" do
+    paraisopolis = @world.landmark("paraisopolis")
+
+    assert_match(/Pousada da Praça.+Pousada da Fé/, paraisopolis.sleep)
+    assert_match(/490 m de subida e 570 m de descida/, paraisopolis.altitude)
+  end
+
+  test "nenhum texto guarda a largada antiga" do
+    texts = Dir[World::ROOT.join("*.yml")].map { File.read(it) }.join
+
+    assert_no_match(/viagem sai, em 3\/5|cinco dias|Rumo a Paraisópolis|de 3 a 7\/5/i, texts)
   end
 
   test "quatro cidades trazem a pousada indicada por quem fez o caminho, com preço datado" do

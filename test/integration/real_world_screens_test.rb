@@ -3,7 +3,7 @@ require "test_helper"
 # As telas com o conteúdo de verdade, nas datas que importam: antes do começo, no
 # treino, na viagem e depois dela.
 class RealWorldScreensTest < ActionDispatch::IntegrationTest
-  DATES = [ "2026-12-28", "2027-01-20", "2027-05-05", "2027-06-01" ].freeze
+  DATES = [ "2026-12-28", "2027-01-20", "2027-05-01", "2027-05-02", "2027-05-05", "2027-06-01" ].freeze
   SCREENS = %i[ dashboard phase map journal trophies menu walks ].freeze
 
   setup { @user = users(:viajante) }
@@ -32,7 +32,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     get trophies_url
     assert_select "[data-testid=certificate]", 2
-    assert_select "[data-insignia]", 9
+    assert_select "[data-insignia]", 10
   end
 
   test "toda comemoração do mundo abre" do
@@ -56,8 +56,34 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
     assert_select "[data-place=Andradas] .place__teaser", text: "Andradas já é Minas Gerais, a 30 km de mapa de Águas da Prata."
     assert_select "[data-place=Luminosa] dd", text: /Casa da Família/
-    assert_select "[data-place=Paraisópolis] dd", text: /Noite de domingo/
-    assert_select "[data-testid=map] dl", 6
+    assert_select "[data-place=Paraisópolis] dd", text: /Verissimu's/
+    assert_select "[data-place=Consolação] dd", text: /Noite de sábado/
+    assert_select "[data-testid=map] dl", 7
+  end
+
+  test "o painel conta para a largada em Consolação e mostra a viagem de seis dias" do
+    travel_to Date.new(2027, 1, 6).noon
+    sign_in @user
+    celebrate_all @user
+
+    get root_url
+
+    assert_select "[data-testid=departure]", text: /largada · dom 2\/5/
+    assert_select "[data-place=Consolação] .place__notes", text: "chegada na semana 17, largada em 2/5"
+    assert_select "[data-place=Paraisópolis] .place__notes", text: "dom 2/5, 21 km"
+    assert_select "[data-place=Luminosa] .place__notes", text: "seg 3/5, 24 km"
+    assert_select ".week-column--trip .sr-only", text: "Viagem, 2/5 a 7/5, 127 km"
+  end
+
+  test "no domingo da largada a caminhada já é da viagem, não da semana 17" do
+    travel_to Date.new(2027, 5, 2).noon
+    walk_on @user, 21, on: Date.current
+    journey = User::Journey.new(@user, world: World.current)
+
+    assert_nil journey.current_week
+    assert_equal 21, journey.walked_km(World.current.trip)
+    assert_equal 0, journey.walked_km(World.current.regions.first)
+    assert journey.landmark_reached?(World.current.landmark("paraisopolis"))
   end
 
   test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do

@@ -6,7 +6,7 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 
 | Trecho | Fato | Link |
 |---|---|---|
-| Águas da Prata a Paraisópolis | 182 km: 30, 16, 6, 14, 6, 10, 20, 18, 22, 19 e 21. A planilha escreve 5,5 + 8,5 km da Barra a Crisólia, passando pelo Taguá. | [AACF, Planilha 15, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-15-Ramal-Principal-Aguas-da-Prata-Edicao-19.3.pdf) |
+| Águas da Prata a Consolação, e Consolação a Paraisópolis | 161 km (30, 16, 6, 14, 6, 10, 20, 18, 22 e 19) e 21 km. A planilha escreve 5,5 + 8,5 km da Barra a Crisólia, passando pelo Taguá. | [AACF, Planilha 15, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-15-Ramal-Principal-Aguas-da-Prata-Edicao-19.3.pdf) |
 | Serra dos Lima a Barra (6 km) e Ouro Fino a Inconfidentes (10 km) | A Planilha 15 não escreve estes dois trechos; eles vêm do desenho do ramal. | [AACF, desenho do ramal principal](https://caminhodafe.com.br/ptbr/wp-content/uploads/2017/02/planilha-Ramal-Principal_page-0001.jpg) |
 | Águas da Prata a Andradas | O desenho, mais antigo, diz 32 km. O jogo usa os 30 da planilha. | [AACF, desenho do ramal principal](https://caminhodafe.com.br/ptbr/wp-content/uploads/2017/02/planilha-Ramal-Principal_page-0001.jpg) |
 | Paraisópolis a Campos do Jordão | A planilha dá 25, 21 e 14 km. O jogo usa 24, 20 e 14, o menor da faixa do relatório da viagem. | [AACF, Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf) |
@@ -33,7 +33,7 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 | Estiva | Terra do Morango | [Estado de Minas](https://www.em.com.br/emfoco/2026/09/28/cidade-mineira-a-965-metros-de-altitude-virou-terra-do-morango-apos-iniciar-o-cultivo-em-1963/) |
 | Consolação | A fábrica de polvilho na entrada e a mandioca secando dos dois lados da estrada (página sem data) | [AACF, Consolação](https://caminhodafe.com.br/ptbr/package/consolacao-mg/) |
 | Paraisópolis | “Terra do vento”; Amílcar de Castro nasceu lá; a obra na praça Coronel José Vieira | [Prefeitura, cartilha do patrimônio](https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2025/09/Cartilha-Ed-Patrimonial-PNAB.pdf) |
-| Paraisópolis | Pontos de emissão da credencial | [AACF, Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf) |
+| Consolação | A credencial no Santo Sabor, ao lado do portal da entrada (a página não dá horário) | [AACF, Credenciais](https://caminhodafe.com.br/ptbr/credenciais-2/) e [Planilha 15, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-15-Ramal-Principal-Aguas-da-Prata-Edicao-19.3.pdf) |
 | Luminosa | Agricultores familiares que plantam banana | [IFSULDEMINAS, trabalho de Dario Ramos](https://portal.ifs.ifsuldeminas.edu.br/arquivos/paginas/menu_institucional/departamentos/Biblioteca/tcc/Dario_Carvalho_Ramos.pdf) |
 | Luminosa | Canta Galo fica em São Bento do Sapucaí/SP, e Luminosa em Brazópolis/MG | [AACF, Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf) |
 | Campista | 1.820 m, o ponto mais alto do perfil | [AACF, perfil altimétrico](https://caminhodafe.com.br/ptbr/wp-content/uploads/2018/03/altimetria.jpg) |
@@ -48,4 +48,6 @@ De onde vêm os km e os fatos das histórias em `config/world/`. Páginas aberta
 
 `recommended` é a pousada em que ficou quem já fez esse trajeto (indicação recebida em 2026-12-28); preço, km e o que inclui vêm da mesma Planilha 21. A Panorâmica fica no km 102, a 33 km de Paraisópolis (km 135) e a 13 km de Campista (km 89).
 
-`sleep`, `support` e `altitude` dos marcos da região 2, e o `sleep` de Paraisópolis, vêm do relatório da viagem (preços de nov/2026) e dos marcos de km da [Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf).
+O `sleep` de Consolação (preços de dez/2026) e o `support` de Paraisópolis vêm da Planilha 15: Consolação no km 156, pousadas rurais do 152 ao 148, café na Pedra Branca no 146, apoios no Machadão no 140. O relevo do primeiro dia é de uma trilha de GPS no Komoot (21,4 km, +490 m, −570 m, julho de 2025).
+
+Os outros `sleep`, `support` e `altitude` dos marcos da região 2 vêm do relatório da viagem (preços de nov/2026) e dos marcos de km da [Planilha 21, edição 19.3](https://caminhodafe.com.br/ptbr/wp-content/uploads/2026/12/Planilha-21-Ramal-Paraisopolis-Edicao-19.3-1.pdf).

@@ -1,15 +1,15 @@
-# O treino: 17 semanas, de 4/1 a 2/5/2027, sobre o mapa do ramal de Águas da Prata a
-# Paraisópolis. Os números cobrados ficam em challenges; o resto é texto para a tela.
+# O treino: 17 semanas, de 4/1 a 1/5/2027, sobre o mapa do ramal de Águas da Prata a
+# Consolação. Os números cobrados ficam em challenges; o resto é texto para a tela.
 # Km entre as cidades: Planilha 15 da AACF, edição 19.3. Fontes dos km e das histórias em
 # docs/fontes-do-mundo.md.
-key: rumo_a_paraisopolis
-name: Rumo a Paraisópolis
-inspired_by: Caminho da Fé, de Águas da Prata a Paraisópolis
-trophy_name: Chegada a Paraisópolis
+key: rumo_a_consolacao
+name: Rumo a Consolação
+inspired_by: Caminho da Fé, de Águas da Prata a Consolação
+trophy_name: Chegada a Consolação
 start_name: Águas da Prata
 start_story: Em 1876, um caçador notou que os bichos preferiam beber numa nascente do Ribeirão da Prata. Provou a água, gostou, e a fama das fontes fez nascer a estância. O Caminho da Fé foi inaugurado aqui, em 2003.
 starts_on: 2027-01-04
-# O plano a 5 km/h soma 524 km; 520 dá folga para chegar a Paraisópolis cumprindo só ele.
+# O plano a 5 km/h soma 524 km; 520 dá folga para chegar a Consolação cumprindo só ele.
 planned_km: 520
 phases:
   - key: ate_andradas
@@ -191,11 +191,11 @@ phases:
         at_km: 48
         story: Cidade cercada de montanhas de até 1.600 m. É a primeira banhada pelo rio Moji-Guaçu, bem perto da nascente. Nas roças em volta se plantam café, morango e batata.
 
-  - key: ate_paraisopolis
-    name: Até Paraisópolis
+  - key: ate_consolacao
+    name: Até Consolação
     focus: Subidas longas, ensaio geral e redução
-    inspired_by: Tocos do Moji → Paraisópolis
-    km: 62
+    inspired_by: Tocos do Moji → Consolação
+    km: 41
     rarity: rare
     symbol: mochila pronta na porta, com a serra ao fundo
     insignia_name: Ensaio Cumprido
@@ -237,7 +237,7 @@ phases:
         short_walks: 2 de 30 min
         load: metade do peso
         light: true
-        note: Longa leve na segunda, 26/4. Descanse no sábado, 1/5; domingo é dia de viagem.
+        note: Longa leve na segunda, 26/4. Descanse na sexta, 30/4. No sábado você viaja, e no domingo começa a andar.
         challenges:
           long_walk: { km: 10 }
           walks: { count: 2, min_minutes: 30 }
@@ -257,10 +257,5 @@ phases:
       - key: consolacao
         name: Consolação
         at_km: 41
-        story: O guia do Caminho conta que, na entrada da cidade, há uma fábrica de polvilho, com a mandioca secando dos dois lados da estrada. É a última cidade antes de Paraisópolis, a 21 km de mapa.
-      - key: paraisopolis
-        name: Paraisópolis
-        at_km: 62
-        story: A “terra do vento” é a cidade natal do escultor Amílcar de Castro. Uma obra dele, de ferro dobrado, fica na praça Coronel José Vieira. É aqui que se tira a credencial, e daqui a viagem sai, em 3/5.
-        recommended: "Noite de domingo, 2/5: Pousada Verissimu's, R$ 90 a R$ 120 por pessoa, em nov/2026. Emite a credencial."
-        sleep: "Pousada da Praça (R$ 150 a R$ 200, com café) ou Pousada da Fé (a partir de R$ 150), por pessoa, em nov/2026. As duas também emitem a credencial."
+        story: O guia do Caminho conta que, na entrada da cidade, há uma fábrica de polvilho, com a mandioca secando dos dois lados da estrada. A credencial sai no Santo Sabor, ao lado do portal da entrada (ligue antes, para saber o horário), e daqui a viagem começa, em 2/5.
+        sleep: "Noite de sábado, 1/5: Pousada Dona Elza (a partir de R$ 150) ou Casa Amarela (R$ 145), as duas com jantar e café, ou Capivary (R$ 80 a R$ 90), por pessoa, em dez/2026. É feriado: reserve cedo."
