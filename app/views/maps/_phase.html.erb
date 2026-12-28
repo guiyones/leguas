@@ -73,7 +73,7 @@
               <span class="stamp-unknown" aria-hidden="true">?</span>
               <span class="caption">
                 <span class="sr-only">Marco ainda não alcançado,</span>
-                <span aria-hidden="true">???</span> · km <%= number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true %> no mapa
+                <span aria-hidden="true">???</span> · km <%= format_number landmark.at_km %> no mapa
               </span>
             <% end %>
           </li>

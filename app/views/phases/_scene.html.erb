@@ -2,7 +2,7 @@
    traveler_x, traveler_y = scene_traveler_point(progress) %>
 
 <svg class="phase-scene" viewBox="0 0 280 420" role="img" data-testid="scene" style="<%= scene_palette_style(phase) %>"
-  aria-label="Mapa da fase: <%= number_with_precision journey.km_in_phase, precision: 1, strip_insignificant_zeros: true %> de <%= number_with_precision phase.km, precision: 1, strip_insignificant_zeros: true %> km no mapa">
+  aria-label="Mapa da fase: <%= format_number journey.km_in_phase %> de <%= format_km phase.km %> no mapa">
   <defs>
     <linearGradient id="phase-scene-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" style="stop-color: var(--color-deep)"/>
@@ -93,7 +93,7 @@
   <% landmarks.each do |landmark, x, y| %>
     <text class="phase-scene__label" x="<%= x %>" y="<%= (y + 17).round(1) %>" text-anchor="<%= scene_label_anchor(x) %>"
       data-landmark="<%= landmark.key %>" data-reached="<%= journey.landmark_reached?(landmark) %>">
-      <tspan class="phase-scene__name"><%= landmark.name %></tspan><tspan x="<%= x %>" dy="11">km <%= number_with_precision landmark.at_km, precision: 1, strip_insignificant_zeros: true %></tspan>
+      <tspan class="phase-scene__name"><%= landmark.name %></tspan><tspan x="<%= x %>" dy="11">km <%= format_number landmark.at_km %></tspan>
     </text>
   <% end %>
 </svg>

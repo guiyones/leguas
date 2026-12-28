@@ -11,8 +11,8 @@ module StatHelper
   # "14,5 km"
   def format_km(km) = "#{format_number(km)} km"
 
-  private
-    def format_number(number)
-      number_with_precision number, precision: 1, strip_insignificant_zeros: true
-    end
+  # "14,5"
+  def format_number(number)
+    number_with_precision number, precision: 1, strip_insignificant_zeros: true
+  end
 end
