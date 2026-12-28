@@ -8,7 +8,7 @@
     <h2 class="text-ember"><%= phase.boss.name %></h2>
     <p><%= phase.boss.description %></p>
     <% if journey.boss_out_of_reach?(phase) %>
-      <p class="caption">O chefe pede <%= boss_feat phase.boss %>; sua longa sugerida ainda é <%= format_km journey.long_walk_suggestion.km %>. Ele espera.</p>
+      <p class="caption">O chefe pede <%= boss_feat phase.boss %>; o sugerido para esta semana é <%= suggested_feat phase.boss, journey.long_walk_suggestion %>. Ele espera.</p>
     <% else %>
       <p class="caption">Ele espera o tempo que for preciso.</p>
     <% end %>

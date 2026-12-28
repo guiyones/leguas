@@ -215,11 +215,36 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     open_phase
 
     assert_select "[data-testid=boss]", text: /Chefe A2/
-    assert_select "[data-testid=boss]", text: /O chefe pede uma caminhada de 12 km; sua longa sugerida ainda é 3 km\. Ele espera\./
+    assert_select "[data-testid=boss]", text: /O chefe pede uma caminhada de 12 km; o sugerido para esta semana é 3 km\. Ele espera\./
     assert_no_match(/atras|perdeu|falhou|prazo/i, response.body)
   end
 
-  test "chefe de dois dias com a longa ainda abaixo do feito" do
+  test "chefe esperando na semana de alívio fala do sugerido da semana" do
+    change_a2 { it["weeks"].fourth["challenges"]["long_walk"]["km"] = 10 }
+    walk_on @user, 11, on: Date.new(2030, 1, 22)
+    travel_to Date.new(2030, 1, 29).noon
+
+    open_phase
+
+    assert_select "[data-testid=challenges]", text: /alívio/
+    assert_select "[data-testid=boss]", text: /O chefe pede uma caminhada de 12 km; o sugerido para esta semana é 10 km\. Ele espera\./
+    assert_no_match(/ainda é/, response.body)
+  end
+
+  test "chefe de dois dias em semana com dia seguinte soma os dois" do
+    change_a2 do |phase|
+      phase["boss"] = { "name" => "Dupla", "description" => "x", "kind" => "consecutive_days", "days" => 2, "km" => 24, "load_kg" => 0, "week" => 3 }
+      phase["weeks"].third["challenges"].merge!("long_walk" => { "km" => 14 }, "next_day_walk" => { "km" => 7 })
+    end
+    walk_on @user, 13, on: Date.new(2030, 1, 15)
+    travel_to Date.new(2030, 1, 23).noon
+
+    open_phase
+
+    assert_select "[data-testid=boss]", text: /O chefe pede 24 km em 2 dias seguidos; o sugerido para esta semana é 21 km, somando os dois dias\. Ele espera\./
+  end
+
+  test "chefe de dois dias em semana sem dia seguinte mostra só a longa" do
     change_a2 do |phase|
       phase["boss"] = { "name" => "Dupla", "description" => "x", "kind" => "consecutive_days", "days" => 2, "km" => 24, "load_kg" => 0, "week" => 3 }
       phase["weeks"].third["challenges"]["long_walk"]["km"] = 16
@@ -229,7 +254,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
 
     open_phase
 
-    assert_select "[data-testid=boss]", text: /O chefe pede 24 km em 2 dias seguidos; sua longa sugerida ainda é 11,5 km\. Ele espera\./
+    assert_select "[data-testid=boss]", text: /O chefe pede 24 km em 2 dias seguidos; o sugerido para esta semana é 11,5 km\. Ele espera\./
   end
 
   test "chefe esperando com a longa no alcance, sem aviso" do

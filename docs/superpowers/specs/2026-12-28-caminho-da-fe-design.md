@@ -143,7 +143,7 @@ O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai n
 - Cai quando ele faz o feito do chefe, nessa semana ou em qualquer dia depois: uma caminhada de X km (`distance`) ou dois dias seguidos somando X km (`consecutive_days`, com `load_kg: 0`).
 - Um chefe não depende do anterior, e os da viagem não dependem dos do treino. Os mesmos dias podem derrubar mais de um.
 - Derrubar o chefe dá a insígnia da fase. Chefe que não caiu fica esperando, sem prazo e sem consequência.
-- O jogo nunca manda fazer o chefe. O que o painel pede na semana é a longa sugerida. Se a sugerida estiver abaixo do feito do chefe, o painel diz que o chefe espera ("o chefe pede 24 km em dois dias; sua longa sugerida ainda é 12 km").
+- O jogo nunca manda fazer o chefe. O que o painel pede na semana é a longa sugerida. Se o sugerido da semana estiver abaixo do feito do chefe, o painel diz que o chefe espera ("O chefe pede uma caminhada de 12 km; o sugerido para esta semana é 10 km. Ele espera."). No chefe de dias seguidos, o sugerido é a longa mais o dia seguinte, quando a semana tem um ("O chefe pede 24 km em 2 dias seguidos; o sugerido para esta semana é 21 km, somando os dois dias. Ele espera.").
 - A fase atual do painel é a da data de hoje. A fase conta como concluída (insígnia) quando o chefe cai, não importa a data.
 - A região conta como concluída (comemoração, certificado e "Concluída" no mapa) quando o viajante chega ao fim dela: Paraisópolis no treino, Aparecida na viagem. Chefe que ainda espera não segura a chegada; só deixa a insígnia dele faltando.
 - Saem do `User::Journey` a trava no fim da fase e os km guardados. Os tipos de chefe de escada saem.
