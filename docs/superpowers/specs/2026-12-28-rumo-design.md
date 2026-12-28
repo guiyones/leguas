@@ -9,12 +9,13 @@ O Guilherme quer fazer várias peregrinações depois do Caminho da Fé e pediu 
 ## O que ele decidiu
 
 1. **Nome:** Rumo, com a seta amarela pintada ao lado e a peregrinação do momento embaixo ("Caminho da Fé, 2027").
-2. **Fica do jogo:** o carimbo de cada cidade, o carimbo da semana cumprida, os 4 chefes como "ensaios" (12, 24, 33 e 46 km), a festa quando sai um carimbo e o certificado da chegada.
+2. **Fica do jogo:** o carimbo de cada cidade, o carimbo da semana cumprida, os 4 chefes como "ensaios", a festa quando sai um carimbo e o certificado da chegada.
 3. **Sai:** XP, níveis e títulos, insígnias e troféus, a missão do dia, a contagem em léguas e o nome Léguas.
 4. **Quatro telas:** Semana, Caminho, Credencial e Caminhadas, como nos mockups.
 5. **Próximas peregrinações:** cada uma traz rota e plano de treino próprios, montados numa sessão quando ele decidir a próxima. Sem tela de cadastro.
 6. **Peregrinação terminada:** fica guardada na Credencial, em "Peregrinações feitas". Semana e Caminho mostram só a do momento.
-7. **Construção:** uma tela por vez, em cinco partes, e ele testa cada uma antes da próxima.
+7. **Ensaio é uma caminhada só:** 12 km (semana 3), 16 km (semana 7), 21 km (semana 11) e 28 km (semana 15, o maior dia da viagem). Substitui os dois dias seguidos somando 24, 33 e 46 km. Os dias seguidos continuam no treino, no item "no dia seguinte" da semana.
+8. **Construção:** uma tela por vez, em cinco partes, e ele testa cada uma antes da próxima.
 
 ## Mockups
 
@@ -46,8 +47,8 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 
 ## As recompensas
 
-- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Somem os avisos de "o chefe apareceu" e de título novo, e a festa e o certificado do fim do treino: em Consolação sai o carimbo da cidade.
-- **Ensaio:** a regra é a do chefe de hoje. Vale da semana dele em diante, sem prazo, então dá para cumprir atrasado.
+- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Se uma caminhada render mais de um, é uma festa só, com todos. Somem os avisos de "o chefe apareceu" e de título novo, e a festa e o certificado do fim do treino: em Consolação sai o carimbo da cidade.
+- **Ensaio:** cumpre com uma caminhada que chegue aos km dele. A longa da semana pode cumprir os dois; se ela foi reduzida pela regra dos 30 dias, o carimbo da semana pode sair e o ensaio espera. As distâncias mudam em `config/world/` na parte 1. Vale da semana dele em diante, sem prazo, então dá para cumprir atrasado.
 - **O que não foi alcançado** fica em branco, sem punição e sem cobrança. A semana seguinte abre do mesmo jeito.
 - **Carimbos das cidades:** os 16 desenhos, no estilo de linha do mockup, são feitos na parte 3. Com isso a etapa 4 do plano (arte nova) deixa de existir: insígnias, troféus e arte de chefe saem do app.
 
