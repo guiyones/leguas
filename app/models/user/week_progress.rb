@@ -59,11 +59,12 @@ class User::WeekProgress
     week.challenges.sum { done(it) * self.class.xp_per(it) } + (conquered? ? COMPLETE_XP : 0)
   end
 
-  private
-    def long_walk
-      @long_walk ||= longest(long_walk_candidates.select { next_day_walk_after(it) }.presence || long_walk_candidates)
-    end
+  # The walk that plays the long walk's role, nil while none does.
+  def long_walk
+    @long_walk ||= longest(long_walk_candidates.select { next_day_walk_after(it) }.presence || long_walk_candidates)
+  end
 
+  private
     def next_day_walk
       @next_day_walk ||= next_day_walk_after(long_walk) if long_walk
     end

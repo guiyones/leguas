@@ -157,6 +157,45 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a semana pode dizer outro dia para a longa, e o dia seguinte vai junto" do
+    change_a2 { it["weeks"].second["long_walk_weekday"] = 3 }
+
+    open_dashboard
+
+    assert_challenge_states "quinta-feira 17/1", "sexta-feira 18/1"
+  end
+
+  test "com a longa feita na quarta, o dia seguinte é quinta, até a quinta passar" do
+    walk_on @user, 4, on: Date.new(2030, 1, 16)
+    open_dashboard
+    assert_challenge_states "feito", "quinta-feira 17/1"
+
+    travel_to Date.new(2030, 1, 17).noon
+    open_dashboard
+    assert_challenge_states "feito", "quinta-feira 17/1"
+
+    travel_to Date.new(2030, 1, 18).noon
+    open_dashboard
+    assert_challenge_states "feito", "por fazer"
+  end
+
+  test "no domingo sem longa, os dois ficam por fazer, sem data" do
+    travel_to Date.new(2030, 1, 20).noon
+
+    open_dashboard
+
+    assert_challenge_states "por fazer", "por fazer"
+  end
+
+  test "longa feita no domingo: o dia seguinte cai fora da semana e fica por fazer" do
+    travel_to Date.new(2030, 1, 20).noon
+    walk_on @user, 4, on: Date.new(2030, 1, 20)
+
+    open_dashboard
+
+    assert_challenge_states "feito", "por fazer"
+  end
+
   test "desafio feito e desafio pela metade" do
     walk_on @user, 4, on: Date.new(2030, 1, 14)
     walk_on @user, 1, on: Date.new(2030, 1, 15), minutes: 45
@@ -309,6 +348,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     def open_dashboard
       celebrate_all @user
       get root_url
+    end
+
+    # O estado da longa e o do dia seguinte, os dois primeiros da lista.
+    def assert_challenge_states(*states)
+      assert_equal states, css_select("[data-testid=challenges] .challenge__state").first(2).map { it.text.strip }
     end
 
     def change_a2

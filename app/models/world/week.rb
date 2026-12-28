@@ -1,8 +1,11 @@
 class World::Week
+  SATURDAY = 5   # contando de segunda, que é 0
+
   attr_reader :number, :region_number, :phase, :challenges, :short_walks, :long_walk, :load, :stairs, :note
 
   def initialize(data, number:, region_number:, phase:)
     @short_walks, @long_walk, @load, @stairs, @note = data.values_at("short_walks", "long_walk", "load", "stairs", "note")
+    @long_walk_weekday = parse_weekday(data.fetch("long_walk_weekday", SATURDAY), region_number)
     @light = data.fetch("light", false)
     @number = number
     @region_number = region_number
@@ -16,6 +19,9 @@ class World::Week
   def ends_on = starts_on + 6
   def covers?(date) = date.between?(starts_on, ends_on)
 
+  # Em que dia a longa costuma cair. É só sugestão: ela vale em qualquer dia da semana.
+  def long_walk_on = starts_on + @long_walk_weekday
+
   def long_walk_km = challenges.find { it.kind == :long_walk }&.km
 
   def light? = @light
@@ -23,6 +29,14 @@ class World::Week
   def stairs? = stairs.present? && stairs != "não"
 
   private
+    def parse_weekday(value, region_number)
+      value.tap do
+        unless [ *0..6 ].include?(value)
+          raise World::Invalid, "semana #{region_number}: long_walk_weekday vai de 0 (segunda) a 6 (domingo), veio #{value}"
+        end
+      end
+    end
+
     def build_challenges(data)
       unknown = data.keys - World::Challenge::KINDS.map(&:to_s)
       raise World::Invalid, "semana #{region_number}: desafio desconhecido #{unknown.join(", ")}" if unknown.any?

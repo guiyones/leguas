@@ -62,6 +62,22 @@ class World::WeekTest < ActiveSupport::TestCase
     assert_nil build_week({ "walks" => { "count" => 2, "min_minutes" => 40 } }).long_walk_km
   end
 
+  test "dia da longa: sábado, ou o que a semana disser contando de segunda" do
+    assert_equal Date.new(2030, 1, 12), alpha.weeks.first.long_walk_on
+
+    data = world_data("01_alpha")
+    data["phases"].second["weeks"].first["long_walk_weekday"] = 0
+    assert_equal Date.new(2030, 1, 7), World.new([ data ]).weeks.first.long_walk_on
+  end
+
+  test "dia da longa fora da semana é inválido, dizendo a semana" do
+    [ -1, 7, "sábado", 2.5 ].each do |weekday|
+      error = assert_raises(World::Invalid) { build_week({}, region_number: 6, long_walk_weekday: weekday) }
+
+      assert_equal "semana 6: long_walk_weekday vai de 0 (segunda) a 6 (domingo), veio #{weekday}", error.message
+    end
+  end
+
   test "chave desconhecida em challenges levanta Invalid" do
     assert_raises(World::Invalid) { build_week({ "foo" => { "count" => 1 } }) }
   end
@@ -87,7 +103,7 @@ class World::WeekTest < ActiveSupport::TestCase
       World::Challenge.new(kind:, count: nil, min_minutes: nil, km: nil, **attrs)
     end
 
-    def build_week(challenges, region_number: 1)
-      World::Week.new({ "challenges" => challenges }, number: 1, region_number: region_number, phase: nil)
+    def build_week(challenges, region_number: 1, **data)
+      World::Week.new({ "challenges" => challenges, **data.stringify_keys }, number: 1, region_number: region_number, phase: nil)
     end
 end

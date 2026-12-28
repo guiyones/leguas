@@ -231,6 +231,7 @@ phases:
           long_walk: { km: 15 }
           walks: { count: 2, min_minutes: 45 }
       - long_walk: 10 km
+        long_walk_weekday: 0   # segunda; sem isto, a longa é no sábado (5)
         short_walks: 2 de 30 min
         load: metade do peso
         light: true

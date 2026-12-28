@@ -64,6 +64,11 @@ class WorldContentTest < ActiveSupport::TestCase
     end
   end
 
+  test "longa no sábado, menos na semana 17, que é na segunda" do
+    assert_equal Date.new(2027, 4, 26), @training.weeks.last.long_walk_on
+    assert @training.weeks[0..-2].all? { it.long_walk_on.saturday? }
+  end
+
   test "semanas de alívio" do
     assert_equal [ 4, 8, 12, 16, 17 ], @training.weeks.select(&:light?).map(&:region_number)
   end

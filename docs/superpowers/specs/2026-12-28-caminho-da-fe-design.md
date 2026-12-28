@@ -173,7 +173,7 @@ Ele assina e cria o app por volta de 10/1. O código fica pronto antes, testado 
 Página inicial nova (`root`), pensada para tela larga, seguindo o quadro A do mockup (cópia em `docs/superpowers/specs/assets/2026-12-28-painel/semana-em-foco.html`). Disposição: à esquerda, mais larga, a Semana em cima e os Dias embaixo; à direita, o Mapa em lista vertical; embaixo, na largura toda, as 17 semanas. Cores e fontes do Léguas de hoje (`app/assets/tailwind/application.css`). Quatro blocos e um topo:
 
 - **Topo:** dias que faltam para a largada (3/5/2027), situação do Strava (quando buscou, "Buscar agora", ou "Ligar ao Strava" se não houver conexão).
-- **Semana:** fase, "Semana N de 17", datas, os desafios com o estado de cada um, a mochila da semana e o texto de lembrete.
+- **Semana:** fase, "Semana N de 17", datas, os desafios com o estado de cada um, a mochila da semana e o texto de lembrete. A longa por fazer mostra o dia sugerido (sábado, ou o que a semana disser no YAML em `long_walk_weekday`; a da semana 17 é na segunda, 26/4), e o dia seguinte acompanha a longa feita; quando esse dia já passou ou cai fora da semana, aparece "por fazer".
 - **Dias:** segunda a domingo, com as caminhadas de cada dia (km e tempo) e o dia de hoje marcado.
 - **Mapa:** lista das cidades da região 1 e, destacada, a da região 2, com onde o viajante está, o próximo marco e os km reais andados.
 - **17 semanas:** uma barra por semana com a longa do plano, as semanas de alívio, as de chefe, a semana atual e quais têm carimbo. No fim, a viagem.

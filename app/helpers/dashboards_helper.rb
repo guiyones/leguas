@@ -1,7 +1,4 @@
 module DashboardsHelper
-  # Em que dia da semana cada caminhada costuma cair, contando de segunda. É só sugestão.
-  SUGGESTED_WEEKDAYS = { long_walk: 5, next_day_walk: 6 }.freeze
-
   Place = Data.define(:name, :region, :notes, :here, :reached, :goal)
 
   # "Faltam 117 dias", ou nada a partir do dia da largada.
@@ -19,14 +16,19 @@ module DashboardsHelper
     elsif challenge.count
       "#{progress.done(challenge)} de #{challenge.count}"
     else
-      suggested_day(week, challenge)
+      suggested_day(week, challenge, progress)
     end
   end
 
-  # "sábado 9/1"
-  def suggested_day(week, challenge)
-    date = week.starts_on + SUGGESTED_WEEKDAYS.fetch(challenge.kind)
-    "#{l(date, format: "%A")} #{day_and_month(date)}"
+  # "sábado 9/1", ou "por fazer" quando não há mais um dia certo na semana para ela.
+  def suggested_day(week, challenge, progress)
+    date = suggested_date(week, challenge, progress)
+
+    if date && week.covers?(date) && !date.past?
+      "#{l(date, format: "%A")} #{day_and_month(date)}"
+    else
+      "por fazer"
+    end
   end
 
   # Fora das semanas de treino, os dias são os da semana do calendário.
@@ -76,6 +78,17 @@ module DashboardsHelper
   def trip_span(region) = [ region.starts_on, region.phases.last.trip_day ].map { day_and_month(it) }.join(" a ")
 
   private
+    # O dia seguinte acompanha a longa: a feita ou, enquanto o dia dela não passa, a prevista.
+    def suggested_date(week, challenge, progress)
+      if challenge.kind == :long_walk
+        week.long_walk_on
+      elsif progress.long_walk
+        progress.long_walk.walked_on + 1
+      elsif !week.long_walk_on.past?
+        week.long_walk_on + 1
+      end
+    end
+
     def starting_place(journey, region, here:)
       if region.start_name
         Place.new(name: region.start_name, region: region, notes: ("você está aqui" if here), here: here, reached: true, goal: false)
