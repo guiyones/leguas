@@ -1,7 +1,7 @@
 # Revisão guiada: achados da etapa 2 do Caminho da Fé (revisar-antes-do-pr etapa 15e7998)
 atualizado: 2026-12-28
 
-1. [pendente] O dia sugerido dos desafios sai errado: semana 17, longa fora do sábado, dia já passado (comportamento, alta)
+1. [corrigir: semana 17 com a longa na segunda; dia seguinte = o dia depois da longa feita; dia já passado vira "por fazer"] O dia sugerido dos desafios sai errado: semana 17, longa fora do sábado, dia já passado (comportamento, alta)
 2. [pendente] Quem chega a Paraisópolis antes de 3/5 vê "faltam 24 km" que não baixam (comportamento, média)
 3. [pendente] "Escrever no Strava", no Menu, joga para o painel (comportamento, baixa)
 4. [pendente] Antes de 4/1 o painel diz "desta semana" e "você está aqui" na semana 1 (comportamento, baixa)
