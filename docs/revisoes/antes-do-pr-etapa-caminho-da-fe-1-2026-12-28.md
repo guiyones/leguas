@@ -7,7 +7,7 @@ atualizado: 2026-12-28
 4. [corrigir: comparar km arredondado a 1 casa na longa, no dia seguinte e nos chefes; no de dois dias, na soma] 9,96 km aparece como 10 km e não cumpre a longa de 10 (comportamento, média)
 5. [corrigir: ao abrir a Fase, comemoração pendente aparece primeiro; chefe já vencido vai direto para a vitória; painel da etapa 2 segue a mesma regra] "Um chefe apareceu!" só sai depois de salvar uma caminhada (comportamento, média)
 6. [corrigir: na Fase, uma linha "Ainda à sua espera" por chefe de fase anterior não vencido, sem prazo] Chefe não vencido some da Fase quando a fase dele acaba (comportamento, média)
-7. [pendente] A cena esconde a cidade do fim da fase atrás do ponto do chefe (comportamento, média)
+7. [corrigir: todas as cidades da fase na cena, com nome e km, mesmo antes de alcançar; sai o ponto do chefe] A cena esconde a cidade do fim da fase atrás do ponto do chefe (comportamento, média)
 8. [pendente] "Sua longa sugerida ainda é 10 km" engana em semana de alívio e no chefe de dois dias (comportamento, baixa)
 
 Técnicos (corrigidos depois das decisões):
