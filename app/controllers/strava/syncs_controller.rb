@@ -22,19 +22,10 @@ class Strava::SyncsController < ApplicationController
 
       if celebrating? || xp_changed?(xp_before)
         flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
-        page_after_progress
+        celebration_or(request.referer || root_path, back_to: root_path)
       else
         flash[:notice] = quiet_notice(result)
         nil
-      end
-    end
-
-    def page_after_progress
-      if celebrating?
-        return_after_celebrations_to root_path
-        celebration_path
-      else
-        request.referer || root_path
       end
     end
 

@@ -8,12 +8,7 @@ module ProgressRedirect
     end
 
     def redirect_to_celebration_or(path, notice:, back_to: nil)
-      if celebrating?
-        return_after_celebrations_to back_to
-        redirect_to celebration_path, notice: notice
-      else
-        redirect_to path, notice: notice
-      end
+      redirect_to celebration_or(path, back_to: back_to), notice: notice
     end
 
     def progress_notice(xp_before, xp_after)

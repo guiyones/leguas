@@ -1,7 +1,7 @@
 class PhasesController < ApplicationController
   include CelebrationRedirect
 
-  celebrate_first
+  before_action :celebrate_first
 
   def show
     @journey = Current.user.journey

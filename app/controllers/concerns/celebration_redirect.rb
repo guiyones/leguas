@@ -3,17 +3,21 @@
 module CelebrationRedirect
   extend ActiveSupport::Concern
 
-  class_methods do
-    def celebrate_first(**options)
-      before_action :celebrate_before_page, **options
-    end
-  end
-
   private
-    def celebrate_before_page
+    def celebrate_first
       if celebrating?
         return_after_celebrations_to request.path
         redirect_to celebration_path
+      end
+    end
+
+    # O caminho a abrir: o da comemoração, já com a volta guardada, ou o pedido.
+    def celebration_or(path, back_to: nil)
+      if celebrating?
+        return_after_celebrations_to back_to
+        celebration_path
+      else
+        path
       end
     end
 
