@@ -137,7 +137,7 @@ O "dia seguinte" não tem conta própria; se a sugerida da longa cair, ele cai n
 - Na região 1: posição = km caminhados na região × escala, no máximo até Paraisópolis.
 - A partir de 2027-05-03 o viajante está em Paraisópolis, tenha chegado ou não, e só as caminhadas dessa data em diante movem a região 2. Marcos da região 1 que ele não alcançou ficam sem carimbo e sem XP.
 
-**Chefes (proposta, a confirmar na revisão).** O chefe deixa de travar o viajante.
+**Chefes.** O chefe deixa de travar o viajante.
 - O chefe aparece na segunda-feira da semana dele (campo novo `week` no chefe).
 - Cai quando ele faz o feito do chefe, nessa semana ou em qualquer dia depois: uma caminhada de X km (`distance`) ou dois dias seguidos somando X km (`consecutive_days`, com `load_kg: 0`).
 - Um chefe não depende do anterior, e os da viagem não dependem dos do treino. Os mesmos dias podem derrubar mais de um.

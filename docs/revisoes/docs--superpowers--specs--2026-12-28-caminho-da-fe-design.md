@@ -1,9 +1,9 @@
 # Revisão guiada: docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md
-hash: 46b4f06af0a2437eb9c9b1b5238589e864b06b02
+hash: dface2d6a82a03020da85061bd663cee95695b53
 leitor: 2026-12-28
-atualizado: 2026-12-28 11:14
+atualizado: 2026-12-28 11:17
 
-1. [pendente] Chefes deixam de travar o viajante (do leitor novo)
+1. [ok] Chefes deixam de travar o viajante (do leitor novo)
 2. [pendente] Longa sugerida: teto de 15% sobre a mais longa do mês e piso de 10 km
 3. [pendente] Desafios da semana: o que o jogo cobra e o que só mostra
 4. [pendente] Mapa em escala e o salto para Paraisópolis em 3/5
