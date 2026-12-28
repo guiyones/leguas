@@ -224,6 +224,25 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
+  test "semanas que passam do começo da próxima região são inválidas, dizendo a região" do
+    data = alpha_data
+    assert_equal 4, World.new([ data, beta_data ]).region("alpha").weeks.size   # até a véspera da Beta
+
+    data["phases"].second["weeks"] << {}
+    error = assert_raises(World::Invalid) { World.new([ data, beta_data ]) }
+    assert_equal "região alpha: as semanas vão até 2030-02-10, depois do fim dela, em 2030-02-03", error.message
+
+    assert_equal 5, World.new([ data ]).region("alpha").weeks.size   # a última região não tem fim
+  end
+
+  test "planned_km zero ou negativo é inválido, dizendo a região" do
+    [ 0, -5 ].each do |planned_km|
+      error = assert_raises(World::Invalid) { World.new([ alpha_data.merge("planned_km" => planned_km) ]) }
+
+      assert_equal "região alpha: planned_km precisa ser maior que zero, veio #{planned_km}", error.message
+    end
+  end
+
   test "chefe de fase com semanas exige week válida" do
     [ nil, 0, 5, "3" ].each do |week|
       data = alpha_data

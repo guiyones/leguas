@@ -10,7 +10,7 @@ class World::Region
     @start_km = start_km
     @tips = Array(data["tips"])
     @starts_on = parse_monday(data["starts_on"])
-    @planned_km = data["planned_km"] && BigDecimal(data["planned_km"].to_s)
+    @planned_km = parse_planned_km(data["planned_km"])
     @phases = build_phases(data.fetch("phases"))
   end
 
@@ -42,6 +42,14 @@ class World::Region
         World::Phase.new(data, region: self, number: number, start_km: phase_start, first_week: first_week).tap do |phase|
           phase_start = phase.end_km
           first_week += phase.weeks.size
+        end
+      end
+    end
+
+    def parse_planned_km(value)
+      if value
+        BigDecimal(value.to_s).tap do |km|
+          raise World::Invalid, "região #{key}: planned_km precisa ser maior que zero, veio #{value}" unless km.positive?
         end
       end
     end

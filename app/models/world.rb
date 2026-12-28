@@ -21,6 +21,7 @@ class World
     @regions = build_regions(regions_data)
     validate_unique_keys
     validate_calendar_order
+    validate_weeks_fit
   end
 
   def phases = regions.flat_map(&:phases)
@@ -57,6 +58,17 @@ class World
     def validate_calendar_order
       unless regions.map(&:starts_on).each_cons(2).all? { |earlier, later| earlier < later }
         raise Invalid, "as regiões precisam começar em ordem, uma depois da outra"
+      end
+    end
+
+    # A última região não tem fim.
+    def validate_weeks_fit
+      regions.select { it.ends_on && it.weeks.any? }.each do |region|
+        last_day = region.weeks.last.ends_on
+
+        if last_day > region.ends_on
+          raise Invalid, "região #{region.key}: as semanas vão até #{last_day}, depois do fim dela, em #{region.ends_on}"
+        end
       end
     end
 end
