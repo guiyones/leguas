@@ -12,7 +12,7 @@
           <%= art_tag :insignias, phase.key, label: "Insígnia #{phase.insignia_name}", size: 54, class: "shrink-0" %>
           <div>
             <p class="font-display text-gold"><%= phase.insignia_name %></p>
-            <p class="caption">Fase <%= phase.number %> vencida<%= " · #{trophy_short_date journey.boss_defeated_on(phase)}" if phase.boss? %></p>
+            <p class="caption">Fase <%= phase.number %> vencida<%= " · #{l journey.boss_defeated_on(phase), format: :short}" if phase.boss? %></p>
           </div>
         <% else %>
           <span class="stamp-unknown" aria-hidden="true">?</span>

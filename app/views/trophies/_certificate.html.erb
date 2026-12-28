@@ -5,9 +5,9 @@
   <p class="font-display text-lg"><%= region.name %></p>
   <%= stat journey.walked_km(region), unit: "km" %>
   <p class="caption mt-1">
-    De <%= trophy_short_date journey.region_begun_on(region) %>
+    De <%= l journey.region_begun_on(region), format: :short %>
     <% if region.ends_on&.past? %>
-      a <%= trophy_short_date region.ends_on %>
+      a <%= l region.ends_on, format: :short %>
     <% end %>
   </p>
 </div>
