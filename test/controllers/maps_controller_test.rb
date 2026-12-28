@@ -142,7 +142,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
       assert_select "*", text: /Bônus A2/
       assert_select "[data-week]", 4
       assert_select "[data-week='2']", text: /Semana 2 · 14\/1 a 20\/1/ do
-        assert_select "dt", text: "Longa"
+        assert_select "dt", text: "Longa do plano"
         assert_select "dt", text: "Mochila"
         assert_select "dd", text: "Longa 2"
         assert_select "dt", text: "Escada"
