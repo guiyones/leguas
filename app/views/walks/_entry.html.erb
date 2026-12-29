@@ -34,8 +34,8 @@
   </span>
 
   <span class="walk__actions">
-    <%= link_to "Editar", (walk ? edit_walk_path(walk) : edit_stair_session_path(entry)), class: "text-link", aria: { label: "Editar #{entry_name(entry)}" } %>
-    <%= button_to "Excluir", (walk ? walk_path(walk) : stair_session_path(entry)), method: :delete, class: "text-link", aria: { label: "Excluir #{entry_name(entry)}" },
+    <%= link_to "Editar", [ :edit, entry ], class: "text-link", aria: { label: "Editar #{entry_name(entry)}" } %>
+    <%= button_to "Excluir", entry, method: :delete, class: "text-link", aria: { label: "Excluir #{entry_name(entry)}" },
           form: { data: { turbo_confirm: "Excluir #{walk ? "essa caminhada" : "essa subida de escada"}? Seu progresso vai ser recalculado." } } %>
   </span>
 
