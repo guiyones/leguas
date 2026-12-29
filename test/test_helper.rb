@@ -34,20 +34,6 @@ module ActiveSupport
       user.stair_sessions.new(climbs: climbs, climbed_on: day_from(days_ago, on), load_kg: load_kg).tap { it.save!(validate: false) }
     end
 
-    # Caminhadas de no máximo 10 km, uma por dia, terminando em until_days_ago.
-    def walk_steady(user, total_km, until_days_ago: 1)
-      remaining = total_km.to_d
-      days_ago = until_days_ago
-      walks = []
-      while remaining > 0
-        walks << [ days_ago, [ remaining, 10 ].min ]
-        remaining -= walks.last.last
-        days_ago += 1
-      end
-      walks.each { |days, km| walk_on(user, days, km) }
-      nil
-    end
-
     # Percorre o mundo inteiro pelo calendário e deixa o relógio no último dia: em cada
     # região, 10 km por dia até o fim dela e depois o feito de cada chefe que já apareceu.
     def travel_whole_world(user, world: World.current)

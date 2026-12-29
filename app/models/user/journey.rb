@@ -33,11 +33,6 @@ class User::Journey
     km_on(dates_in(region))
   end
 
-  # What the region gave: its km and the milestones reached in it.
-  def region_xp(region)
-    (walked_km(region) * XP_PER_KM).floor + region.milestones.select { reached?(it) }.sum(&:xp)
-  end
-
   # When a region starts the traveler is at its beginning, having finished the one before or not.
   def position_km = current_region.start_km + progress_km(current_region)
 
