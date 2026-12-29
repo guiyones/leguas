@@ -84,20 +84,6 @@ module DashboardsHelper
     end
   end
 
-  # "Faltam 11,9 km", "A viagem começa em 2/5" quando o treino acabou antes dela, ou nada no fim da rota.
-  def next_stop_line(journey)
-    region = journey.next_stop.phase.region
-
-    if region != journey.current_region
-      "A viagem começa em #{day_and_month(region.starts_on)}"
-    elsif journey.km_to_next
-      km_left(journey.km_to_next)
-    end
-  end
-
-  # "Faltam 11,9 km"
-  def km_left(km) = "#{km < 2 ? "Falta" : "Faltam"} #{format_km(km)}"
-
   # O símbolo da semana por extenso, para quem não vê as cores.
   def week_column_text(week, symbol, current:)
     [
