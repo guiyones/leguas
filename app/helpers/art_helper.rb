@@ -11,7 +11,8 @@ module ArtHelper
 
   # Só os traços da arte, para desenhar dentro de um svg da página, com a cor dele.
   def art_strokes(kind, key)
-    art_path_for(kind, key).read[%r{<svg[^>]*>(.*)</svg>}m, 1].html_safe
+    art_path_for(kind, key).read[%r{<svg[^>]*>(.*)</svg>}m, 1]&.html_safe ||
+      raise(ArgumentError, "arte sem traços: art/#{kind}/#{key}.svg")
   end
 
   def art_path_for(kind, key)

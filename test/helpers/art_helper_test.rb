@@ -33,9 +33,23 @@ class ArtHelperTest < ActionView::TestCase
     assert_raises(ArgumentError) { art_tag(:avatar, :dragao, label: "?") }
   end
 
+  test "arte sem traços levanta erro com o caminho dela" do
+    Tempfile.create do |file|
+      stub_art_path file.path
+
+      error = assert_raises(ArgumentError) { art_strokes(:stamps, :vazio) }
+      assert_equal "arte sem traços: art/stamps/vazio.svg", error.message
+    end
+  end
+
   test "toda arte base existe" do
     [ [ :avatar, :portrait ], [ :avatar, :traveler ], [ :scenes, :menu ] ].each do |kind, key|
       assert art_path_for(kind, key).exist?, "falta art/#{kind}/#{key}.svg"
     end
   end
+
+  private
+    def stub_art_path(path)
+      define_singleton_method(:art_path_for) { |_kind, _key| Pathname(path) }
+    end
 end
