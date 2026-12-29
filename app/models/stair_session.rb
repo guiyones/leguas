@@ -25,6 +25,17 @@ class StairSession < ApplicationRecord
     climbs * user.stair_steps.to_i * STEP_RISE_M
   end
 
+  # Os degraus são do usuário e vêm no mesmo formulário: ou os dois ficam salvos, ou nenhum.
+  # Valida os dois antes, para a tela mostrar os erros de ambos.
+  def save_with_user
+    if [ user, self ].map(&:valid?).all?
+      transaction do
+        user.save!
+        save!
+      end
+    end
+  end
+
   private
     def forget_unreached_celebrations
       user.forget_training_log

@@ -19,6 +19,34 @@ class StairSessionTest < ActiveSupport::TestCase
     assert_equal [ "Informe os degraus da sua escada antes de registrar subidas." ], session.errors.full_messages
   end
 
+  test "a subida e os degraus são salvos juntos, ou nenhum dos dois" do
+    user = users(:viajante)
+    session = user.stair_sessions.new(climbs: 3, climbed_on: Date.current)
+
+    user.stair_steps = 5000
+    assert_not session.save_with_user
+    assert_equal [ 50, true ], [ user.stair_steps_in_database, session.new_record? ]
+
+    user.stair_steps = 62
+    session.climbs = 0
+    assert_not session.save_with_user
+    assert_equal [ 50, true ], [ user.stair_steps_in_database, session.new_record? ]
+
+    session.climbs = 3
+    assert session.save_with_user
+    assert_equal [ 62, 3 ], [ user.reload.stair_steps, session.reload.climbs ]
+  end
+
+  test "com os dois recusados, os dois dizem o erro" do
+    user = users(:viajante)
+    session = user.stair_sessions.new(climbs: 0, climbed_on: Date.current)
+    user.stair_steps = 5000
+
+    assert_not session.save_with_user
+    assert user.errors.include?(:stair_steps)
+    assert session.errors.include?(:climbs)
+  end
+
   test "subidas inteiras e maiores que zero, até 500 por dia" do
     user = users(:viajante)
     assert_not user.stair_sessions.new(climbs: 0, climbed_on: Date.current).valid?
