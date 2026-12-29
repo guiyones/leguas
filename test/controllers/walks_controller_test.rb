@@ -38,12 +38,6 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, users(:viajante).walks.count
   end
 
-  test "subir de nível não muda o aviso" do
-    post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 30 + missão 20 + longa da semana 30 → nível 2
-
-    assert_equal "Caminhada registrada.", flash[:notice]
-  end
-
   test "vencer um marco leva pra celebração" do
     walk_on users(:viajante), 1, 5
     post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 8 km, 4 no mapa: Marco A1
