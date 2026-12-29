@@ -45,6 +45,14 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "na lista a arte é decorativa: o texto ao lado já diz a conquista" do
+    walk_on @user, 0, 12
+    get celebration_url
+
+    assert_operator css_select(".achievements li").size, :>, 1
+    css_select(".achievements li").each { assert_includes %w[ svg img ], it.at_css("div[aria-hidden=true]")&.first_element_child&.name }
+  end
+
   test "uma cidade mostra o carimbo grande e a história" do
     walk_on @user, 1, 8
     get celebration_url

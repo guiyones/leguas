@@ -3,7 +3,7 @@
   <% achievements.each do |achievement| %>
     <% date = @journey.achieved_on(achievement) %>
     <li>
-      <%= render "art", achievement: achievement, date: date %>
+      <div aria-hidden="true"><%= render "art", achievement: achievement, date: date %></div>
       <%= render "celebrations/items/#{achievement.kind}", subject: achievement.subject, date: date, heading: heading %>
     </li>
   <% end %>
