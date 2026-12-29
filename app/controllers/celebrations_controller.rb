@@ -5,7 +5,7 @@ class CelebrationsController < ApplicationController
     if key = Current.user.next_celebration_key
       @achievement = Achievement.find(key)
     else
-      redirect_to post_celebrating_path
+      redirect_to root_path
     end
   end
 

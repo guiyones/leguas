@@ -19,7 +19,7 @@ class Strava::AuthorizationsController < ApplicationController
       connection = Strava::Connection.connect!(Current.user, code: params[:code], scopes: params[:scope], client:)
       result = connection.sync!(client:, force: true)
 
-      redirect_to_celebration_or root_path, notice: notice_for(result), back_to: root_path
+      redirect_to_celebration_or root_path, notice: notice_for(result)
     rescue Strava::Error
       redirect_to root_path, alert: "Não deu pra conectar com o Strava."
     end

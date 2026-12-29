@@ -3,7 +3,7 @@ module ProgressRedirect
   include CelebrationRedirect
 
   private
-    def redirect_to_celebration_or(path, notice:, back_to: nil)
-      redirect_to celebration_or(path, back_to: back_to), notice: notice
+    def redirect_to_celebration_or(path, notice:)
+      redirect_to celebration_or(path), notice: notice
     end
 end

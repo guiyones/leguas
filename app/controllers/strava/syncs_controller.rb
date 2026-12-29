@@ -21,7 +21,7 @@ class Strava::SyncsController < ApplicationController
       return if result.nil? || result.empty?
 
       flash[:notice] = sync_notice(result)
-      celebration_or(request.referer || root_path, back_to: root_path) if celebrating? || xp_changed?(xp_before)
+      celebration_or(request.referer || root_path) if celebrating? || xp_changed?(xp_before)
     end
 
     def redirect_after_sync(result, connection)
@@ -30,7 +30,7 @@ class Strava::SyncsController < ApplicationController
       elsif result.empty?
         redirect_to root_path, notice: "Nada novo no Strava."
       else
-        redirect_to_celebration_or root_path, notice: sync_notice(result), back_to: root_path
+        redirect_to_celebration_or root_path, notice: sync_notice(result)
       end
     end
 
