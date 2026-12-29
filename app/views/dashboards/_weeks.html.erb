@@ -13,7 +13,7 @@
       <% end %>
     <% end %>
     <% if region = journey.world.trip %>
-      <% current = region == journey.current_region %>
+      <% current = region == journey.current_region && journey.under_way? %>
       <%= tag.li data: { trip: region.key }, aria: { current: ("step" if current) } do %>
         <span class="sr-only"><%= [ "Viagem", trip_span(region), format_km(region.km), ("você está aqui" if current) ].compact.join(", ") %></span>
         <%= render "shared/trip_symbol" %>

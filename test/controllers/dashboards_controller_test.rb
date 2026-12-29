@@ -437,6 +437,17 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-week][aria-current=step]", 0
   end
 
+  test "com a rota completa antes do fim da viagem, a coluna dela não fica marcada" do
+    travel_whole_world @user
+    celebrate_all @user
+
+    open_dashboard
+
+    assert_not World.current.finished?
+    assert_select "[data-trip]"
+    assert_select "[data-trip][aria-current=step]", 0
+  end
+
   private
     # O painel só abre com as comemorações vistas.
     def open_dashboard
