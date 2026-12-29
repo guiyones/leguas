@@ -4,4 +4,4 @@ atualizado: 2026-12-29
 
 1. [corrigir agora, aprovado em 29/12; falta fazer] O plano das próximas semanas sumiu das telas
 2. [corrigir agora, aprovado em 29/12; falta fazer] O aviso "+60 XP" aparece na Semana
-3. [pendente] "Você está aqui" em dois lugares, e o anel que encosta na legenda
+3. [corrigir agora, aprovado em 29/12; falta fazer] "Você está aqui" em dois lugares, e o anel que encosta na legenda
