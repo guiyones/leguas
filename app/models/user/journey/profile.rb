@@ -19,6 +19,15 @@ class User::Journey::Profile
   SECTION_LABEL_HALF = 98
   HERE_LABEL_HALF = 54
   HERE_LABEL_LIFT = 24
+  # Em cima da seta: a altura acima da ponta dela e a folga até o morro.
+  HERE_LABEL_ABOVE = 53
+  HERE_LABEL_HILL_GAP = 6
+  # Ao lado da seta: a distância dela, a altura da linha de base e a do pé das letras.
+  HERE_LABEL_ASIDE = 20
+  HERE_LABEL_ASIDE_ABOVE = 29
+  HERE_LABEL_ASIDE_BOTTOM = 25
+  # Quanto acima do morro mais alto a legenda do lado já passa livre por todos.
+  HERE_LABEL_SKY_GAP = 7
   LABEL_HEIGHT = 18
 
   # Onde cai a legenda de cada parte, em fração da largura dela: longe dos morros mais altos.
@@ -70,14 +79,14 @@ class User::Journey::Profile
   def here_label
     @here_label ||= begin
       x, y = here
-      above = [ y - 53, highest_y_between(x - HERE_LABEL_HALF, x + HERE_LABEL_HALF) - 6 ].min
+      above = [ y - HERE_LABEL_ABOVE, highest_y_between(x - HERE_LABEL_HALF, x + HERE_LABEL_HALF) - HERE_LABEL_HILL_GAP ].min
 
-      if above >= [ LABEL_HEIGHT, y - 53 - HERE_LABEL_LIFT ].max
+      if above >= [ LABEL_HEIGHT, y - HERE_LABEL_ABOVE - HERE_LABEL_LIFT ].max
         Label.new(x: x, y: above, anchor: "middle")
-      elsif y - 25 <= HIGHEST_Y - 7 || highest_y_between(x - 2 * HERE_LABEL_HALF, x - 20) > highest_y_between(x + 20, x + 2 * HERE_LABEL_HALF)
-        Label.new(x: x - 20, y: y - 29, anchor: "end")
+      elsif above_all_hills?(y - HERE_LABEL_ASIDE_BOTTOM) || lower_on_the_left?(x)
+        Label.new(x: x - HERE_LABEL_ASIDE, y: y - HERE_LABEL_ASIDE_ABOVE, anchor: "end")
       else
-        Label.new(x: x + 20, y: y - 29, anchor: "start")
+        Label.new(x: x + HERE_LABEL_ASIDE, y: y - HERE_LABEL_ASIDE_ABOVE, anchor: "start")
       end
     end
   end
@@ -114,6 +123,13 @@ class User::Journey::Profile
     def average_altitude(km)
       around = @pilgrimage.altitudes.select { |point_km, _| (point_km - km).abs <= BACKDROP_STEP_KM }.map(&:last)
       around.any? ? around.sum / around.size.to_f : @pilgrimage.altitude_at(km)
+    end
+
+    def above_all_hills?(y) = y <= HIGHEST_Y - HERE_LABEL_SKY_GAP
+
+    # O morro à esquerda da seta é mais baixo que o da direita, na largura da legenda.
+    def lower_on_the_left?(x)
+      highest_y_between(x - 2 * HERE_LABEL_HALF, x - HERE_LABEL_ASIDE) > highest_y_between(x + HERE_LABEL_ASIDE, x + 2 * HERE_LABEL_HALF)
     end
 
     # O ponto mais alto do morro entre dois x; fora da rota não há morro.
