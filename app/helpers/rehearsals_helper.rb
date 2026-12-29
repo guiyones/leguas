@@ -74,7 +74,7 @@ module RehearsalsHelper
     elsif journey.rehearsals.include?(phase)
       REHEARSAL_OPEN
     else
-      rehearsal_line(journey, phase)
+      "#{rehearsal_feat(phase)}."
     end
   end
 
