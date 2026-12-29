@@ -93,6 +93,7 @@ class MapTest < ApplicationSystemTestCase
     find("[data-testid=profile] a", text: "Luminosa").find("text").click
     assert_place_open "Luminosa"
     find(".stretch a", text: "Luminosa").click     # a mesma cidade não entra de novo no histórico
+    assert_no_selector "turbo-frame[busy]"
     assert_place_open "Luminosa"
 
     page.go_back
@@ -101,6 +102,25 @@ class MapTest < ApplicationSystemTestCase
     assert_place_open "Serra dos Lima", path: map_path
     page.go_forward
     assert_place_open "Campista", path: map_path(place: "campista")
+  end
+
+  { "numa cidade nova" => "Pedrinhas", "na cidade já aberta" => "Luminosa" }.each do |which, clicked|
+    test "voltar antes de o clique #{which} responder cancela o clique" do
+      open_map 1366, 768
+      find(".stretch a", text: "Campista").click
+      assert_place_open "Campista"
+      find(".stretch a", text: "Luminosa").click
+      assert_place_open "Luminosa"
+
+      answer_click_during_the_way_back
+      find(".stretch a", text: clicked).click
+      page.go_back
+      assert_selector "html[data-way-back=answered]"
+
+      assert_place_open "Campista", path: map_path(place: "campista")
+      page.go_back
+      assert_place_open "Serra dos Lima", path: map_path
+    end
   end
 
   test "pelo teclado, a cidade do perfil abre e o foco vai para o nome dela" do
@@ -186,6 +206,24 @@ class MapTest < ApplicationSystemTestCase
     end
 
     def outline_of(selector) = page.evaluate_script("getComputedStyle(document.querySelector('#{selector}')).outlineStyle")
+
+    # Força a ordem ruim: o clique só vai ao servidor quando o voltar acontece, e a página de volta
+    # espera meio segundo, tempo de sobra para a resposta do clique chegar antes dela.
+    def answer_click_during_the_way_back
+      page.execute_script <<~JS
+        addEventListener("turbo:before-fetch-request", (event) => {
+          event.preventDefault()
+          if (event.target.id === "place") {
+            addEventListener("popstate", () => event.detail.resume(), { once: true })
+          } else {
+            setTimeout(() => {
+              document.documentElement.dataset.wayBack = "answered"
+              event.detail.resume()
+            }, 500)
+          }
+        })
+      JS
+    end
 
     # Some se a página recarregar.
     def mark_page = page.execute_script("window.samePage = true")
