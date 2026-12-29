@@ -2,7 +2,7 @@
 Lista de achados, sem hash. Técnicos vão no resumo, depois destes.
 atualizado: 2026-12-28
 
-1. [pendente] O perfil pinta como andado o treino que não foi andado
+1. [corrigir: linha branca só no que foi andado] O perfil pinta como andado o treino que não foi andado
 2. [pendente] "Faltam 21 km" para Paraisópolis antes de a viagem começar
 3. [pendente] Ensaio não cumprido aparece durante a viagem
 4. [pendente] Três ajustes pequenos: símbolo do ensaio, frase de Andradas, "1º de maio"
