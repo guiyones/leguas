@@ -24,6 +24,16 @@
 ### Ruby deste computador (origem: construção, 2026-12-29)
 - Este computador roda o projeto com o Ruby 3.4.7, o padrão da máquina, e não com o do `.ruby-version`. O 3.4.7 tem as mesmas falhas de segurança, corrigidas na 3.4.13. Vale para os outros projetos também: decidir à parte.
 
+### Antes de pôr o Rumo no ar (origem: construção, 2026-12-29)
+- A publicação pelo Kamal ainda não foi testada com o net-ssh 8, que entrou na atualização das 22 bibliotecas com falhas de segurança. Conferir antes do primeiro `kamal deploy`.
+
+### Da revisão completa do PR #26 (origem: revisão, 2026-12-29)
+- `Strava::Connection.connect!` e `sync!` não têm a versão sem `!`, que o STYLE.md pede. Renomear junto da tarefa 5.2.
+- `scopes` da conexão é gravado e ninguém lê. Decidir depois da primeira conexão de verdade (tarefa 5.4).
+- Na 5.4, conferir também o que o Strava responde a um refresh token já usado.
+- Repetições pequenas, sem efeito na tela: `WalkHistory#feats` (vai e volta pela chave), `LongWalkSuggestion#km_of`, a soma de km de uma lista de dias (3 lugares), o par `forget_training_log` e `forget_unreached_celebrations` (3), a margem de `.week-symbol` (4), `trip_span` e `week_span`, e as variáveis de instância nas partials da festa.
+- Somem na tarefa 6.1: `stat`, `pace`, o link repetido em Rotas e o `.tr` do formulário de caminhada.
+
 ### Voltar ao ponto antes da parte 5 do Rumo (origem: construção, 2026-12-29)
 As partes 3 e 4 ainda não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
 
@@ -77,6 +87,7 @@ Com outra peregrinação já montada, a do momento passa a ser ela no dia seguin
 ### Antes de montar a segunda peregrinação (origem: revisão da parte 5 do Rumo, 2026-12-29)
 - Uma peregrinação sem viagem carrega sem erro e quebra a Semana e a Credencial no dia seguinte ao fim. Recusar ao carregar, em `World.load_all`.
 - "Um carimbo em cada parada, do treino até o Santuário." é fixo na Credencial e só vale para o Caminho da Fé.
+- `celebrations/_arrival.html.erb` diz "Você chegou ao" fixo: com destino feminino fica errado. O campo `trophy_name` do treino não aparece em tela nenhuma.
 
 ### Conteúdo
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
