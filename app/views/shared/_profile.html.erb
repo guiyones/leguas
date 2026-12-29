@@ -37,7 +37,7 @@
     <g class="route-profile__here">
       <g transform="translate(<%= x.round(1) %> <%= (y - 8).round(1) %>)" aria-hidden="true">
         <path class="route-profile__pin" d="M0 0 L-9 -14 A15 15 0 1 1 9 -14Z"/>
-        <path class="route-profile__arrow" transform="translate(-9 -33) scale(.4)" d="M2 15 C10 12 20 13 31 13 C27 9 23 6 20 3 L25 0 C32 5 39 11 46 17 C39 23 33 29 26 34 L21 30 C25 27 28 24 31 21 C20 21 10 22 3 22Z"/>
+        <%= arrow_path class: "route-profile__arrow", transform: "translate(-9 -33) scale(.4)" %>
       </g>
       <text class="route-profile__caption" x="<%= label.x.round(1) %>" y="<%= label.y.round(1) %>" text-anchor="<%= label.anchor %>">Você está aqui</text>
     </g>
