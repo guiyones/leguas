@@ -7,7 +7,6 @@
 - Na tarefa 8, confirmar que o Strava responde **400** quando o refresh token foi revogado (revogar em strava.com/settings/apps e buscar). O código trata o 400 como desconexão. Se o Strava responder outra coisa, ajustar `Strava::Client#refresh`.
 
 ### Ficou para depois (pequeno)
-- Quando a busca automática só liga caminhadas, o aviso "Caminhada ligada ao Strava." aparece na próxima página que você abrir, e não na hora.
 - `Strava::Client.test_double || Strava::Client.new` se repete em 4 controllers. Juntar num método só.
 - A busca automática não é cancelada se você sair da página antes de ela terminar.
 - O código OAuth (`code`) aparece no log de desenvolvimento. Dá para filtrar em `filter_parameters`.
@@ -70,7 +69,7 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
    Esperado: as de 22, 23 e 24/10/2026 continuam lá, e nenhuma tela fala em XP, nível, missão ou léguas.
 
 ### Caminhada atrasada com a próxima já montada (origem: construção da parte 5 do Rumo, 2026-12-29)
-Com outra peregrinação já montada, a do momento passa a ser ela no dia seguinte ao fim da anterior. Uma caminhada dos dias da anterior que chegue depois (do Strava ou à mão) conta nela, mas não faz festa, e a busca automática não recarrega a tela: a festa e a busca olham só a do momento. Hoje não acontece, porque só existe o Caminho da Fé. Resolver antes de montar a segunda.
+Com outra peregrinação já montada, a do momento passa a ser ela no dia seguinte ao fim da anterior. Uma caminhada dos dias da anterior que chegue depois (do Strava ou à mão) conta nela, mas não faz festa: a festa olha só a do momento. Hoje não acontece, porque só existe o Caminho da Fé. Resolver antes de montar a segunda.
 
 ### Antes de montar a segunda peregrinação (origem: revisão da parte 5 do Rumo, 2026-12-29)
 - Uma peregrinação sem viagem carrega sem erro e quebra a Semana e a Credencial no dia seguinte ao fim. Recusar ao carregar, em `World.load_all`.

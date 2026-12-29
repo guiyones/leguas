@@ -2,7 +2,7 @@
 Lista de achados, sem hash. Os técnicos já foram corrigidos.
 atualizado: 2026-12-29
 
-1. [pendente] A busca automática não atualiza a Semana quando os km não mudam
+1. [feito] A busca automática não atualiza a Semana quando os km não mudam
 2. [pendente] CLAUDE.md: caminho novo do conteúdo e saída do XP (só com o ok do usuário)
 
 Técnicos confirmados, corrigidos: `World.all` sem parâmetro de teste; a chave sempre no link do certificado; uma conta só para os km de treino; acessor sem uso no Strava de mentira; pendência já resolvida.
