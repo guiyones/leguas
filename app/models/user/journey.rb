@@ -3,8 +3,6 @@
 # Nothing before the world starts counts.
 class User::Journey
   LEAGUE_KM = 6
-  XP_PER_KM = 10
-  CLIMB_M_PER_XP = 5
 
   attr_reader :user, :world, :dates
 
@@ -153,12 +151,6 @@ class User::Journey
 
   def landmark_reached_on(landmark) = reached_on(landmark.world_km, landmark.phase.region)
 
-  def xp
-    @xp ||= (total_km * XP_PER_KM).floor + reached_milestones.sum(&:xp) +
-      Mission::XP * accomplished_missions.count + (climbed_m / CLIMB_M_PER_XP).floor +
-      world.weeks.sum { week_progress(it).xp }
-  end
-
   def week_progress(week)
     @week_progress[week] ||= begin
       week_dates = dates.select { week.covers?(it) }
@@ -178,13 +170,8 @@ class User::Journey
     world.weeks.select { week_progress(it).conquered? }
   end
 
-  def level
-    User::Level.new(xp)
-  end
-
   def achievement_keys
-    reached_milestones.map(&:key) + level.reached_titles.map { "title:#{it.key}" } +
-      completed_weeks.map { "week:#{it.phase.key}:#{it.number}" }
+    reached_milestones.map(&:key) + completed_weeks.map { "week:#{it.phase.key}:#{it.number}" }
   end
 
   # The day of the walk that brought the achievement.
@@ -222,7 +209,6 @@ class User::Journey
     def reached?(milestone)
       case milestone.kind
       when :landmark then landmark_reached?(milestone.subject)
-      when :boss then boss_appeared_on(milestone.subject).present?
       when :phase then phase_completed?(milestone.subject)
       when :region then region_completed?(milestone.subject)
       end

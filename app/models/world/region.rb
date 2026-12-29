@@ -1,6 +1,4 @@
 class World::Region
-  XP = 500
-
   attr_reader :world, :key, :name, :inspired_by, :trophy_name, :number, :start_name, :start_story,
     :phases, :start_km, :starts_on, :planned_km
 
@@ -47,7 +45,7 @@ class World::Region
   def real_km(map_km) = planned_km ? map_km * planned_km / km : map_km
 
   def milestones
-    phases.flat_map(&:milestones) + [ World::Milestone.new(key: "region:#{key}", kind: :region, at_km: end_km, xp: XP, subject: self) ]
+    phases.flat_map(&:milestones) + [ World::Milestone.new(key: "region:#{key}", kind: :region, at_km: end_km, subject: self) ]
   end
 
   private

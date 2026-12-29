@@ -99,7 +99,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "2 caminhadas novas do Strava.", flash[:notice]
   end
 
-  test "ligar que muda a semana visita a tela e ainda diz que ligou" do
+  test "ligar que só cumpre um item da semana não recarrega a tela" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
     @user.walks.create!(km: 3.3, walked_on: Date.current - 1)
@@ -107,8 +107,21 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, as: :json
 
-    assert_equal root_path, response.parsed_body["visit"]
+    assert_equal({ "visit" => nil }, response.parsed_body)
     assert_equal "Caminhada ligada ao Strava.", flash[:notice]
+  end
+
+  test "ligar que completa a semana manda pra celebração" do
+    connect
+    walk_on @user, 2, 3
+    walk_on @user, 1, 2, minutes: 40
+    walk_on @user, 0, 2
+    @fake.activities_list = [ activity(id: 1, km: 2).merge("moving_time" => 45 * 60) ]
+
+    post strava_sync_url, as: :json
+
+    assert_equal celebration_path, response.parsed_body["visit"]
+    assert_equal %w[ week:a2:1 ], @user.reload.pending_achievements.map(&:key)
   end
 
   test "nada novo" do

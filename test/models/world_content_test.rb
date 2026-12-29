@@ -182,7 +182,6 @@ class WorldContentTest < ActiveSupport::TestCase
     journey = User::Journey.new(users(:viajante), world: @world)
 
     assert_includes users(:viajante).training_log.entries_newest_first, walk
-    assert_equal 0, journey.xp
     assert_equal 0, journey.position_km
   end
 

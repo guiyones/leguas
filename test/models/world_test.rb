@@ -20,21 +20,15 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal 15, @world.landmark("a2_mark").world_km
   end
 
-  test "raridade define xp" do
-    assert_equal 100, @world.phase("a1").xp
-    assert_equal 250, @world.phase("a2").xp
-    assert @world.phase("b2").legendary?
-  end
-
-  test "milestones em ordem de caminho: marco, chefe, fim de fase, fim de região" do
+  test "milestones em ordem de caminho: marco, fim de fase, fim de região" do
     expected = [
-      [ "landmark:a1_mark", 4, 25 ], [ "phase:a1", 10, 100 ],
-      [ "landmark:a2_mark", 15, 25 ], [ "boss:a2", 30, 0 ], [ "phase:a2", 30, 250 ], [ "region:alpha", 30, 500 ],
-      [ "boss:b1", 60, 0 ], [ "phase:b1", 60, 250 ], [ "landmark:b2_mark", 70, 25 ],
-      [ "boss:b2", 100, 0 ], [ "phase:b2", 100, 250 ], [ "region:beta", 100, 500 ]
+      [ "landmark:a1_mark", 4 ], [ "phase:a1", 10 ],
+      [ "landmark:a2_mark", 15 ], [ "phase:a2", 30 ], [ "region:alpha", 30 ],
+      [ "phase:b1", 60 ], [ "landmark:b2_mark", 70 ],
+      [ "phase:b2", 100 ], [ "region:beta", 100 ]
     ]
 
-    assert_equal expected, @world.milestones.map { [ it.key, it.at_km, it.xp ] }
+    assert_equal expected, @world.milestones.map { [ it.key, it.at_km ] }
   end
 
   test "região conhece a próxima" do
@@ -150,22 +144,6 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
-  test "raridade desconhecida é inválida" do
-    Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "01.yml"), <<~YAML)
-        key: x
-        name: X
-        inspired_by: x
-        trophy_name: X
-        starts_on: 2030-01-07
-        phases:
-          - { key: x1, name: A, inspired_by: x, km: 10, symbol: x, rarity: épica }
-      YAML
-
-      assert_raises(World::Invalid) { World.load(dir) }
-    end
-  end
-
   test "semanas numeradas dentro da fase, com alívio e lembrete vindos do YAML" do
     weeks = @world.phase("a2").weeks
 
@@ -185,8 +163,6 @@ class WorldTest < ActiveSupport::TestCase
     assert_not @world.phase("a1").boss?
     assert_nil @world.phase("a1").boss
     assert_equal [ "Foco A2", "Insígnia A2" ], [ phase.focus, phase.insignia_name ]
-    assert phase.rare?
-    assert_not @world.phase("a1").rare?
   end
 
   test "chefe com tipo desconhecido é inválido" do

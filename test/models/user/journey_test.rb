@@ -17,7 +17,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 0, journey.total_km
     assert_equal 0, journey.climbed_m
     assert_equal 0, journey.position_km
-    assert_equal 0, journey.xp
     assert_empty journey.dates
     assert_empty journey.achievement_keys
     assert_equal 1, journey.current_week.region_number
@@ -35,7 +34,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 4, journey.total_km
     assert_equal 2, journey.position_km
     assert_equal [ Date.new(2030, 1, 7) ], journey.dates
-    assert_equal 40 + 30 + Mission::XP, journey.xp   # km, longa da semana 1 e o bônus do dia 7
   end
 
   test "começou, sem caminhadas: o viajante está no início" do
@@ -191,12 +189,10 @@ class User::JourneyTest < ActiveSupport::TestCase
     on "2030-01-20"
     assert_nil journey.boss_appeared_on(phase("a2"))
     assert_equal :hidden, journey.boss_status(phase("a2"))
-    assert_not_includes journey.achievement_keys, "boss:a2"
 
     on "2030-01-21"
     assert_equal Date.new(2030, 1, 21), journey.boss_appeared_on(phase("a2"))
     assert_equal :waiting, journey.boss_status(phase("a2"))
-    assert_includes journey.achievement_keys, "boss:a2"
     assert_not_includes journey.achievement_keys, "phase:a2"
   end
 
@@ -337,7 +333,7 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal [ 1, 1, 1 ], %i[ long_walk next_day_walk stairs ].map { |kind| done(week2, kind) }
   end
 
-  test "semana completa é conquistada na hora, dá xp e entra nas conquistas" do
+  test "semana completa é conquistada na hora e entra nas conquistas" do
     on "2030-01-09"
     walk "2030-01-07", 2, minutes: 40
     walk "2030-01-08", 2, minutes: 40
@@ -347,8 +343,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     week1 = @alpha.weeks.first
 
     assert_equal [ week1 ], journey.completed_weeks
-    assert_equal 2 * 15 + 30 + 50, journey.week_progress(week1).xp
-    assert_equal 70 + 2 * 15 + 30 + 50 + Mission::XP, journey.xp
     assert_equal "week:a2:1", journey.achievement_keys.last
   end
 
@@ -370,7 +364,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     week = @alpha.weeks.last
 
     assert_equal [ 0, 0 ], week.challenges.map { journey.week_progress(week).done(it) }
-    assert_equal 0, journey.week_progress(week).xp
   end
 
   test "longa sugerida olha as caminhadas de antes do começo do jogo" do
@@ -477,14 +470,12 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_not journey.boss_out_of_reach?(phase("a2"))
   end
 
-  test "xp soma km reais, marcos e escada do jogo" do
+  test "a subida soma a escada do começo em diante" do
     on "2030-02-06"
     climb "2030-01-06", 12                           # antes do começo
-    climb "2030-02-05", 6                            # 51 m, não derruba o chefe
-    walk "2030-02-05", 2
+    climb "2030-02-05", 6                            # 6 × 50 × 0,17
 
     assert_equal 51, journey.climbed_m
-    assert_equal 20 + 10, journey.xp                 # 51 / 5
   end
 
   test "missões só contam do começo em diante" do
@@ -494,7 +485,6 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert_equal 2, @user.missions.accomplished.count
     assert_equal 1, journey.accomplished_missions.count
-    assert_equal 50 + Mission::XP, journey.xp
   end
 
   test "o viajante está na fase atual mesmo com ela concluída, até o fim do mundo" do
@@ -556,11 +546,12 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal @world.milestones, journey.reached_milestones
   end
 
-  test "títulos entram nas conquistas depois dos milestones" do
+  test "as conquistas são os marcos alcançados, sem chefe à espera nem título" do
     travel_whole_world @user, world: @world
     keys = journey.achievement_keys
 
-    assert_equal "region:beta", keys[keys.index("title:andarilho") - 1]
+    assert_equal @world.milestones.map(&:key), keys
+    assert_equal %w[ landmark phase region ], keys.map { it.split(":").first }.uniq
   end
 
   test "léguas: 6 km cada pelo total, arredondando pra baixo" do

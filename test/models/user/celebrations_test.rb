@@ -16,12 +16,12 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     assert_equal %w[ region:beta phase:a2 phase:b1 phase:b2 week:a2:1 landmark:a1_mark landmark:a2_mark landmark:b2_mark ], pending
   end
 
-  test "chefe à espera, título, fim do treino e trecho sem ensaio não fazem festa" do
+  test "fim do treino e trecho sem ensaio não fazem festa" do
     walk_on @user, 60, on: Date.new(2030, 1, 10)
     travel_to Date.new(2030, 1, 21).noon
     @user.reload
 
-    OLD_KEYS.each { assert_includes @user.journey.achievement_keys, it }
+    %w[ region:alpha phase:a1 ].each { assert_includes @user.journey.achievement_keys, it }
     assert_equal %w[ landmark:a1_mark landmark:a2_mark ], pending
   end
 
@@ -29,6 +29,7 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     OLD_KEYS.each { @user.celebrations.create!(key: it) }
 
     walk = @user.walks.create!(km: 1, walked_on: Date.current)
+    assert_empty @user.journey.achievement_keys & OLD_KEYS
     assert_equal OLD_KEYS, @user.celebrations.order(:id).pluck(:key)
 
     walk.destroy

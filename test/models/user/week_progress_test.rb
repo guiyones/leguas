@@ -188,14 +188,6 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     assert_equal 0, progress(@week2).done(stairs)
   end
 
-  test "xp soma os desafios e o carimbo da semana completa" do
-    incomplete = progress(@week2, walks: [ walk(3), walk(2, day: 1), walk(2, day: 3, minutes: 40) ])
-    complete = progress(@week1, walks: [ walk(3), walk(2, day: 2, minutes: 40), walk(2, day: 3, minutes: 40) ])
-
-    assert_equal 30 + 30 + 15, incomplete.xp
-    assert_equal 30 + 2 * 15 + 50, complete.xp
-  end
-
   test "carimbo sai quando todos os desafios estão feitos" do
     walks = [ walk(3), walk(2, day: 1), walk(2, day: 2, minutes: 40), walk(2, day: 3, minutes: 40) ]
     stairs = [ StairSession.new(climbs: 5) ]
@@ -286,7 +278,6 @@ class User::WeekProgressTest < ActiveSupport::TestCase
 
     assert_not progress(week).conquered?
     assert_nil progress(week).conquered_on
-    assert_equal 0, progress(week).xp
   end
 
   private

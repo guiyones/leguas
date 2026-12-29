@@ -41,7 +41,7 @@ class UserTest < ActiveSupport::TestCase
     user.walks.create!(km: 5, walked_on: Date.current)
 
     assert_not journey.equal?(user.journey)
-    assert_operator user.journey.xp, :>, journey.xp
+    assert_equal [ 0, 5 ], [ journey.total_km, user.journey.total_km ]
   end
 
   test "jornada num mundo escolhido não é guardada" do

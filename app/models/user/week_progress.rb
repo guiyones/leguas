@@ -6,21 +6,6 @@
 # next day's walk, so that a longer walk later doesn't undo a pair. All the others count as
 # the week's walks. A role exists only in a week that asks for it.
 class User::WeekProgress
-  WALK_XP = 15
-  LONG_WALK_XP = 30
-  NEXT_DAY_WALK_XP = 30
-  STAIRS_XP = 15
-  COMPLETE_XP = 50
-
-  def self.xp_per(challenge)
-    case challenge.kind
-    when :walks then WALK_XP
-    when :long_walk then LONG_WALK_XP
-    when :next_day_walk then NEXT_DAY_WALK_XP
-    when :stairs then STAIRS_XP
-    end
-  end
-
   attr_reader :week, :suggestion
 
   def initialize(week, walks:, stair_sessions:, suggestion:)
@@ -60,10 +45,6 @@ class User::WeekProgress
     if conquered?
       (week.starts_on..week.ends_on).find { through(it).conquered? }
     end
-  end
-
-  def xp
-    week.challenges.sum { done(it) * self.class.xp_per(it) } + (conquered? ? COMPLETE_XP : 0)
   end
 
   # The walk that plays the long walk's role, nil while none does.
