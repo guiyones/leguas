@@ -21,7 +21,7 @@
       <% x, y = stop.x.round(1), stop.y.round(1)
          chosen = selected.present? && stop.landmark == selected %>
       <%= tag.a href: map_path(place: stop.landmark&.key), class: [ "route-profile__stop", ("route-profile__stop--passed" if stop.passed), ("route-profile__stop--strong" if profile_stop_strong?(stop, journey, selected: selected)) ],
-            aria: { current: ("true" if chosen) } do %>
+            aria: { current: ("true" if chosen), label: ("#{stop.name}, já alcançada" if stop.passed && stop.landmark) } do %>
         <line x1="<%= x %>" x2="<%= x %>" y1="<%= y %>" y2="220"/>
         <% if chosen %>
           <circle class="route-profile__ring" cx="<%= x %>" cy="<%= y %>" r="11"/>

@@ -116,6 +116,14 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".route-profile__stop--passed", 2
   end
 
+  test "o perfil diz por escrito as cidades já alcançadas" do
+    walk_on @user, 97, on: Date.new(2027, 1, 5)
+    open_on Date.new(2027, 1, 6), root_url
+
+    assert_equal [ "Andradas, já alcançada" ], css_select("[data-testid=profile] a[aria-label]").map { it["aria-label"] }
+    assert_select "[data-testid=profile] a[aria-label]", text: "Andradas"
+  end
+
   test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
     sign_in @user
 
