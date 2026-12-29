@@ -6,6 +6,14 @@ class User::TravelerTest < ActiveSupport::TestCase
     assert_not users(:novato).traveler?
   end
 
+  test "só conta o nome já salvo, não o do formulário" do
+    users(:viajante).name = ""
+    users(:novato).name = "Zé"
+
+    assert users(:viajante).traveler?
+    assert_not users(:novato).traveler?
+  end
+
   test "no contexto traveler exige nome e meta válidos" do
     user = users(:novato)
     user.assign_attributes(name: "", daily_goal_km: 4)

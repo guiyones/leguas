@@ -10,7 +10,8 @@ module User::Traveler
     end
   end
 
+  # O nome salvo: um formulário recusado não muda quem já é viajante, nem cria um.
   def traveler?
-    name.present?
+    name_in_database.present?
   end
 end
