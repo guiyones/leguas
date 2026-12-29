@@ -380,7 +380,7 @@ test "avisa quando o chefe está acima da longa sugerida"
 
 Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e voltar para peregrinação, que quero fazer mais várias depois". A base é o app centrado na peregrinação (plano, mapa, caminhadas, viagem), com alguma gamificação junto. Vem logo depois da etapa 3 e absorve a antiga etapa 6b ("as outras telas no estilo do painel"), para cada tela ser redesenhada uma vez só.
 
-- [ ] **3b.1 Desenho:** com `superpowers:brainstorming`. Proposta do que fica do jogo, do que sai e com que nome, e mockups renderizados de antes e depois do painel e das outras telas (Fase, Mapa, Diário, Troféus, Histórico, Menu, Perfil), em artifact com link, uma decisão por mensagem. Nome novo do app decidido por ele.
+- [x] **3b.1 Desenho:** com `superpowers:brainstorming`. Proposta do que fica do jogo, do que sai e com que nome, e mockups renderizados de antes e depois do painel e das outras telas (Fase, Mapa, Diário, Troféus, Histórico, Menu, Perfil), em artifact com link, uma decisão por mensagem. Nome novo do app decidido por ele.
   - **Decidido em 2026-12-28, o que fica do jogo:** o carimbo de cada cidade, o carimbo da semana cumprida, os 4 chefes como "ensaios" (uma caminhada só cada: 12, 16, 21 e 28 km, nas semanas 3, 7, 11 e 15; mudado por ele em 2026-12-28, antes eram 12, 24, 33 e 46 km), a festa quando sai um carimbo e o certificado da chegada.
   - **Insígnia do ensaio, decidido em 2026-12-28:** cada um dos 4 ensaios ganha um desenho próprio, no mesmo mockup dos 16 carimbos, antes da parte 3.
   - **O que sai:** XP, níveis e títulos, insígnias e troféus, a missão do dia, a contagem em léguas e o nome Léguas.
@@ -391,8 +391,8 @@ Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e 
   - **Tela Caminho, decidido em 2026-12-28:** junta Mapa e Fase numa tela só, com a rota inteira até Aparecida, o quadro da cidade escolhida (história, onde dormir, apoio e relevo) e embaixo os quatro trechos do treino e os dias da viagem. Os itens da semana ficam só na tela Semana. Mockup aprovado: https://claude.ai/artifact/XiuhS52WeUyB4dFWnS6zB1
   - **Tela Caminhadas, decidido em 2026-12-28:** junta Histórico, Menu e Perfil. Caminhadas por semana, com o que cada uma cumpriu; ao lado, os totais, as de antes de 4/1, o Strava e a conta. Registrar, Editar e Excluir ficam no app até a etapa 6. Mockup aprovado: https://claude.ai/artifact/7mULiHMZDyKS7d34EBDoU9
   - **Construção, decidido em 2026-12-28:** uma tela por vez, em cinco partes (nome, cores, menu e Semana; Caminho; Credencial; Caminhadas; limpeza e várias peregrinações), e ele testa cada parte antes da próxima. Spec: `docs/superpowers/specs/2026-12-28-rumo-design.md`.
-- [ ] **3b.2 Spec e plano:** uma spec curta própria com o que ele escolher, incluindo como o app guarda várias peregrinações (rota, plano de treino, dias da viagem e credencial de cada uma), e as tarefas da construção acrescentadas aqui. Nada é construído antes do ok dele na spec.
-- [ ] **3b.3 Construção:** tarefas e roteiro de teste definidos em 3b.2.
+- [x] **3b.2 Spec e plano:** uma spec curta própria com o que ele escolher, incluindo como o app guarda várias peregrinações (rota, plano de treino, dias da viagem e credencial de cada uma), e as tarefas da construção acrescentadas aqui. Nada é construído antes do ok dele na spec.
+- [ ] **3b.3 Construção:** plano próprio, em cinco partes: `docs/superpowers/plans/2026-12-28-rumo.md`. Das etapas 5.1 e 6.1 abaixo, sai o que ele já faz (escrita no Strava, missão, XP, Fase e Menu); onde o texto disser Léguas, Histórico ou painel, leia Rumo, Caminhadas e Semana.
 
 O que muda nas etapas seguintes depende dessa spec: a etapa 4 (arte) perde o que sair do jogo, a 6 tira o que sobrar dele, e a 7 usa os dias da viagem. As telas de registrar caminhada e a escada não são redesenhadas: saem na etapa 6.
 
