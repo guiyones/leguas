@@ -111,8 +111,20 @@ class MapTest < ApplicationSystemTestCase
     page.driver.browser.action.send_keys(:enter).perform
 
     assert_place_open "Luminosa"
-    assert_selector ".place h1:focus", text: "Luminosa"
+    assert_selector ".place h1:focus-visible", text: "Luminosa"
+    assert_equal "solid", outline_of(".place h1")
     assert_same_page
+  end
+
+  test "com o mouse, o foco vai para o nome da cidade sem contorno" do
+    open_map 1366, 768
+
+    { "Luminosa" => "[data-testid=profile] a text", "Campista" => ".stretch a" }.each do |name, link|
+      find(link, text: name).click
+
+      assert_selector ".place h1:focus", text: name
+      assert_equal "none", outline_of(".place h1")
+    end
   end
 
   test "com a sessão encerrada, clicar numa cidade abre a tela de entrar inteira, e depois dela a cidade" do
