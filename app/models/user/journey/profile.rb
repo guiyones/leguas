@@ -39,7 +39,9 @@ class User::Journey::Profile
   TRIP_LABEL_AT = 0.23
 
   Label = Data.define(:x, :y, :anchor)
-  Section = Data.define(:trip, :starts_on, :last_day, :ends_at, :area, :label)
+  Section = Data.define(:region, :area, :label) do
+    def trip = region.trip?
+  end
   Stretch = Data.define(:trip, :line, :area)
   Stop = Data.define(:landmark, :x, :y, :passed) do
     def name = landmark.name
@@ -75,8 +77,7 @@ class User::Journey::Profile
   # O treino e a viagem.
   def sections
     @sections ||= @world.regions.map do |region|
-      Section.new(trip: region.trip?, starts_on: region.starts_on, last_day: region.trip_days.last, ends_at: region.landmarks.last&.name,
-        area: area(region.start_km, region.end_km), label: section_label(region))
+      Section.new(region: region, area: area(region.start_km, region.end_km), label: section_label(region))
     end
   end
 
