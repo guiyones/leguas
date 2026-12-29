@@ -31,6 +31,8 @@
 - `Strava::Connection.connect!` e `sync!` não têm a versão sem `!`, que o STYLE.md pede. Renomear junto da tarefa 5.2.
 - `scopes` da conexão é gravado e ninguém lê. Decidir depois da primeira conexão de verdade (tarefa 5.4).
 - Na 5.4, conferir também o que o Strava responde a um refresh token já usado.
+- Também na 5.4: se o Strava recusar um refresh token já usado, duas renovações no mesmo instante ainda podem apagar a conexão, e é preciso conectar de novo.
+- Casos raros da caminhada à mão com o Strava, que somem na tarefa 6.1. Com duas à mão e duas do Strava parecidas no mesmo dia, ligar sempre o par mais próximo pode deixar uma de cada lado sem par, e o dia soma km a mais (à mão 5,2 e 4,6; Strava 5,6 e 5,0). Ao separar, um tempo digitado exatamente igual ao do Strava também é apagado.
 - Repetições pequenas, sem efeito na tela: `WalkHistory#feats` (vai e volta pela chave), `LongWalkSuggestion#km_of`, a soma de km de uma lista de dias (3 lugares), o par `forget_training_log` e `forget_unreached_celebrations` (3), a margem de `.week-symbol` (4), `trip_span` e `week_span`, e as variáveis de instância nas partials da festa.
 - Nos testes de navegador, a conexão falsa com o Strava e a atividade de exemplo se repetem em `strava_test.rb` e `map_test.rb`. Juntar num método só.
 - Somem na tarefa 6.1: `stat`, `pace`, o link repetido em Rotas e o `.tr` do formulário de caminhada.

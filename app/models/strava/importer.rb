@@ -100,7 +100,7 @@ class Strava::Importer
       false
     end
 
-    # O tempo e a subida que vieram da atividade. Os digitados à mão ficam.
+    # O tempo e a subida que vieram da atividade. Os diferentes dela foram digitados e ficam.
     def borrowed(walk, attributes)
       attributes.slice(:duration_s, :elevation_gain_m).select { |name, value| walk[name] == value }.transform_values { nil }
     end
