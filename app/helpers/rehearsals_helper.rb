@@ -13,6 +13,9 @@ module RehearsalsHelper
     end
   end
 
+  # O carimbo da semana saiu, com ou sem o ensaio.
+  def week_stamped?(symbol) = symbol.in?(%i[ stamped rehearsal_waiting rehearsal_done ])
+
   # O ensaio do trecho atual e, depois dele, os dos trechos que já passaram. Na viagem não se
   # pede mais nenhum: os que faltam ficam só na fila das semanas.
   def rehearsals(journey)

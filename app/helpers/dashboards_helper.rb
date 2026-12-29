@@ -98,7 +98,7 @@ module DashboardsHelper
       ("longa de #{format_km(week.long_walk_km)}" if week.long_walk_km),
       ("alívio" if week.light?),
       ("semana de ensaio" if week.boss?),
-      ("com carimbo" if symbol.in?(%i[ stamped rehearsal_waiting rehearsal_done ])),
+      ("com carimbo" if week_stamped?(symbol)),
       ("o ensaio espera" if symbol == :rehearsal_waiting),
       ("ensaio cumprido" if symbol.in?(%i[ rehearsal_done rehearsal_only ])),
       ("você está aqui" if current)
