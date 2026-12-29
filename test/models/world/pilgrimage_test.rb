@@ -57,6 +57,12 @@ class World::PilgrimageTest < ActiveSupport::TestCase
     assert_match "km crescente", error.message
   end
 
+  test "km repetido no perfil é recusado" do
+    error = assert_raises(World::Invalid) { build_world("altitudes" => [ [ 0, 500 ], [ 50, 450 ], [ 50, 420 ], [ 100, 400 ] ]) }
+
+    assert_match "km crescente", error.message
+  end
+
   test "um ponto do perfil sem altitude é recusado" do
     [ [ 50 ], [ 50, nil ], [ 50, "420" ], 50 ].each do |point|
       error = assert_raises(World::Invalid, point.inspect) { build_world("altitudes" => [ [ 0, 500 ], point, [ 100, 400 ] ]) }
