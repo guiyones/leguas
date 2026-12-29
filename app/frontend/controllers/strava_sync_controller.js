@@ -17,9 +17,15 @@ export default class extends Controller {
       if (!response.ok) return
 
       const { visit } = await response.json()
-      if (visit) Turbo.visit(visit)
+      if (visit) this.#open(visit)
     } catch {
       // sem rede ou resposta vazia: a busca tenta de novo na próxima abertura
     }
+  }
+
+  // As telas guardadas para o voltar do navegador, esta inclusive, são de antes da busca.
+  #open(url) {
+    Turbo.cache.clear()
+    Turbo.visit(url, { shouldCacheSnapshot: false })
   }
 }

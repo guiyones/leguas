@@ -44,4 +44,34 @@ class StravaTest < ApplicationSystemTestCase
     assert_no_selector "[data-controller=strava-sync]"
     assert_text "1 de 2"
   end
+
+  test "voltar para Caminhadas depois da busca automática mostra a caminhada nova" do
+    user = users(:viajante)
+    sign_in_as user
+    visit walks_url
+
+    user.create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref", synced_at: nil,
+                                   expires_at: 1.hour.from_now, scopes: "read,activity:read_all")
+    Strava::Client.test_double = FakeStravaClient.new(activities_list: [
+      { "id" => 1, "sport_type" => "Walk", "name" => "Volta do lago", "distance" => 2_000.0,
+        "moving_time" => 1_200, "total_elevation_gain" => 10.0,
+        "start_date_local" => "#{Date.current.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "" } }
+    ])
+    click_on "Semana"
+    assert_text "1 caminhada nova do Strava."
+
+    go_back until_path: walks_path
+
+    assert_text "Volta do lago"
+  end
+
+  private
+    # A tela de antes pode voltar em mais de um passo.
+    def go_back(until_path:)
+      3.times do
+        page.go_back
+        break if page.has_current_path?(until_path, wait: 1)
+      end
+      assert_current_path until_path
+    end
 end
