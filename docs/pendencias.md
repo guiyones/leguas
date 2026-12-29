@@ -38,7 +38,10 @@
 - Somem na tarefa 6.1: `stat`, `pace`, o link repetido em Rotas e o `.tr` do formulário de caminhada.
 
 ### Voltar ao ponto antes da parte 5 do Rumo (origem: construção, 2026-12-29)
-As partes 3 e 4 ainda não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
+As partes 3, 4 e 5 não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
+
+### Os 13 passos de teste do Rumo foram pulados (origem: decisão do usuário, 2026-12-29)
+O usuário decidiu pular os 13 passos (4 da parte 3, 4 da parte 4 e 5 da parte 5) e autorizou o merge do PR #26 sem eles. Um script conferiu os textos e os números esperados em cópias separadas, mas ninguém olhou a aparência das telas nesses roteiros. Os passos continuam abaixo, e as cópias, prontas, para quando ele quiser.
 
 ### Teste da parte 3 do Rumo, pulado pelo usuário (origem: construção, 2026-12-29)
 A Credencial e a festa única estão construídas e revisadas, mas o usuário ainda não testou. O teste é numa cópia do banco, em 23/1/2027, com 8 caminhadas de exemplo (46,6 km) e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-3/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela.
@@ -68,7 +71,7 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
 4. Controle: passar por Semana, Caminho e Credencial.
    Esperado: iguais, sem nenhuma tela escura.
 
-### Teste da parte 5 do Rumo, para fazer depois (origem: construção, 2026-12-29)
+### Teste da parte 5 do Rumo, pulado pelo usuário (origem: construção, 2026-12-29)
 A limpeza e as "Peregrinações feitas" estão construídas e revisadas, mas o usuário ainda não testou. O teste é em outra cópia do banco, em 8/5/2027, o dia seguinte ao fim da viagem, com o treino e a viagem completos (666 km), as 3 caminhadas antigas dele e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-5/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela. Só uma cópia fica ligada por vez.
 
 Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 3001 -- ~/Projects/leguas/.superpowers/teste-rumo-parte-5/ligar.sh`. Desligar: `~/Projects/metodo/bin/servidor-teste parar --sessao rumo-3001`. Para recomeçar, com ela desligada, copiar `copia-pronta.sqlite3` por cima de `copia.sqlite3`.
