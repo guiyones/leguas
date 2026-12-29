@@ -382,6 +382,7 @@ Decisão do Guilherme em 2026-12-28: "quero tirar toda essa temática Léguas e 
 
 - [ ] **3b.1 Desenho:** com `superpowers:brainstorming`. Proposta do que fica do jogo, do que sai e com que nome, e mockups renderizados de antes e depois do painel e das outras telas (Fase, Mapa, Diário, Troféus, Histórico, Menu, Perfil), em artifact com link, uma decisão por mensagem. Nome novo do app decidido por ele.
   - **Decidido em 2026-12-28, o que fica do jogo:** o carimbo de cada cidade, o carimbo da semana cumprida, os 4 chefes como "ensaios" (uma caminhada só cada: 12, 16, 21 e 28 km, nas semanas 3, 7, 11 e 15; mudado por ele em 2026-12-28, antes eram 12, 24, 33 e 46 km), a festa quando sai um carimbo e o certificado da chegada.
+  - **Insígnia do ensaio, decidido em 2026-12-28:** cada um dos 4 ensaios ganha um desenho próprio, no mesmo mockup dos 16 carimbos, antes da parte 3.
   - **O que sai:** XP, níveis e títulos, insígnias e troféus, a missão do dia, a contagem em léguas e o nome Léguas.
   - **Molde do painel e da credencial** (a credencial junta Diário e Troféus): https://claude.ai/artifact/UnFveKaCNy6HLPJWZMqUmS
   - **Nome novo do app, decidido em 2026-12-28:** Rumo, com a seta amarela no desenho ao lado do nome e a peregrinação do momento embaixo ("Caminho da Fé, 2027"). Mockup (o primeiro topo): https://claude.ai/artifact/5gTQiyAajqieASG7z7BEwF
@@ -438,6 +439,8 @@ Quando: de preferência antes de 4/1, quando o jogo começa a contar, porque a p
 ---
 
 # Etapa 4: arte nova (enquanto ele não assina o Strava)
+
+**Cancelada em 2026-12-28.** Os 16 carimbos e as 4 insígnias dos ensaios são feitos na parte 3 da etapa 3b; o resto da arte sai do app. O texto abaixo fica só como registro.
 
 A arte é decisão dele. Antes de produzir, a skill `superpowers:brainstorming` com mockup renderizado (regra dele: imagem de verdade, com link).
 
