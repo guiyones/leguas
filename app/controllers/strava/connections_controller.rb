@@ -13,8 +13,9 @@ class Strava::ConnectionsController < ApplicationController
     if (connection = Current.user.strava_connection)
       begin
         strava_client.deauthorize(connection.fresh_access_token(strava_client))
-      rescue Strava::Error
-        # o Strava recusou ou está fora do ar: a conexão local sai do mesmo jeito
+      rescue Strava::Error => error
+        # O Strava recusou ou está fora do ar: a conexão local sai do mesmo jeito.
+        Rails.logger.warn("Strava: desconexão falhou (#{error.class}: #{error.message})")
       end
       connection.destroy
     end

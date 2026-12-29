@@ -35,12 +35,13 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "access-novo", @fake.calls.last.last
   end
 
-  test "desconectar apaga mesmo se o Strava falhar" do
-    def @fake.deauthorize(_) = raise(Strava::Error)
+  test "desconectar apaga mesmo se o Strava falhar, e a falha fica no log" do
+    def @fake.deauthorize(_) = raise(Strava::Error, "fora do ar")
 
-    delete strava_connection_url
+    log = capture_log { delete strava_connection_url }
 
     assert_not Strava::Connection.exists?(@connection.id)
+    assert_match "Strava: desconexão falhou (Strava::Error: fora do ar)", log
   end
 
   test "interruptor desliga a escrita" do
@@ -49,4 +50,15 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to walks_path
     assert_not @connection.reload.write_back?
   end
+
+  private
+    def capture_log
+      output = StringIO.new
+      logger = Logger.new(output)
+      Rails.logger.broadcast_to logger
+      yield
+      output.string
+    ensure
+      Rails.logger.stop_broadcasting_to logger
+    end
 end
