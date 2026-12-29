@@ -82,6 +82,28 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     assert_equal @world.phase("a2"), history.feats_of(walk).first.subject
   end
 
+  test "o ensaio de uma caminhada só fica na que o cumpriu, e a cidade continua na última do dia" do
+    walk "2030-01-08", 20
+    morning = walk "2030-01-22", 12
+    evening = walk "2030-01-22", 1
+
+    assert_equal [ %w[ phase:a2 ], %w[ landmark:a2_mark ] ], feat_keys(morning, evening)
+  end
+
+  test "com duas que cumprem o ensaio no mesmo dia, ele fica na primeira" do
+    short, first, second = walk("2030-01-22", 1), walk("2030-01-22", 12), walk("2030-01-22", 13)
+
+    assert_equal [ [], %w[ phase:a2 ], [] ], feat_keys(short, first, second).map { it - %w[ landmark:a1_mark landmark:a2_mark ] }
+  end
+
+  test "o ensaio de dias seguidos, que nenhuma caminhada cumpre sozinha, fica na última do último dia" do
+    first = walk "2030-02-04", 4, load_kg: 5
+    morning = walk "2030-02-05", 5, load_kg: 5
+    evening = walk "2030-02-05", 1
+
+    assert_equal [ [], [], %w[ phase:b2 ] ], feat_keys(first, morning, evening)
+  end
+
   test "carimbo da semana e chegada não são feitos de uma caminhada" do
     week = [ walk("2030-01-07", 3), walk("2030-01-08", 2, minutes: 40), walk("2030-01-09", 2, minutes: 40) ]
     trip = (4..10).map { walk Date.new(2030, 2, it), 10 }         # os 70 km da Beta

@@ -45,20 +45,21 @@ class User::WalkHistory
     end
   end
 
-  # What was achieved on a day goes to its last walk.
-  def feats_of(walk)
-    if walk == @log.walks_on(walk.walked_on).last
-      feats_by_date.fetch(walk.walked_on, [])
-    else
-      []
-    end
-  end
+  def feats_of(walk) = feats_by_walk.fetch(walk, [])
 
   private
     def dates_by_period = journey.dates.group_by { [ @world.region_on(it), @world.week_on(it) ] }
 
-    def feats_by_date
-      @feats_by_date ||= feats.group_by { journey.achieved_on(it) }
+    def feats_by_walk
+      @feats_by_walk ||= feats.group_by { walk_of(it) }
+    end
+
+    # A rehearsal goes to the first walk that met it alone. A town, reached by adding up the km,
+    # and a rehearsal no single walk meets go to the last walk of the day.
+    def walk_of(achievement)
+      walks = @log.walks_on(journey.achieved_on(achievement))
+      met = walks.find { achievement.subject.boss.met_by?(it) } if achievement.kind == "phase"
+      met || walks.last
     end
 
     def feats

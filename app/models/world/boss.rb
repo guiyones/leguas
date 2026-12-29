@@ -17,11 +17,18 @@ class World::Boss
 
   def defeated_on?(date, log:, since:)
     case kind
-    when "distance" then log.walks_on(date).any? { it.reaches?(km) } && date >= since
-    when "distance_with_load" then log.walks_on(date).any? { it.reaches?(km) && loaded?(it) } && date >= since
+    when "distance", "distance_with_load" then date >= since && log.walks_on(date).any? { met_by?(it) }
     when "climb" then date >= since && climbed(log.stair_sessions_on(date)) >= climb_m
     when "climb_with_load" then date >= since && climbed(log.stair_sessions_on(date).select { loaded?(it) }) >= climb_m
     when "consecutive_days" then consecutive_days_ending_on?(date, log: log, since: since)
+    end
+  end
+
+  # Only a distance is met by a walk alone; the other kinds take a day's climbs or several days.
+  def met_by?(walk)
+    case kind
+    when "distance" then walk.reaches?(km)
+    when "distance_with_load" then walk.reaches?(km) && loaded?(walk)
     end
   end
 

@@ -28,6 +28,15 @@ class World::BossTest < ActiveSupport::TestCase
     end
   end
 
+  test "só o ensaio de distância é cumprido por uma caminhada sozinha" do
+    assert boss(kind: "distance", km: 12).met_by?(walk(12))
+    assert_not boss(kind: "distance", km: 12).met_by?(walk(11))
+    assert boss(kind: "distance_with_load", km: 12, load_kg: 5).met_by?(walk(12, 5))
+    assert_not boss(kind: "distance_with_load", km: 12, load_kg: 5).met_by?(walk(12))
+    assert_not boss(kind: "consecutive_days", days: 2, km: 10, load_kg: 5).met_by?(walk(20, 5))
+    assert_not boss(kind: "climb", climb_m: 100).met_by?(walk(20))
+  end
+
   test "consecutive_days arredonda a soma dos dias, não cada caminhada" do
     boss = boss(kind: "consecutive_days", days: 2, km: 24, load_kg: 0)
     two_days = ->(first, second) { log(today - 1 => [ walk(first) ], today => [ walk(second) ]) }
