@@ -27,6 +27,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
       assert_select "title", /\A.+ · Rumo\z/
       assert_no_match(/léguas/i, css_select("title, header.topbar, h1").text)
       assert_select "body.legacy", LEGACY.include?(path) ? 1 : 0
+      assert_old_name_gone unless LEGACY.include?(path)
     end
   end
 
@@ -41,6 +42,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
       assert_topbar
       assert_select "nav a[aria-current=true]", { text: "Caminhadas", count: 1 }, path
       assert_select "body.legacy", 0
+      assert_old_name_gone
     end
   end
 
@@ -71,6 +73,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
   test "entrar e pedir o código mostram só a marca" do
     get new_session_url
     assert_brand_only
+    assert_select "h1", text: "Entrar"
 
     post auth_tokens_url, params: { email_address: @user.email_address }
     get new_auth_tokens_validations_url
@@ -170,6 +173,11 @@ class TopbarTest < ActionDispatch::IntegrationTest
       assert_select ".topbar a, .topbar button", 0
       assert_select "[data-testid=departure]", 0
       assert_select "body.legacy", 0
+      assert_old_name_gone
+    end
+
+    # No corpo inteiro, inclusive em title, aria-label e alt.
+    def assert_old_name_gone
       assert_no_match(/léguas/i, response.body)
     end
 
