@@ -49,19 +49,13 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal [ 45 ] * 16 + [ 30 ], walks.map(&:min_minutes)
   end
 
-  test "mochila, caminhadas e longa por escrito em toda semana" do
+  test "mochila e caminhadas por escrito em toda semana" do
     assert_equal [ "2–3 kg", "3 kg", "3–4 kg", "3–4 kg", "4–5 kg", "4–5 kg", "5 kg", "5 kg", "5–6 kg", "6 kg", "6–7 kg", "6–7 kg",
       "peso real", "peso real", "kit completo", "peso real", "metade do peso" ], @training.weeks.map(&:load)
 
     @training.weeks.each do |week|
-      long_km = challenge(week, :long_walk).km.to_s.tr(".", ",")
       walks = challenge(week, :walks)
-
-      assert week.long_walk.start_with?("#{long_km} km"), "semana #{week.region_number}: #{week.long_walk}"
       assert_equal "#{walks.count} de #{walks.min_minutes} min", week.short_walks
-      if next_day = challenge(week, :next_day_walk)
-        assert week.long_walk.end_with?("#{next_day.km} km no dia seguinte"), "semana #{week.region_number}: #{week.long_walk}"
-      end
     end
   end
 
@@ -163,7 +157,6 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "nenhum desafio nem chefe de escada" do
     assert_empty @training.weeks.flat_map(&:challenges).map(&:kind) - %i[ long_walk next_day_walk walks ]
-    assert_empty @training.weeks.filter_map(&:stairs)
     assert_empty @training.phases.map { it.boss.kind } & %w[ climb climb_with_load ]
   end
 

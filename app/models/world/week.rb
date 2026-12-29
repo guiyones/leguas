@@ -1,10 +1,10 @@
 class World::Week
   SATURDAY = 5   # contando de segunda, que é 0
 
-  attr_reader :number, :region_number, :phase, :challenges, :short_walks, :long_walk, :load, :stairs, :note
+  attr_reader :number, :region_number, :phase, :challenges, :short_walks, :load, :note
 
   def initialize(data, number:, region_number:, phase:)
-    @short_walks, @long_walk, @load, @stairs, @note = data.values_at("short_walks", "long_walk", "load", "stairs", "note")
+    @short_walks, @load, @note = data.values_at("short_walks", "load", "note")
     @long_walk_weekday = parse_weekday(data.fetch("long_walk_weekday", SATURDAY), region_number)
     @light = data.fetch("light", false)
     @number = number

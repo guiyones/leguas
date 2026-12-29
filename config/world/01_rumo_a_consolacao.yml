@@ -21,29 +21,25 @@ phases:
     symbol: placa de divisa entre São Paulo e Minas numa estrada de terra
     insignia_name: Divisa de Minas
     weeks:
-      - long_walk: 10 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 2–3 kg
         note: Use o calçado do Caminho desde já.
         challenges:
           long_walk: { km: 10 }
           walks: { count: 2, min_minutes: 45 }
-      - long_walk: 11 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 3 kg
         note: "Cuide dos pés: pare no primeiro ponto quente."
         challenges:
           long_walk: { km: 11 }
           walks: { count: 2, min_minutes: 45 }
-      - long_walk: 12 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 3–4 kg
         note: Boa semana para incluir uma subida.
         challenges:
           long_walk: { km: 12 }
           walks: { count: 2, min_minutes: 45 }
-      - long_walk: 10 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 3–4 kg
         light: true
         note: "Semana de alívio: caminhadas leves."
@@ -71,31 +67,27 @@ phases:
     symbol: sol e lua sobre a mesma estrada, dois dias seguidos
     insignia_name: Dois Dias de Estrada
     weeks:
-      - long_walk: 13 km
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 4–5 kg
         note: Longa com morros. Começam as descidas, uma vez por semana.
         challenges:
           long_walk: { km: 13 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 14,5 km, e 6 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 4–5 kg
         note: Primeiro fim de semana duplo. Mantenha a descida semanal. Carnaval na terça, 9/2.
         challenges:
           long_walk: { km: 14.5 }
           next_day_walk: { km: 6 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 16 km, e 8 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 5 kg
         note: Continue com uma descida na semana.
         challenges:
           long_walk: { km: 16 }
           next_day_walk: { km: 8 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 12 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 5 kg
         light: true
         note: "Semana de alívio: caminhadas leves."
@@ -135,32 +127,28 @@ phases:
     symbol: dois bastões de caminhada cruzados sobre morros
     insignia_name: Fôlego de Serra
     weeks:
-      - long_walk: 17,5 km, e 10 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 5–6 kg
         note: Longa com morros. Hora de começar com os bastões.
         challenges:
           long_walk: { km: 17.5 }
           next_day_walk: { km: 10 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 19 km, e 10 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 6 kg
         note: "Meça a perda de suor: pese-se antes e depois da longa."
         challenges:
           long_walk: { km: 19 }
           next_day_walk: { km: 10 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 21 km, e 12 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: 6–7 kg
         note: Mantenha a descida semanal, leve os bastões na longa e teste o lanche da viagem.
         challenges:
           long_walk: { km: 21 }
           next_day_walk: { km: 12 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 15 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: 6–7 kg
         light: true
         note: "Semana de alívio: caminhadas leves. Sexta-feira Santa em 26/3, Páscoa em 28/3."
@@ -196,40 +184,35 @@ phases:
     symbol: mochila pronta na porta, com a serra ao fundo
     insignia_name: Ensaio Cumprido
     weeks:
-      - long_walk: 23 km, e 15 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: peso real
         note: Na longa, busque 600 m de subida e anote seu ritmo na subida.
         challenges:
           long_walk: { km: 23 }
           next_day_walk: { km: 15 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 25 km, e 18 km no dia seguinte
-        short_walks: 3 de 45 min
+      - short_walks: 3 de 45 min
         load: peso real
         note: Na longa, busque de 800 a 1.000 m de subida.
         challenges:
           long_walk: { km: 25 }
           next_day_walk: { km: 18 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 28 km, e 20 km no dia seguinte
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: kit completo
         note: Ensaio geral, com tudo como na viagem. É o último fim de semana duplo.
         challenges:
           long_walk: { km: 28 }
           next_day_walk: { km: 20 }
           walks: { count: 2, min_minutes: 45 }
-      - long_walk: 15 km
-        short_walks: 2 de 45 min
+      - short_walks: 2 de 45 min
         load: peso real
         light: true
         note: Semana de redução, com 25% menos volume. Tiradentes na quarta, 21/4.
         challenges:
           long_walk: { km: 15 }
           walks: { count: 2, min_minutes: 45 }
-      - long_walk: 10 km
-        long_walk_weekday: 0   # segunda; sem isto, a longa é no sábado (5)
+      - long_walk_weekday: 0   # segunda; sem isto, a longa é no sábado (5)
         short_walks: 2 de 30 min
         load: metade do peso
         light: true
