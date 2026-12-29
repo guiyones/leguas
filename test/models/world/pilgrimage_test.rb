@@ -51,6 +51,20 @@ class World::PilgrimageTest < ActiveSupport::TestCase
     end
   end
 
+  test "um ponto do perfil fora de ordem é recusado" do
+    error = assert_raises(World::Invalid) { build_world("altitudes" => [ [ 0, 500 ], [ 60, 450 ], [ 40, 420 ], [ 100, 400 ] ]) }
+
+    assert_match "km crescente", error.message
+  end
+
+  test "um ponto do perfil sem altitude é recusado" do
+    [ [ 50 ], [ 50, nil ], [ 50, "420" ], 50 ].each do |point|
+      error = assert_raises(World::Invalid, point.inspect) { build_world("altitudes" => [ [ 0, 500 ], point, [ 100, 400 ] ]) }
+
+      assert_match "pares", error.message
+    end
+  end
+
   private
     def build_world(changes)
       data = { "name" => "Caminho Alfa", "year" => 2030, "ends_on" => Date.new(2030, 3, 31),

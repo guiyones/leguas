@@ -21,14 +21,14 @@ class World
     end
 
     private
+      def load_yaml(file) = YAML.load_file(file, permitted_classes: [ Date ])
+
       def load_pilgrimage(file, altitude_file)
         if File.exist?(file)
           altitudes = JSON.parse(File.read(altitude_file)) if File.exist?(altitude_file)
           load_yaml(file).merge("altitudes" => altitudes)
         end
       end
-
-      def load_yaml(file) = YAML.load_file(file, permitted_classes: [ Date ])
   end
 
   def initialize(regions_data, pilgrimage: nil)

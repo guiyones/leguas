@@ -10,6 +10,7 @@ class World::Pilgrimage
 
     validate_ends_on
     validate_altitudes
+    validate_altitude_ends
   end
 
   def title = "#{name}, #{year}"
@@ -44,6 +45,14 @@ class World::Pilgrimage
     end
 
     def validate_altitudes
+      unless altitudes.all? { point?(it) } && altitudes.each_cons(2).all? { |(earlier, _), (later, _)| earlier < later }
+        raise World::Invalid, "peregrinação: o perfil de altitude precisa ser uma lista de pares [km, altitude] em km crescente"
+      end
+    end
+
+    def point?(point) = point.is_a?(Array) && point.size == 2 && point.all?(Numeric)
+
+    def validate_altitude_ends
       ends = [ altitudes.first, altitudes.last ].map { |km, _| km && BigDecimal(km.to_s) }
 
       unless ends == [ 0, @world.total_km ]
