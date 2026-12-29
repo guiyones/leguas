@@ -6,7 +6,7 @@ class Strava::AuthorizationsController < ApplicationController
 
     if params[:state].blank? || params[:state] != expected_state || params[:error].present?
       redirect_to root_path, alert: "Não deu pra conectar com o Strava."
-    elsif !params[:scope].to_s.split(",").include?("activity:read_all")
+    elsif !params[:scope].to_s.split(",").include?(Strava::Client::SCOPE)
       redirect_to root_path, alert: "O Rumo precisa ler suas atividades."
     else
       connect_and_sync
@@ -20,7 +20,8 @@ class Strava::AuthorizationsController < ApplicationController
       result = connection.sync!(client:, force: true)
 
       redirect_to_celebration_or root_path, notice: notice_for(result)
-    rescue Strava::Error
+    rescue Strava::Error => error
+      Rails.logger.warn("Strava: conexão falhou (#{error.class}: #{error.message})")
       redirect_to root_path, alert: "Não deu pra conectar com o Strava."
     end
 

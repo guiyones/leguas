@@ -52,6 +52,17 @@ module ActiveSupport
       user.celebrate(user.reload.pending_achievements.map(&:key).excluding(*except))
     end
 
+    # O que o bloco escreveu no log.
+    def capture_log
+      output = StringIO.new
+      logger = Logger.new(output)
+      Rails.logger.broadcast_to logger
+      yield
+      output.string
+    ensure
+      Rails.logger.stop_broadcasting_to logger
+    end
+
     # Joga o resto do teste no mundo pequeno, com o relógio na data.
     def play_test_world(on:)
       World.current = test_world

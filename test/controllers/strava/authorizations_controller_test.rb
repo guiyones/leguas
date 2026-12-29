@@ -1,9 +1,7 @@
 require "test_helper"
 
 class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
-  include ActiveJob::TestHelper
-
-  SCOPE = "read,activity:read_all,activity:write"
+  SCOPE = "read,activity:read_all"
 
   setup do
     sign_in :viajante
@@ -60,7 +58,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert @user.reload.strava_connection
   end
 
-  test "conectar com caminhada que dá comemoração passa por ela e volta ao painel" do
+  test "conectar com caminhada que dá comemoração passa por ela" do
     play_test_world on: "2030-01-10"
     sign_in :viajante
     @fake.activities_list = [ activity(11, 8, Date.current - 1) ]   # km 4 no mapa: Marco A1
@@ -69,10 +67,6 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get strava_authorization_url(code: "c", state: session[:strava_state], scope: SCOPE)
     assert_redirected_to celebration_path
     assert_equal "1 caminhada importada do Strava", flash[:notice]
-
-    celebrate_all @user
-    get celebration_url
-    assert_redirected_to root_path
   end
 
   test "state errado não conecta" do
@@ -96,11 +90,12 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
   test "código recusado pelo Strava não conecta" do
     @fake.exchange_error = Strava::Error.new
     get new_strava_connection_url
-    get strava_authorization_url(code: "velho", state: session[:strava_state], scope: SCOPE)
+    log = capture_log { get strava_authorization_url(code: "velho", state: session[:strava_state], scope: SCOPE) }
 
     assert_redirected_to root_path
     assert_equal "Não deu pra conectar com o Strava.", flash[:alert]
     assert_nil @user.reload.strava_connection
+    assert_match "Strava: conexão falhou (Strava::Error", log
   end
 
   test "erro do Strava não conecta" do

@@ -15,7 +15,8 @@ class Walks::SeparationsController < ApplicationController
     redirect_to edit_walk_path(walk), alert: "Não deu pra separar: #{error.record.errors.full_messages.to_sentence}"
   rescue NotConnected
     redirect_to edit_walk_path(walk), alert: "Conecte o Strava para separar."
-  rescue Strava::Error
+  rescue Strava::Error => error
+    Rails.logger.warn("Strava: separação falhou (#{error.class}: #{error.message})")
     redirect_to edit_walk_path(walk), alert: "Não deu pra falar com o Strava agora."
   end
 

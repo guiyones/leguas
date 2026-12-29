@@ -32,8 +32,9 @@ class Strava::Connection < ApplicationRecord
     token = fresh_access_token(client)
     after = (Date.current - Backdatable::RETROACTIVE_DAYS).beginning_of_day
     Strava::Importer.new(user, client:).import(client.activities(token, after:))
-  rescue Strava::Unauthorized
-    destroy
+  rescue Strava::Unauthorized => error
+    Rails.logger.warn("Strava: acesso recusado na busca (#{error.class}: #{error.message})")
+    destroy unless renewed_elsewhere?
     nil
   rescue Strava::Error => error
     Rails.logger.warn("Strava: busca falhou (#{error.class}: #{error.message})")
@@ -50,6 +51,12 @@ class Strava::Connection < ApplicationRecord
   end
 
   private
+    # Outra busca pode ter trocado o token enquanto esta esperava: a recusa é do antigo.
+    def renewed_elsewhere?
+      saved = self.class.find_by(id:)
+      saved && saved.refresh_token != refresh_token
+    end
+
     # Marca a busca de forma atômica: de duas chamadas juntas, só uma passa.
     def claim_sync(force)
       interval = force ? FORCE_INTERVAL : SYNC_INTERVAL

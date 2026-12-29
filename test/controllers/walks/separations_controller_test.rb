@@ -62,11 +62,12 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
   test "erro do Strava não desfaz nada" do
     Strava::Client.test_double = FakeStravaClient.new(fetch_error: Strava::Error.new("fora do ar"))
 
-    post walk_separation_url(@manual)
+    log = capture_log { post walk_separation_url(@manual) }
 
     assert_redirected_to edit_walk_url(@manual)
     assert_equal 5, @manual.reload.strava_activity_id
     assert_equal "Não deu pra falar com o Strava agora.", flash[:alert]
+    assert_match "Strava: separação falhou (Strava::Error: fora do ar)", log
   end
 
   test "caminhada só importada não separa e não duplica" do

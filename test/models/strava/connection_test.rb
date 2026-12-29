@@ -37,10 +37,26 @@ class Strava::ConnectionTest < ActiveSupport::TestCase
     assert_equal 1, users(:viajante).walks.count
   end
 
-  test "busca recusada apaga a conexão" do
+  test "busca recusada apaga a conexão e vai para o log" do
     connection = connect
-    assert_nil connection.sync!(client: FakeStravaClient.new(fetch_error: Strava::Unauthorized.new))
+    log = capture_log do
+      assert_nil connection.sync!(client: FakeStravaClient.new(fetch_error: Strava::Unauthorized.new("401")))
+    end
+
     assert_not Strava::Connection.exists?(connection.id)
+    assert_match "Strava: acesso recusado na busca (Strava::Unauthorized: 401)", log
+  end
+
+  test "recusa de um token que outra busca já renovou não apaga a conexão" do
+    connection = connect(expires_at: 1.minute.ago)
+    fake = FakeStravaClient.new
+    fake.define_singleton_method(:refresh) do |_|
+      Strava::Connection.find(connection.id).update!(access_token: "novo", refresh_token: "r2", expires_at: 2.hours.from_now)
+      raise Strava::Unauthorized
+    end
+
+    assert_nil connection.sync!(client: fake)
+    assert_equal "r2", Strava::Connection.find(connection.id).refresh_token
   end
 
   test "busca não vencida não chama o Strava, nem duas seguidas" do
@@ -65,10 +81,14 @@ class Strava::ConnectionTest < ActiveSupport::TestCase
     assert_equal 1, fake.calls.count { it.first == :activities }
   end
 
-  test "erro do Strava na busca fica em silêncio" do
+  test "erro do Strava na busca devolve nil, mantém a conexão e vai para o log" do
     connection = connect
-    assert_nil connection.sync!(client: FakeStravaClient.new(fetch_error: Strava::Error.new))
+    log = capture_log do
+      assert_nil connection.sync!(client: FakeStravaClient.new(fetch_error: Strava::Error.new("fora do ar")))
+    end
+
     assert Strava::Connection.exists?(connection.id)
+    assert_match "Strava: busca falhou (Strava::Error: fora do ar)", log
   end
 
   test "busca pede só os últimos 7 dias" do
