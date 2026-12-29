@@ -71,6 +71,8 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     sign_in @user
     keys = @user.reload.pending_achievements.map(&:key)
     assert_equal({ "region" => 1, "phase" => 4, "week" => 1, "landmark" => 16 }, keys.map { it.split(":").first }.tally)
+    assert_equal Achievement::KINDS.sort, keys.map { it.split(":").first }.uniq.sort
+    assert @user.pending_achievements.all? { @user.journey.achieved_on(it) }, "conquista sem data"
 
     keys.each do |key|
       @user.celebrations.delete_all
