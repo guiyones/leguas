@@ -3,11 +3,12 @@
 class User::Journey::Profile
   WIDTH = 1290
   HEIGHT = 306
-  LEFT = 72
-  RIGHT = 1252
-  GROUND = 214
-  HIGHEST_Y = 17.9
-  LOWEST_Y = 184.17
+
+  # Onde a rota começa e acaba, o ponto mais alto e o mais baixo dela, e o chão.
+  Frame = Data.define(:left, :right, :highest_y, :lowest_y, :ground)
+  BAND = Frame.new(left: 72, right: 1252, highest_y: 17.9, lowest_y: 184.17, ground: 214)
+  # No pé da festa, de ponta a ponta.
+  CELEBRATION = Frame.new(left: 0, right: 1366, highest_y: 20, lowest_y: 130, ground: 200)
 
   # A serra de trás: a média dos km em volta, mais baixa e mais mansa que a da frente.
   BACKDROP_STEP_KM = 6
@@ -44,8 +45,9 @@ class User::Journey::Profile
     def name = landmark.name
   end
 
-  def initialize(journey)
+  def initialize(journey, frame: BAND)
     @journey = journey
+    @frame = frame
     @world = journey.world
     @pilgrimage = @world.pilgrimage
     @position_km = journey.position_km
@@ -67,7 +69,7 @@ class User::Journey::Profile
 
   def backdrop
     points = (0..@world.total_km.to_f).step(BACKDROP_STEP_KM).map { |km| [ x_at(km), y_at(average_altitude(km)) * BACKDROP_SLOPE + BACKDROP_DROP ] }
-    close(path([ *points, [ RIGHT, points.last.last ] ]), LEFT, RIGHT)
+    close(path([ *points, [ @frame.right, points.last.last ] ]), @frame.left, @frame.right)
   end
 
   # O treino e a viagem.
@@ -100,15 +102,15 @@ class User::Journey::Profile
   end
 
   private
-    def x_at(km) = LEFT + km.to_f * (RIGHT - LEFT) / @world.total_km.to_f
-    def km_at(x) = (x - LEFT) * @world.total_km.to_f / (RIGHT - LEFT)
+    def x_at(km) = @frame.left + km.to_f * (@frame.right - @frame.left) / @world.total_km.to_f
+    def km_at(x) = (x - @frame.left) * @world.total_km.to_f / (@frame.right - @frame.left)
 
     # Um perfil todo plano fica no meio do quadro.
     def y_at(altitude)
       if @highest == @lowest
-        (HIGHEST_Y + LOWEST_Y) / 2
+        (@frame.highest_y + @frame.lowest_y) / 2
       else
-        HIGHEST_Y + (@highest - altitude) * (LOWEST_Y - HIGHEST_Y) / (@highest - @lowest)
+        @frame.highest_y + (@highest - altitude) * (@frame.lowest_y - @frame.highest_y) / (@highest - @lowest)
       end
     end
 
@@ -126,7 +128,7 @@ class User::Journey::Profile
     end
 
     def path(points) = "M#{points.map { |x, y| "#{x.round(1)} #{y.round(1)}" }.join(" L")}"
-    def close(line, left, right) = "#{line} L#{right.round(1)} #{GROUND} L#{left.round(1)} #{GROUND}Z"
+    def close(line, left, right) = "#{line} L#{right.round(1)} #{@frame.ground} L#{left.round(1)} #{@frame.ground}Z"
 
     def average_altitude(km)
       around = @pilgrimage.altitudes.select { |point_km, _| (point_km - km).abs <= BACKDROP_STEP_KM }.map(&:last)
@@ -144,7 +146,7 @@ class User::Journey::Profile
       places.select { |x, _| x.between?(left - RING_RADIUS, right + RING_RADIUS) }.map { |_, y| y - HERE_LABEL_RING_GAP }
     end
 
-    def above_all_hills?(y) = y <= HIGHEST_Y - HERE_LABEL_SKY_GAP
+    def above_all_hills?(y) = y <= @frame.highest_y - HERE_LABEL_SKY_GAP
 
     # O morro à esquerda da seta é mais baixo que o da direita, na largura da legenda.
     def lower_on_the_left?(x)

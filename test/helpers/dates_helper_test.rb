@@ -12,6 +12,11 @@ class DatesHelperTest < ActionView::TestCase
     assert_equal "1/5", day_and_month(Date.new(2027, 5, 1))
   end
 
+  test "dois dias por extenso, no mesmo mês e em meses diferentes" do
+    assert_equal "20 e 21 de fevereiro", long_pair(Date.new(2027, 2, 20), Date.new(2027, 2, 21))
+    assert_equal "28 de fevereiro e 1º de março", long_pair(Date.new(2027, 2, 28), Date.new(2027, 3, 1))
+  end
+
   test "dia da semana abreviado com a data" do
     assert_equal "seg 3/5", short_day(Date.new(2027, 5, 3))
     assert_equal "sáb 9/1", short_day(Date.new(2027, 1, 9))

@@ -1,30 +1,69 @@
 require "test_helper"
 
 class User::CelebrationsTest < ActiveSupport::TestCase
+  OLD_KEYS = %w[ boss:a2 title:andarilho region:alpha phase:a1 ].freeze
+
   setup do
     play_test_world on: "2030-01-10"
     @user = users(:viajante)
   end
 
-  test "pendentes seguem a ordem do caminho" do
-    log_walks @user, 20                           # 10 km no mapa: Marco A1 e o fim da A1
+  test "pendentes vêm em ordem: certificado, ensaios, semanas e cidades" do
+    travel_whole_world @user
+    2.times { walk_on @user, 1, on: Date.new(2030, 1, 15), minutes: 40 }   # fecham a semana 2 da região, a 1 já tem a longa
+    2.times { walk_on @user, 1, on: Date.new(2030, 1, 8), minutes: 40 }
 
-    assert_equal %w[ landmark:a1_mark phase:a1 ], pending_places
-    assert_equal "landmark:a1_mark", @user.next_celebration_key
+    assert_equal %w[ region:beta phase:a2 phase:b1 phase:b2 week:a2:1 landmark:a1_mark landmark:a2_mark landmark:b2_mark ], pending
   end
 
-  test "celebrar tira da lista e é idempotente" do
+  test "chefe à espera, título, fim do treino e trecho sem ensaio não fazem festa" do
+    walk_on @user, 60, on: Date.new(2030, 1, 10)
+    travel_to Date.new(2030, 1, 21).noon
+    @user.reload
+
+    OLD_KEYS.each { assert_includes @user.journey.achievement_keys, it }
+    assert_equal %w[ landmark:a1_mark landmark:a2_mark ], pending
+  end
+
+  test "comemorações antigas ficam no banco depois de salvar e de apagar uma caminhada" do
+    OLD_KEYS.each { @user.celebrations.create!(key: it) }
+
+    walk = @user.walks.create!(km: 1, walked_on: Date.current)
+    assert_equal OLD_KEYS, @user.celebrations.order(:id).pluck(:key)
+
+    walk.destroy
+    assert_equal OLD_KEYS, @user.celebrations.order(:id).pluck(:key)
+  end
+
+  test "quem já comemorou não festeja de novo" do
+    travel_whole_world @user
+    @user.reload
+    pending.each { @user.celebrations.create!(key: it) }
+
+    assert_empty @user.pending_achievements
+  end
+
+  test "celebrar marca todas as chaves dadas e é idempotente" do
+    log_walks @user, 60
+
+    2.times { @user.celebrate(%w[ landmark:a1_mark landmark:a2_mark ]) }
+
+    assert_empty pending
+    assert_equal 2, @user.celebrations.count
+  end
+
+  test "celebrar ignora chave que não está pendente" do
     log_walks @user, 20
 
-    @user.celebrate("landmark:a1_mark")
-    @user.celebrate("landmark:a1_mark")
+    @user.celebrate([ "landmark:a2_mark", "phase:a1", "qualquer coisa", nil ])
+    @user.celebrate(nil)
 
-    assert_equal %w[ phase:a1 ], pending_places
-    assert_equal 1, @user.celebrations.count
+    assert_empty @user.celebrations
+    assert_equal %w[ landmark:a1_mark ], pending
   end
 
   test "editar caminhada esquece conquistas que deixaram de valer" do
-    log_walks @user, 20
+    log_walks @user, 60
     celebrate_all @user
 
     @user.walks.first.update!(km: 10)
@@ -32,25 +71,15 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     assert_equal %w[ landmark:a1_mark ], @user.celebrations.pluck(:key)
   end
 
-  test "reconquistar mostra de novo" do
+  test "apagar a caminhada e refazer o feito festeja de novo" do
     log_walks @user, 20
     celebrate_all @user
+    assert_empty pending
 
     @user.walks.first.destroy
     log_walks @user, 20
 
-    assert_equal %w[ landmark:a1_mark phase:a1 ], pending_places
-  end
-
-  test "registrar caminhada esquece celebração gravada que o mundo não alcança mais" do
-    log_walks @user, 20
-    celebrate_all @user
-    @user.celebrations.create!(key: "phase:b1")   # gravada antes de uma reorganização do mundo
-
-    @user.walks.create!(km: 1, walked_on: Date.current - 1)
-
-    assert_not_includes @user.celebrations.pluck(:key), "phase:b1"
-    assert_includes @user.celebrations.pluck(:key), "phase:a1"
+    assert_equal %w[ landmark:a1_mark ], pending
   end
 
   test "salvar caminhada não apaga comemoração de outro mundo" do
@@ -63,53 +92,16 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     assert_equal %w[ phase:primeiros_passos week:primeiros_passos:1 ], @user.celebrations.order(:id).pluck(:key)
   end
 
-  test "título não alcançado é esquecido, para ser comemorado de novo" do
-    @user.celebrations.create!(key: "title:andarilho")
-
-    @user.forget_unreached_celebrations
-
-    assert_not @user.celebrations.exists?(key: "title:andarilho")
-  end
-
-  test "chefe que apareceu vem antes da insígnia" do
-    walk_on @user, 1, 60                          # fim da região no mapa
-    travel_to Date.new(2030, 1, 21).noon
-    @user.reload
-
-    assert_equal %w[ boss:a2 region:alpha ], pending_places.last(2)
-    assert_not_includes pending_places, "phase:a2"
-
-    celebrate_all @user
-    walk_on @user, 0, 12
-
-    assert_equal %w[ phase:a2 ], pending_places
-  end
-
-  test "chefe já vencido vai direto para a vitória, sem aviso de que apareceu" do
-    travel_to Date.new(2030, 1, 21).noon
-    assert_equal %w[ boss:a2 ], pending_places
-
-    feat = walk_on @user, 0, 12
-
-    assert_includes pending_places, "phase:a2"
-    assert_not_includes pending_places, "boss:a2"
-    assert_includes @user.journey.achievement_keys, "boss:a2"
-
-    feat.destroy
-    assert_equal %w[ boss:a2 ], pending_places
-  end
-
-  test "diminuir os degraus esquece o chefe de escada" do
+  test "diminuir os degraus esquece o ensaio de escada" do
     travel_to Date.new(2030, 2, 6).noon
-    walk_on @user, 2, 12                          # derruba a2
-    climb_on @user, 1, 12                         # 12 × 50 × 0,17 = 102 m: derruba b1
+    walk_on @user, 2, 12                          # cumpre a2
+    climb_on @user, 1, 12                         # 12 × 50 × 0,17 = 102 m: cumpre b1
     celebrate_all @user
     assert_includes @user.celebrations.pluck(:key), "phase:b1"
 
     @user.update!(stair_steps: 40)                # 12 × 40 × 0,17 = 81,6 m
 
     assert_not_includes @user.celebrations.pluck(:key), "phase:b1"
-    assert_includes @user.pending_celebration_keys, "boss:b1"     # volta a esperar
     assert_includes @user.celebrations.pluck(:key), "phase:a2"
   end
 
@@ -122,14 +114,13 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     session.destroy
 
     assert_not_includes @user.celebrations.pluck(:key), "phase:b1"
-    assert_includes @user.pending_celebration_keys, "boss:b1"     # volta a esperar
   end
 
   test "apagar a caminhada que fechava a semana esquece a celebração" do
     walk_on @user, 2, 2, minutes: 40
     closing = walk_on @user, 1, 2, minutes: 40
     walk_on @user, 0, 3
-    assert_includes @user.pending_celebration_keys, "week:a2:1"
+    assert_includes pending, "week:a2:1"
     celebrate_all @user
 
     closing.destroy
@@ -139,5 +130,5 @@ class User::CelebrationsTest < ActiveSupport::TestCase
   end
 
   private
-    def pending_places = @user.pending_celebration_keys.grep_v(/\Atitle:/)
+    def pending = @user.pending_achievements.map(&:key)
 end

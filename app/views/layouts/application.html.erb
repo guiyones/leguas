@@ -14,13 +14,13 @@
     <%= yield :head %>
   </head>
 
-  <body class="min-h-dvh flex flex-col <%= "legacy" if @legacy %>">
+  <body class="min-h-dvh flex flex-col <%= "legacy" if @legacy %> <%= "festive" if @festive %>">
     <%= render "layouts/topbar", user: (Current.user if Current.user&.traveler?) %>
     <%= yield :profile %>
 
-    <main class="mx-auto w-full flex-1 <%= { week: "max-w-[83.125rem] lg:px-5 lg:pt-5", bleed: "gap-0! p-0!" }.fetch(@wide, "max-w-md") %> px-4 pt-4 pb-6 flex flex-col gap-4">
+    <main class="mx-auto w-full flex-1 <%= { week: "max-w-[83.125rem] lg:px-5 lg:pt-5", bleed: "gap-0! p-0!" }.fetch(@festive ? :bleed : @wide, "max-w-md") %> px-4 pt-4 pb-6 flex flex-col gap-4">
       <% flash.each do |type, message| %>
-        <% next if type == "otp_code" %>
+        <% next if type == "otp_code" || @festive %>
         <p class="panel flash flash--<%= type %>" role="status"><%= message %></p>
       <% end %>
 

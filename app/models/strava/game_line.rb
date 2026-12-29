@@ -55,11 +55,11 @@ class Strava::GameLine
     end
 
     def defeated_bosses
-      achievements("phase").filter_map { "Chefe derrotado: #{it.subject.boss.name}" if it.subject.boss? }
+      achievements("phase").map { "Chefe derrotado: #{it.subject.boss.name}" }
     end
 
     def titles
-      achievements("title").map { "Novo título: #{it.subject.name}" }
+      @journey.level.reached_titles.select { new_keys.include?("title:#{it.key}") }.map { "Novo título: #{it.name}" }
     end
 
     def achievements(kind)

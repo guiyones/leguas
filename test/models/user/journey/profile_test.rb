@@ -23,6 +23,17 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     assert_equal [ 180, 61, "middle" ], [ profile.here_label.x.round, profile.here_label.y.round, profile.here_label.anchor ]
   end
 
+  test "no pé da festa os mesmos km caem no quadro de lá, de ponta a ponta" do
+    travel_to Date.new(2027, 1, 20).noon
+    walk_steady_from Date.new(2027, 1, 4), 85
+    profile = User::Journey::Profile.new(User::Journey.new(@user, world: World.current), frame: User::Journey::Profile::CELEBRATION)
+
+    assert_equal 0, profile.point_at(0).first
+    assert_equal [ 1071.9, 20.0 ], profile.point_at(226).map { it.round(1) }
+    assert_equal 1366, profile.point_at(288).first
+    assert_match(/ 200 L0(\.0)? 200Z\z/, profile.walked.first.area)
+  end
+
   test "o trecho andado vai do começo até onde ele está" do
     travel_to Date.new(2027, 1, 20).noon
     assert_empty walked_profile.walked

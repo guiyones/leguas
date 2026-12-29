@@ -58,7 +58,7 @@ module ActiveSupport
 
     # Dá por vistas as comemorações pendentes, menos a que o teste quer abrir.
     def celebrate_all(user, except: nil)
-      user.reload.pending_celebration_keys.excluding(except).each { user.celebrate(it) }
+      user.celebrate(user.reload.pending_achievements.map(&:key).excluding(*except))
     end
 
     # Joga o resto do teste no mundo pequeno, com o relógio na data.

@@ -28,47 +28,35 @@ class JourneyFlowTest < ApplicationSystemTestCase
     fill_in "Quantos km?", with: "24"
     click_on "Registrar caminhada"
 
-    assert_text "Carimbo conquistado!"
-    assert_text "Marco A1"
+    assert_text "Você chegou a Marco A1"
+    assert_no_text "Caminhada registrada."
     click_on "Continuar"
 
-    assert_text "Fase 1 vencida: Fase A1"
-    click_on "Continuar"
+    assert_text "Caminhada registrada."
 
     assert_selector "[data-testid=dashboard]"
     assert_selector "[data-testid=next-stop]", text: /Marco A2.*Faltam 6 km/m
   end
 
-  test "o chefe da fase aparece e cai" do
-    play_test_world on: "2030-01-22"   # semana 3: o Chefe A2 já apareceu
+  test "o ensaio cumprido e a cidade dão uma festa só, que não volta" do
+    play_test_world on: "2030-01-22"   # semana 3: o ensaio A2 já vale
     user = users(:viajante)
-    walk_steady user, 30, until_days_ago: 8
-    celebrate_all user, except: "boss:a2"
-
-    visit root_url
-    fill_in "Email", with: user.email_address
-    click_on "Receber código"
-    assert_text "CÓDIGO"
-    fill_in "Código de 6 dígitos", with: user.auth_tokens.order(:created_at).last.code
-    click_on "Entrar"
-
-    assert_text "Um chefe apareceu!"
-    assert_text "Chefe A2"
-    click_on "Aceitar o desafio"
-    assert_selector "[data-testid=dashboard]"
+    walk_on user, 1, 4
+    sign_in_as user
 
     visit new_walk_url
     fill_in "Quantos km?", with: "12"
     click_on "Registrar caminhada"
 
-    assert_text "Chefe derrotado!"
+    assert_text "Duas conquistas de uma vez"
     assert_text "Insígnia A2"
-    click_on "Continuar"
-
-    assert_text "Novo título!"   # o XP do chefe leva ao nível 5
+    assert_text "Marco A1"
     click_on "Continuar"
 
     assert_selector "[data-testid=dashboard]"
     assert_selector "[data-testid=rehearsals]", text: "Cumprido em 22/1."
+    page.go_back
+    page.refresh
+    assert_selector "[data-testid=dashboard]"
   end
 end

@@ -1,0 +1,19 @@
+<% reached, total = @journey.reached_landmarks.size, @journey.world.landmarks.size %>
+<div class="celebration__arrival">
+  <div>
+    <h1>Você chegou ao <%= certificate.world.trip.trophy_name %></h1>
+    <p>
+      <%= days_on_foot certificate.trip_days %>, de <%= certificate.departure.name %> até aqui.
+      <%= reached == total ? "A credencial está completa: #{total} carimbos." : "#{reached} de #{total} carimbos na credencial." %>
+    </p>
+    <%= render "continue" %>
+  </div>
+  <%= render "credentials/certificate", certificate: certificate %>
+</div>
+
+<% if others.any? %>
+  <div class="celebration__several">
+    <h2><%= more_achievements others.size %></h2>
+    <%= render "achievements", achievements: others, heading: :h3 %>
+  </div>
+<% end %>

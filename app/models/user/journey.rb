@@ -192,8 +192,16 @@ class User::Journey
       completed_weeks.map { "week:#{it.phase.key}:#{it.number}" }
   end
 
-  def defeated_boss_keys
-    world.phases.select { it.boss? && phase_completed?(it) }.map { "boss:#{it.key}" }
+  # The day of the walk that brought the achievement.
+  def achieved_on(achievement)
+    subject = achievement.subject
+
+    case achievement.kind
+    when "region" then region_completed_on(subject)
+    when "phase" then boss_defeated_on(subject)
+    when "week" then week_conquered_on(subject)
+    when "landmark" then landmark_reached_on(subject)
+    end
   end
 
   private

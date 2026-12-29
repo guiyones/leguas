@@ -1,0 +1,12 @@
+<%# O perfil da rota no pé da festa, de ponta a ponta e sem nomes, com o que foi andado em branco. %>
+<svg class="celebration-profile" viewBox="0 0 <%= User::Journey::Profile::CELEBRATION.right %> <%= User::Journey::Profile::CELEBRATION.ground %>" aria-hidden="true">
+  <% profile.sections.each do |section| %>
+    <path class="route-profile__section <%= "route-profile__section--trip" if section.trip %>" d="<%= section.area %>"/>
+  <% end %>
+  <% profile.walked.each do |stretch| %>
+    <path class="celebration-profile__walked route-profile__walked <%= "route-profile__walked--trip" if stretch.trip %>" d="<%= stretch.area %>"/>
+    <path class="route-profile__line" d="<%= stretch.line %>"/>
+  <% end %>
+  <% x, y = profile.here %>
+  <circle class="celebration-profile__here" cx="<%= x.clamp(9, User::Journey::Profile::CELEBRATION.right - 9).round(1) %>" cy="<%= y.round(1) %>" r="8"/>
+</svg>

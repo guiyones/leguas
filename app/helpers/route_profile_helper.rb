@@ -6,6 +6,13 @@ module RouteProfileHelper
     end
   end
 
+  # O mesmo perfil no pé da festa, só o desenho.
+  def celebration_profile(journey)
+    if journey.world.pilgrimage
+      render "celebrations/profile", profile: User::Journey::Profile.new(journey, frame: User::Journey::Profile::CELEBRATION)
+    end
+  end
+
   # "O treino, até Consolação" ou "A viagem, de 2 a 7 de maio"
   def profile_section_name(section)
     if section.trip

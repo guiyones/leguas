@@ -59,15 +59,18 @@ class TopbarTest < ActionDispatch::IntegrationTest
     assert_topbar
   end
 
-  test "a comemoração tem o topo, sem item marcado" do
-    walk_on @user, 70, on: Date.new(2027, 1, 5)
+  test "a festa mostra só a marca, com o nome da rota" do
+    walk_on @user, 100, on: Date.new(2027, 1, 5)
     sign_in @user
     get celebration_url
 
     assert_response :success
-    assert_topbar
-    assert_select "a[aria-current]", 0
-    assert_select "body.legacy"
+    assert_select "header.topbar", 1
+    assert_select ".topbar__name", text: "Rumo"
+    assert_select ".topbar__pilgrimage", text: "Caminho da Fé, 2027"
+    assert_select ".topbar nav, .topbar a, .topbar button, [data-testid=departure]", 0
+    assert_select "body.legacy", 0
+    assert_old_name_gone
   end
 
   test "entrar e pedir o código mostram só a marca" do

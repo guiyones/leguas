@@ -26,15 +26,19 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "comemoração pendente aparece antes do painel, e o aviso vai junto" do
+  test "comemoração pendente aparece antes do painel, e o aviso espera por ele" do
     travel_to Date.new(2030, 1, 21).noon
-    post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
+    post walks_url, params: { walk: { km: "12", walked_on: Date.current.iso8601 } }
 
     get root_url
     assert_redirected_to celebration_url
     follow_redirect!
 
-    assert_select "h1", text: /Um chefe apareceu!/
+    assert_select "h1", text: "Duas conquistas de uma vez"
+    assert_select ".flash", 0
+
+    celebrate_all users(:viajante)
+    get root_url
     assert_select ".flash--notice", text: "Caminhada registrada."
   end
 

@@ -65,14 +65,77 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       css_select("[data-done=true]").map { it.text.squish }
   end
 
-  test "toda comemoração do mundo abre" do
-    travel_to Date.new(2027, 5, 2).noon           # os quatro chefes esperando
-    sign_in @user
-    assert_equal %w[ boss ], open_all_celebrations
-
+  test "cada comemoração do mundo abre sozinha, sem palavra de jogo" do
     travel_whole_world @user
     2.times { walk_on @user, 5, on: Date.new(2027, 1, 6), minutes: 50 }   # fecham a semana 1
-    assert_equal %w[ landmark phase region title week ], open_all_celebrations
+    sign_in @user
+    keys = @user.reload.pending_achievements.map(&:key)
+    assert_equal({ "region" => 1, "phase" => 4, "week" => 1, "landmark" => 16 }, keys.map { it.split(":").first }.tally)
+
+    keys.each do |key|
+      @user.celebrations.delete_all
+      celebrate_all @user, except: key
+      get celebration_url
+
+      assert_response :success, key
+      assert_select "h1", { count: 1, text: /\S/ }, key
+      assert_plain_words key
+    end
+  end
+
+  test "a festa de Andradas tem o carimbo, a história e o perfil andado" do
+    walk_on @user, 4, on: Date.new(2027, 1, 7)
+    walk_on @user, 9, on: Date.new(2027, 1, 9)
+    walk_on @user, 9, on: Date.new(2027, 1, 16)
+    walk_on @user, 75, on: Date.new(2027, 2, 6)
+    open_celebration Date.new(2027, 2, 6), except: "landmark:andradas"
+
+    assert_select "h1", text: "Você chegou a Andradas"
+    assert_select "p", text: "Carimbo novo, em 6 de fevereiro"
+    assert_select "p", text: /\AAndradas já é Minas Gerais\..*decolam parapentes\.\z/
+    assert_select ".stamp[aria-label=?]", "Carimbo de Andradas, em 6 fev 2027"
+    assert_select ".celebration-profile__walked", 1
+    assert_select ".celebration-profile a, .celebration-profile text", 0
+  end
+
+  test "o fim de semana da semana 7 dá uma festa só, com o ensaio, a semana e a cidade" do
+    walk_on @user, 120, on: Date.new(2027, 2, 14)
+    3.times { walk_on @user, 4, on: Date.new(2027, 2, 16) + it, minutes: 48 }
+    celebrate_all @user
+    walk_on @user, 16, on: Date.new(2027, 2, 20)
+    walk_on @user, 8, on: Date.new(2027, 2, 21)
+    open_celebration Date.new(2027, 2, 21), except: %w[ phase:ate_ouro_fino week:ate_ouro_fino:3 landmark:serra_dos_lima ]
+
+    assert_select "h1", text: "Três conquistas de uma vez"
+    assert_select "p", text: "Das caminhadas de 20 e 21 de fevereiro"
+    assert_equal [ "Bota Amaciada Ensaio de 16 km cumprido em 20/2",
+      "Semana 7 completa De 15 a 21 de fevereiro, com todos os itens feitos",
+      "Serra dos Lima Carimbo da cidade, em 21/2" ], css_select(".achievements li").map { it.css("h2, p").map(&:text).join(" ").squish }
+    assert_plain_words "semana 7"
+  end
+
+  test "a chegada mostra o certificado inteiro e, embaixo, só o que não está nele" do
+    walk_trip
+    walk_on @user, 520, on: Date.new(2027, 1, 4)
+    open_celebration Date.new(2027, 5, 7), except: %w[ region:o_caminho landmark:pedrinhas landmark:aparecida phase:ate_consolacao ]
+
+    assert_select "h1", text: "Você chegou ao Santuário de Aparecida"
+    assert_select "[data-testid=certificate] .stamp", 6
+    assert_select "p", text: /\ASeis dias a pé, de Consolação até aqui\.\s+A credencial está completa: 16 carimbos\.\z/
+    assert_select ".celebration h2", text: "Mais uma conquista"
+    assert_select ".achievements li", { count: 1, text: /Ensaio de 28 km cumprido em 6\/5/ }
+    assert_equal %w[ region:o_caminho phase:ate_consolacao landmark:pedrinhas landmark:aparecida ], css_select("input[name='keys[]']").map { it["value"] }
+  end
+
+  test "a chegada de quem não completou o treino conta os carimbos que tem" do
+    walk_on @user, 12, on: Date.new(2027, 1, 9)
+    walk_trip
+    open_celebration Date.new(2027, 5, 7), except: %w[ region:o_caminho landmark:aparecida ]
+
+    assert_select "p", text: /6 de 16 carimbos na credencial\./
+    assert_select "p", text: /completa/, count: 0
+    assert_select ".achievements", 0
+    assert_select ".celebration-profile__walked", 2
   end
 
   test "o Caminho abre na próxima parada, com a história dela inteira" do
@@ -259,8 +322,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
         open_on date, url
 
         assert_response :success
-        words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
-        assert_no_match(/\bchefe|\bfase|viajante|missão|região|\bXP\b|nível/i, words, "#{url} em #{date}")
+        assert_plain_words "#{url} em #{date}"
       end
     end
   end
@@ -317,17 +379,21 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       assert_equal (Date.parse(dates.begin)..Date.parse(dates.end)).map(&:iso8601), css_select("[data-testid=days] [data-day]").map { it["data-day"] }, on
     end
 
-    def open_all_celebrations
-      kinds = []
+    def open_celebration(date, except:)
+      travel_to date.noon
+      sign_in @user
+      celebrate_all @user, except: except
+      get celebration_url
+      assert_response :success
+    end
 
-      while key = @user.reload.next_celebration_key
-        get celebration_url
-        assert_response :success, key
-        kinds << key.split(":").first
-        @user.celebrate key
-      end
+    def walk_trip
+      [ 21, 24, 20, 14, 28, 20 ].each_with_index { |km, day| walk_on @user, km, on: Date.new(2027, 5, 2) + day }
+    end
 
-      kinds.uniq.sort
+    def assert_plain_words(message)
+      words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
+      assert_no_match(/\bchefe|\bfase|viajante|missão|região|\bXP\b|nível/i, words, message)
     end
 
     def open_all_screens(on:)

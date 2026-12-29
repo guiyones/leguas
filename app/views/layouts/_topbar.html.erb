@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <% if user %>
+    <% if user && !@festive %>
       <nav class="topbar__links" aria-label="Telas"><%= topbar_links %></nav>
 
       <div class="topbar__side">

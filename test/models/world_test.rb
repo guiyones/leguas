@@ -352,10 +352,6 @@ class WorldTest < ActiveSupport::TestCase
     assert_raises(World::Invalid) { World.new([ data ]) }
   end
 
-  test "achievement boss aponta para a fase" do
-    assert_equal @world.phase("a2"), Achievement.find("boss:a2", world: @world).subject
-  end
-
   private
     def alpha_data = world_data("01_alpha")
     def beta_data = world_data("02_beta")

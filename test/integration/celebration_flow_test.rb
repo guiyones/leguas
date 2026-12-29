@@ -1,7 +1,7 @@
 require "test_helper"
 
-# Toda conquista pendente é mostrada depois de registrar, editar ou buscar, e no fim
-# delas a pessoa chega à Semana aberta, e não a outro redirecionamento.
+# Tudo o que ficou pendente é mostrado numa festa só depois de registrar, editar ou buscar, e
+# depois dela a pessoa chega à Semana aberta, e não a outro redirecionamento.
 class CelebrationFlowTest < ActionDispatch::IntegrationTest
   setup do
     play_test_world on: "2030-01-10"   # 2 km andados valem 1 km no mapa: Marco A1 nos 8 km
@@ -12,18 +12,17 @@ class CelebrationFlowTest < ActionDispatch::IntegrationTest
   teardown { Strava::Client.test_double = nil }
 
   test "registrar uma caminhada com várias conquistas mostra todas e termina na Semana" do
-    post walks_url, params: { walk: { km: "24", walked_on: Date.current.iso8601 } }
+    post walks_url, params: { walk: { km: "60", walked_on: Date.current.iso8601 } }
 
-    assert_equal %w[ landmark:a1_mark phase:a1 ], see_all_celebrations
+    assert_equal %w[ landmark:a1_mark landmark:a2_mark ], see_celebration
   end
 
-  test "registrar uma escada que derruba o chefe mostra a vitória e termina na Semana" do
+  test "registrar uma escada que cumpre o ensaio mostra a insígnia e termina na Semana" do
     travel_to Date.new(2030, 2, 5).noon
-    celebrate_all @user                       # os chefes já anunciados
 
     post stair_sessions_url, params: { stair_session: { climbs: "12", climbed_on: Date.current.iso8601 } }
 
-    assert_equal %w[ phase:b1 ], see_all_celebrations
+    assert_equal %w[ phase:b1 ], see_celebration
   end
 
   test "editar uma caminhada que passa do marco mostra o carimbo e termina na Semana" do
@@ -31,7 +30,7 @@ class CelebrationFlowTest < ActionDispatch::IntegrationTest
 
     patch walk_url(walk), params: { walk: { km: "9" } }
 
-    assert_equal %w[ landmark:a1_mark ], see_all_celebrations
+    assert_equal %w[ landmark:a1_mark ], see_celebration
   end
 
   test "buscar no Strava com conquista mostra o carimbo e termina na Semana" do
@@ -39,7 +38,7 @@ class CelebrationFlowTest < ActionDispatch::IntegrationTest
 
     post strava_sync_url, params: { force: 1 }
 
-    assert_equal %w[ landmark:a1_mark ], see_all_celebrations
+    assert_equal %w[ landmark:a1_mark ], see_celebration
   end
 
   test "a busca automática com conquista também" do
@@ -48,35 +47,35 @@ class CelebrationFlowTest < ActionDispatch::IntegrationTest
     post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => root_url }
     get response.parsed_body["visit"]
 
-    assert_equal %w[ landmark:a1_mark ], see_all_celebrations
+    assert_equal %w[ landmark:a1_mark ], see_celebration
   end
 
-  test "a conquista que ficou por ver volta ao abrir a Semana, e o aviso vai com a primeira" do
+  test "a conquista que ficou por ver volta ao abrir a Semana, e o aviso espera por ela" do
     post walks_url, params: { walk: { km: "9", walked_on: Date.current.iso8601 } }
 
     get root_url
     assert_redirected_to celebration_url
     follow_redirect!
-    assert_select ".flash--notice", text: "Caminhada registrada."
+    assert_select ".flash", 0
 
-    assert_equal %w[ landmark:a1_mark ], see_all_celebrations
+    assert_equal %w[ landmark:a1_mark ], see_celebration
+    assert_select ".flash--notice", text: "Caminhada registrada."
   end
 
   test "sem conquista pendente, registrar abre a Semana direto" do
     post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
 
-    assert_empty see_all_celebrations
+    assert_empty see_celebration
   end
 
   private
-    # Aperta o botão de cada comemoração até a última e devolve as chaves vistas.
-    def see_all_celebrations
-      seen = []
+    # Aperta Continuar uma vez e devolve as chaves vistas.
+    def see_celebration
       follow_redirects
+      seen = css_select("input[name='keys[]']").map { it["value"] }
 
-      while (key = css_select("input[name=key]").first&.attr("value")) && seen.exclude?(key)
-        seen << key
-        post celebration_url, params: { key: key }
+      if seen.any?
+        post celebration_url, params: { keys: seen }
         follow_redirects
       end
 

@@ -1,4 +1,4 @@
-# A comemoração pendente vem antes da página, e no fim delas a pessoa volta para a Semana.
+# A festa pendente vem antes da página, e depois dela a pessoa volta para a Semana.
 module CelebrationRedirect
   extend ActiveSupport::Concern
 
@@ -9,5 +9,5 @@ module CelebrationRedirect
 
     def celebration_or(path) = celebrating? ? celebration_path : path
 
-    def celebrating? = Current.user.next_celebration_key.present?
+    def celebrating? = Current.user.pending_achievements.any?
 end

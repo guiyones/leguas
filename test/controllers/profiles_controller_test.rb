@@ -33,12 +33,12 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     sign_in :viajante
     user = users(:viajante)
     climb_on user, 1, 11                          # 11 × 50 × 0,17 = 93,5 m; o Chefe B1 pede 100
-    user.journey.achievement_keys.each { user.celebrate(it) }
+    celebrate_all user
 
     patch profile_url, params: { user: { name: "Tião", daily_goal_km: "3", stair_steps: "60" } }
 
     assert_redirected_to celebration_url
-    assert_includes user.reload.pending_celebration_keys, "phase:b1"
+    assert_equal %w[ phase:b1 ], user.reload.pending_achievements.map(&:key)
   end
 
   test "não apaga os degraus de quem já registrou escada" do

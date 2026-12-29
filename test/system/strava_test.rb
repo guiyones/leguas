@@ -18,6 +18,6 @@ class StravaTest < ApplicationSystemTestCase
 
     visit root_url
 
-    assert_text "Carimbo conquistado"
+    assert_text "Você chegou a Marco A1"
   end
 end
