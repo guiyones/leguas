@@ -58,10 +58,10 @@ module PlacesHelper
     end
 
     def training_stretch(journey, phase)
-      here = journey.traveler_in?(phase)
+      state = journey.stretch_state(phase)
 
-      Stretch.new(name: phase.name, period: stretch_period(stretch_weeks(phase), (current_week_name(journey) if here)), focus: phase.focus,
-        state: stretch_state(journey, phase.landmarks, here: here), landmarks: phase.landmarks, rehearsal: (phase if phase.boss?), trip: false)
+      Stretch.new(name: phase.name, period: stretch_period(stretch_weeks(phase), (current_week_name(journey) if state == :current)), focus: phase.focus,
+        state: state, landmarks: phase.landmarks, rehearsal: (phase if phase.boss?), trip: false)
     end
 
     def trip_stretch(journey, region)
@@ -95,17 +95,6 @@ module PlacesHelper
     def current_trip_day_name(region)
       if index = region.trip_days.index(Date.current)
         "dia #{index + 1}"
-      end
-    end
-
-    # Andado é o trecho com todas as cidades alcançadas, e não o que o calendário já passou.
-    def stretch_state(journey, landmarks, here:)
-      if here
-        :current
-      elsif landmarks.any? && landmarks.all? { journey.landmark_reached?(it) }
-        :walked
-      else
-        :ahead
       end
     end
 end

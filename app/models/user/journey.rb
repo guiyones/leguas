@@ -58,6 +58,17 @@ class User::Journey
     phase == current_phase && !finished?
   end
 
+  # Walked means every town in it reached, not only left behind by the calendar.
+  def stretch_state(phase)
+    if traveler_in?(phase)
+      :current
+    elsif phase.landmarks.any? && phase.landmarks.all? { landmark_reached?(it) }
+      :walked
+    else
+      :ahead
+    end
+  end
+
   def boss_appeared_on(phase)
     phase.boss.appears_on if phase.boss? && phase.boss.appears_on <= Date.current
   end

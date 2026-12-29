@@ -355,6 +355,23 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_empty journey.bosses_left_behind
   end
 
+  test "estado do trecho: o atual pelo calendário, o andado só com todas as cidades alcançadas" do
+    on "2030-01-10"
+    assert_equal %i[ ahead current ahead ahead ], stretch_states
+
+    walk "2030-01-08", 8                             # km 4 no mapa: Marco A1
+    assert_equal %i[ walked current ahead ahead ], stretch_states
+
+    on "2030-02-04"                                  # a A2 passou sem o Marco A2
+    assert_equal %i[ walked ahead current ahead ], stretch_states
+  end
+
+  test "sem cidades o trecho não fica andado, e com a rota completa nenhum é o atual" do
+    travel_whole_world @user, world: @world
+
+    assert_equal %i[ walked walked ahead walked ], stretch_states   # a B1 não tem cidade
+  end
+
   test "sem aviso com o chefe escondido, derrotado ou sem semana, nem em fase sem chefe" do
     on "2030-01-20"
     assert_not journey.boss_out_of_reach?(phase("a2"))    # escondido
@@ -482,6 +499,8 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     def walk(date, km, **options) = walk_on(@user, km, on: date.to_date, **options)
     def climb(date, climbs) = climb_on(@user, climbs, on: date.to_date)
+
+    def stretch_states = @world.phases.map { journey.stretch_state(it) }
 
     def done(week, kind)
       journey.week_progress(week).done(week.challenges.find { it.kind == kind })
