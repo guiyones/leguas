@@ -77,6 +77,39 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".stretch[data-state=current]", 0
   end
 
+  test "terminada sem a rota completa, abre na última cidade alcançada, sem próxima parada nem agora" do
+    walk_on @user, 8, on: Date.new(2030, 1, 9)
+    walk_on @user, 35, on: Date.new(2030, 2, 4)
+    travel_to Date.new(2030, 4, 1).noon
+
+    get map_url
+    assert_place "Marco A1", /\Akm 4 no mapa\s+Marco A1\s+História do marco A1\.\z/
+    assert_equal [ "walked", "ahead", "trip" ], css_select(".stretch").map { it["data-state"] }
+    assert_select "main", text: /\bagora\b|Próxima parada|Falta|Você está aqui|sem prazo|Ele espera/, count: 0
+    assert_select "[data-testid=profile] text", text: "Seus km até o fim"
+
+    get map_url(place: "b2_mark")
+    assert_place "Marco B2", /Marco B2\s+História do marco B2/
+  end
+
+  test "terminada com a rota completa, abre na última cidade, onde você chegou" do
+    travel_whole_world @user
+    travel_to Date.new(2030, 4, 1).noon
+
+    get map_url
+
+    assert_place "Marco B2", /Marco B2\s+Você chegou\./
+    assert_select "[data-testid=profile] text", text: "Seus km até o fim"
+  end
+
+  test "terminada sem nenhuma cidade alcançada, abre na partida" do
+    travel_to Date.new(2030, 4, 1).noon
+
+    get map_url
+
+    assert_place "Partida Alfa", /\AA partida\s+Partida Alfa/
+  end
+
   test "com o treino completo antes da largada, diz quando a viagem começa" do
     travel_to Date.new(2030, 1, 16).noon
     6.times { walk_on @user, 10, on: Date.new(2030, 1, 7 + it) }

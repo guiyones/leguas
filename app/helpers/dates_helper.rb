@@ -25,6 +25,9 @@ module DatesHelper
   # "2 de maio de 2027"
   def full_day(date) = "#{long_day(date)} de #{date.year}"
 
+  # "2 a 7 de maio de 2027"
+  def full_span(first, last) = "#{long_span(first, last)} de #{last.year}"
+
   private
     # O mês só se repete quando muda.
     def long_dates(first, last)

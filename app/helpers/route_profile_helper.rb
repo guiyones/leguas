@@ -22,6 +22,11 @@ module RouteProfileHelper
     end
   end
 
+  # "Você está no km 26,3" ou, terminada a peregrinação, "Seus km vão até o km 283"
+  def profile_position_text(journey)
+    "#{journey.world.finished? ? "Seus km vão até o" : "Você está no"} km #{format_number(journey.position_km)}"
+  end
+
   # Em negrito, a cidade escolhida ou, sem escolha, a próxima parada e o fim de cada parte.
   def profile_stop_strong?(stop, journey, selected:)
     if selected

@@ -104,6 +104,29 @@ class TopbarTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a partir do dia seguinte ao último, sem próxima, o topo diz que a peregrinação terminou" do
+    travel_to Date.new(2027, 5, 7).noon
+    open_signed_in "/map"
+    assert_select ".topbar", text: /terminada/, count: 0
+
+    travel_to Date.new(2027, 5, 8).noon
+    EXACT.each_key do |path|
+      open_signed_in path
+      assert_topbar
+      assert_select ".topbar__side p", { text: "Peregrinação terminada", count: 1 }, path
+      assert_select ".topbar__side a", text: "Conectar com Strava"
+    end
+  end
+
+  test "com próxima, o topo mostra a nova" do
+    play_two_test_worlds on: "2030-04-20"
+    open_signed_in "/map"
+
+    assert_select ".topbar__pilgrimage", text: "Caminho Gama, 2030"
+    assert_select "[data-testid=departure]", text: "Faltam 9 dias para a largada"
+    assert_select ".topbar", text: /terminada/, count: 0
+  end
+
   test "sem Strava ligado o topo oferece conectar" do
     open_signed_in "/walks"
 

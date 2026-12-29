@@ -16,7 +16,9 @@
       <nav class="topbar__links" aria-label="Telas"><%= topbar_links %></nav>
 
       <div class="topbar__side">
-        <% if countdown = World.current.trip && departure_countdown(World.current.trip.starts_on) %>
+        <% if World.current.finished? %>
+          <p>Peregrinação terminada</p>
+        <% elsif countdown = World.current.trip && departure_countdown(World.current.trip.starts_on) %>
           <p class="topbar__departure" data-testid="departure"><%= countdown %></p>
         <% end %>
         <% if user.strava_connection %>

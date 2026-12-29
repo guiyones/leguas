@@ -362,12 +362,11 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "no treino e depois da viagem o quadro dos dias vai de segunda a domingo" do
+  test "no treino o quadro dos dias vai de segunda a domingo" do
     sign_in @user
 
     assert_days "Os dias da semana 1", "2027-01-04".."2027-01-10", on: "2026-12-28"
     assert_days "Os dias desta semana", "2027-04-26".."2027-05-02", on: "2027-05-01"
-    assert_days "Os dias desta semana", "2027-05-03".."2027-05-09", on: "2027-05-08"
   end
 
   test "antes de 4/1 a Semana mostra a semana 1, e a caminhada de hoje fica nas outras" do
@@ -445,6 +444,66 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_equal [ "sáb, 8/5/2027" ], css_select(".walk__day").map(&:text)
   end
 
+  # O caso do mockup semana-terminada.html: o GPS marcou 122 dos 127 km.
+  test "em 8/5 com 122 dos 127 km, a Semana e o Caminho mostram o que foi andado, sem arredondar" do
+    walk_on @user, 520, on: Date.new(2027, 1, 23)
+    walk_short_trip
+    open_on Date.new(2027, 5, 8), root_url
+
+    assert_select "[data-testid=finished]" do
+      assert_select "p", text: "Caminho da Fé, de 2 a 7 de maio de 2027"
+      assert_equal [ "122 km", "520 km", "0 de 17", "3 de 4" ], css_select("[data-testid=finished] dd").map(&:text)
+      assert_select "dt", text: "andados na viagem, numa rota de 127"
+      assert_equal [ "Dom 2 20,5 km", "Seg 3 23 km", "Ter 4 19 km", "Qua 5 13,5 km", "Qui 6 27 km", "Sex 7 19 km" ], css_select("[data-day]").map { it.text.squish }
+    end
+    assert_select "[data-testid=profile] svg[aria-label*='Seus km vão até o km 283 de 288']"
+    assert_match(/ L1231\.5 \S+\z/, css_select(".route-profile__line").last["d"])
+    assert_select ".route-profile__stop--strong text", 2
+    assert_plain_words "Semana terminada"
+
+    get map_url
+    assert_select ".place h1", text: "Pedrinhas"
+    assert_select ".place__situation", 0
+    assert_select "main", text: /\bagora\b|Próxima parada|Falta/, count: 0
+    assert_plain_words "Caminho terminado"
+  end
+
+  test "a caminhada de 7/5 que chega do Strava em 8/5 ainda conta e ainda faz festa" do
+    walk_trip days: 5
+    @user.create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r", expires_at: 1.day.from_now(Time.utc(2027, 5, 8)), scopes: "read,activity:read_all")
+    Strava::Client.test_double = FakeStravaClient.new(activities_list: [ strava_activity(1, "2027-05-07", km: 20), strava_activity(2, "2027-05-08", km: 3) ])
+    open_on Date.new(2027, 5, 8), root_url
+
+    post strava_sync_url, params: { force: 1 }
+    assert_redirected_to celebration_url
+    follow_redirect!
+    assert_select "h1", text: "Você chegou ao Santuário de Aparecida"
+    keys = css_select("input[name='keys[]']").map { it["value"] }
+    assert_equal %w[ region:o_caminho landmark:aparecida ], keys
+
+    post celebration_url, params: { keys: keys }
+    follow_redirect!
+    assert_select "[data-testid=finished] dd", text: "127 km"
+    assert_select ".flash--notice", text: "2 caminhadas novas do Strava."
+    assert_equal [ Date.new(2027, 5, 7), 127 ], @user.reload.journey.certificate.then { [ it.arrived_on, it.trip_km ] }
+
+    get walks_url(others: 1)
+    assert_equal [ "sáb, 8/5/2027" ], css_select(".walk__day").map(&:text)
+  ensure
+    Strava::Client.test_double = nil
+  end
+
+  test "a caminhada de 7/5 registrada à mão em 8/5 também faz festa, e a de 8/5 só é registrada" do
+    walk_trip days: 5
+    open_on Date.new(2027, 5, 8), new_walk_url
+
+    post walks_url, params: { walk: { km: "3", walked_on: "2027-05-08" } }
+    assert_redirected_to root_url
+
+    post walks_url, params: { walk: { km: "20", walked_on: "2027-05-07" } }
+    assert_redirected_to celebration_url
+  end
+
   test "abrir as telas não grava missão nem comemoração, nem com festa pendente" do
     walk_until_february
     travel_to Date.new(2027, 2, 10).noon
@@ -504,8 +563,17 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       assert_response :success
     end
 
-    def walk_trip
-      [ 21, 24, 20, 14, 28, 20 ].each_with_index { |km, day| walk_on @user, km, on: Date.new(2027, 5, 2) + day }
+    def walk_trip(days: 6)
+      [ 21, 24, 20, 14, 28, 20 ].first(days).each_with_index { |km, day| walk_on @user, km, on: Date.new(2027, 5, 2) + day }
+    end
+
+    def walk_short_trip
+      [ 20.5, 23, 19, 13.5, 27, 19 ].each_with_index { |km, day| walk_on @user, km, on: Date.new(2027, 5, 2) + day }
+    end
+
+    def strava_activity(id, day, km:)
+      { "id" => id, "sport_type" => "Walk", "name" => "Caminhada", "distance" => km * 1000.0, "moving_time" => 18_000, "total_elevation_gain" => 10.0,
+        "start_date_local" => "#{day}T07:10:00Z", "map" => { "summary_polyline" => "" } }
     end
 
     def assert_plain_words(message)

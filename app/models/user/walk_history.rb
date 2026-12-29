@@ -12,6 +12,8 @@ class User::WalkHistory
 
   attr_reader :journey
 
+  delegate :trip_km, :training_km, to: :journey
+
   def initialize(user, world:)
     @world = world
     @log = user.training_log
@@ -34,8 +36,6 @@ class User::WalkHistory
   def climbed_m = walks.sum { it.elevation_gain_m.to_i } + journey.climbed_m
   def longest_km = walks.map(&:km).max
 
-  def trip_km = @world.trip ? journey.walked_km(@world.trip) : 0
-  def training_km = journey.total_km - trip_km
   def training_planned_km = @world.regions.reject(&:trip?).sum { it.planned_km || it.km }
 
   # Nil for a walk that did nothing for its week, or that belongs to none.

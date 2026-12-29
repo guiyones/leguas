@@ -11,6 +11,6 @@ module CredentialsHelper
   # "de 2 a 7 de maio de 2027" ou, numa viagem de um dia só, "em 2 de maio de 2027"
   def certificate_period(certificate)
     first, last = certificate.began_on, certificate.arrived_on
-    first == last ? "em #{full_day(last)}" : "de #{long_span(first, last)} de #{last.year}"
+    first == last ? "em #{full_day(last)}" : "de #{full_span(first, last)}"
   end
 end

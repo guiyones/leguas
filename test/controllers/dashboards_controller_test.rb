@@ -125,6 +125,60 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=weeks]"
   end
 
+  test "terminada, a Semana mostra os números e os dias da viagem, sem pedir nada" do
+    walk_on @user, BigDecimal("31.2"), on: Date.new(2030, 1, 9)
+    walk_on @user, 12, on: Date.new(2030, 1, 22)
+    walk_on @user, BigDecimal("30.5"), on: Date.new(2030, 2, 4)
+    2.times { walk_on @user, 9, on: Date.new(2030, 2, 5), minutes: 100 }
+    travel_to Date.new(2030, 4, 1).noon
+
+    open_dashboard
+
+    assert_select "[data-testid=finished]" do
+      assert_select "h1", text: "Peregrinação terminada"
+      assert_select "p", text: "Caminho Alfa, de 4 a 5 de fevereiro de 2030"
+      assert_equal [ "andados na viagem, numa rota de 70 48,5 km", "de treino 43,2 km", "semanas com carimbo 0 de 4", "ensaios cumpridos 1 de 3" ],
+        css_select("[data-testid=finished] dl div").map { it.text.squish }
+      assert_equal [ "Seg 4 30,5 km", "Ter 5 18 km" ], css_select("[data-day]").map { it.text.squish }
+      assert_select ".week-day--walked", 2
+      assert_select "a[href=?]", credential_path, text: "Ver na Credencial"
+    end
+    assert_select "h1", 1
+    assert_select "[data-testid=week], [data-testid=challenges], [data-testid=next-stop], [data-testid=rehearsals], [data-testid=weeks]", 0
+    assert_select "[data-testid=profile] text", text: "Seus km até o fim"
+    assert_select "[data-testid=profile] text", text: "Você está aqui", count: 0
+    assert_select "[data-testid=profile] svg[aria-label*='Seus km vão até o km 78,5 de 100']"
+  end
+
+  test "terminada sem nada andado, a Semana abre com zeros e os dias vazios" do
+    travel_to Date.new(2030, 4, 1).noon
+
+    open_dashboard
+
+    assert_equal [ "0 km", "0 km", "0 de 4", "0 de 3" ], css_select("[data-testid=finished] dd").map(&:text)
+    assert_equal [ "Seg 4", "Ter 5" ], css_select("[data-day]").map { it.text.squish }
+    assert_select ".week-day--walked", 0
+  end
+
+  test "terminada, a Semana ainda busca sozinha no Strava" do
+    @user.create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r", expires_at: 1.hour.from_now, scopes: "read,activity:read_all")
+    travel_to Date.new(2030, 4, 1).noon
+
+    open_dashboard
+
+    assert_select "[data-controller=strava-sync]"
+  end
+
+  test "com a próxima montada, a Semana já é a dela" do
+    play_two_test_worlds on: "2030-04-01"
+
+    open_dashboard
+
+    assert_select "[data-testid=finished]", 0
+    assert_select "[data-testid=week] h1", text: "Semana 1 de 2"
+    assert_select "[data-testid=departure]", text: "Faltam 28 dias para a largada"
+  end
+
   test "mundo sem viagem nem peregrinação abre sem a contagem, sem a coluna dela e sem o perfil" do
     World.current = World.new([ world_data("01_alpha") ])
     travel_to Date.new(2030, 1, 1).noon

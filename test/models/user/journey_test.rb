@@ -547,6 +547,43 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal [ @beta, nil, 75 ], [ journey.current_region, journey.current_week, journey.position_km ]
   end
 
+  test "terminada, não há próxima parada, trecho atual nem ensaio a mostrar" do
+    walk "2030-02-05", 45
+    on "2030-03-31"
+    assert_equal [ "b2_mark", "b2_mark", true ], [ journey.next_stop.key, journey.current_place.key, journey.traveler_in?(journey.current_phase) ]
+
+    on "2030-04-01"
+    assert_nil journey.next_stop
+    assert_not journey.traveler_in?(journey.current_phase)
+    assert_empty journey.rehearsals
+  end
+
+  test "terminada, o lugar é a última cidade alcançada, ou a partida sem nenhuma" do
+    on "2030-04-01"
+    assert_equal "start", journey.current_place.key
+
+    walk "2030-01-08", 8
+    assert_equal "a1_mark", journey.current_place.key
+
+    walk "2030-02-05", 40
+    assert_equal "b2_mark", journey.current_place.key
+  end
+
+  test "os km do treino e os da viagem são os andados, sem parar na rota" do
+    walk "2030-01-08", BigDecimal("61.5")
+    walk "2030-02-05", BigDecimal("72.5")
+    on "2030-04-01"
+
+    assert_equal [ BigDecimal("61.5"), BigDecimal("72.5") ], [ journey.training_km, journey.trip_km ]
+  end
+
+  test "os ensaios cumpridos" do
+    walk "2030-01-22", 12
+    on "2030-04-01"
+
+    assert_equal [ phase("a2") ], journey.rehearsals_done
+  end
+
   test "o progresso da terminada não muda com as caminhadas da próxima, nem o contrário" do
     play_two_test_worlds on: "2030-04-20"
     walk "2030-01-08", 20

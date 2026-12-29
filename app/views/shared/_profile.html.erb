@@ -1,7 +1,7 @@
 <%# O perfil da rota na faixa amarela, colado ao topo. As medidas são do User::Journey::Profile. %>
 <div class="route-band" data-testid="profile">
   <%= tag.svg class: "route-profile", viewBox: "0 0 #{User::Journey::Profile::WIDTH} #{User::Journey::Profile::HEIGHT}", role: "group", data: { controller: "svg-link" },
-        aria: { label: "Perfil de altitude do #{journey.world.pilgrimage.name}. Você está no km #{format_number(journey.position_km)} de #{format_number(journey.world.total_km)}" } do %>
+        aria: { label: "Perfil de altitude do #{journey.world.pilgrimage.name}. #{profile_position_text(journey)} de #{format_number(journey.world.total_km)}" } do %>
     <g aria-hidden="true">
       <path class="route-profile__backdrop" d="<%= profile.backdrop %>"/>
       <% profile.sections.each do |section| %>
@@ -40,7 +40,7 @@
         <path class="route-profile__pin" d="M0 0 L-9 -14 A15 15 0 1 1 9 -14Z"/>
         <%= arrow_path class: "route-profile__arrow", transform: "translate(-9 -33) scale(.4)" %>
       </g>
-      <text class="route-profile__caption" x="<%= label.x.round(1) %>" y="<%= label.y.round(1) %>" text-anchor="<%= label.anchor %>">Você está aqui</text>
+      <text class="route-profile__caption" x="<%= label.x.round(1) %>" y="<%= label.y.round(1) %>" text-anchor="<%= label.anchor %>"><%= profile.here_text %></text>
     </g>
   <% end %>
 </div>

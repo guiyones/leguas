@@ -3,6 +3,7 @@ require "test_helper"
 class User::Journey::ProfileTest < ActiveSupport::TestCase
   # Metade do nome, a 16 px de altura, com folga.
   HERE_WIDTH = 100
+  FINISHED_WIDTH = 114
   SECTION_WIDTH = 180
   # O raio do anel, com a linha dele.
   RING_RADIUS = 13
@@ -96,29 +97,46 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     assert_equal [ "Águas da Prata", "Andradas" ], stops.select(&:passed).map(&:name)
   end
 
-  test "em nenhum km da rota as legendas batem uma na outra, saem do quadro ou entram no morro" do
-    0.step(288, 0.5) do |km|
-      profile = profile_at(BigDecimal(km.to_s))
-      here = box(profile.here_label, HERE_WIDTH)
-      sections = profile.sections.map { box(it.label, SECTION_WIDTH) }
+  # Antes e depois do fim, que troca a legenda da seta por uma mais comprida. A folga é o quanto ela pode passar do quadro.
+  { "2027-02-10" => [ HERE_WIDTH, 20 ], "2027-05-08" => [ FINISHED_WIDTH, 36 ] }.each do |date, (here_width, slack)|
+    test "em #{date}, em nenhum km da rota as legendas batem uma na outra, saem do quadro ou entram no morro" do
+      travel_to Date.parse(date).noon
 
-      [ here, *sections ].combination(2) { |one, other| assert_not overlap?(one, other), "legendas batem no km #{km}" }
-      assert_operator here[:left], :>=, 0, "km #{km}"
-      assert_operator here[:right], :<=, User::Journey::Profile::WIDTH + 20, "km #{km}"
-      assert here[:right] < BUTTON_LEFT || here[:top] > BUTTON_BOTTOM, "legenda no botão do Strava no km #{km}"
-      [ here, *sections ].each { |label| assert_operator highest_ground(profile, label), :>=, label[:bottom], "legenda no morro no km #{km}" }
+      0.step(288, 0.5) do |km|
+        profile = profile_at(BigDecimal(km.to_s))
+        here = box(profile.here_label, here_width)
+        sections = profile.sections.map { box(it.label, SECTION_WIDTH) }
+
+        [ here, *sections ].combination(2) { |one, other| assert_not overlap?(one, other), "legendas batem no km #{km}" }
+        assert_operator here[:left], :>=, 0, "km #{km}"
+        assert_operator here[:right], :<=, User::Journey::Profile::WIDTH + slack, "km #{km}"
+        assert here[:right] < BUTTON_LEFT || here[:top] > BUTTON_BOTTOM, "legenda no botão do Strava no km #{km}"
+        [ here, *sections ].each { |label| assert_operator highest_ground(profile, label), :>=, label[:bottom], "legenda no morro no km #{km}" }
+      end
+    end
+
+    # O anel branco sai em volta da cidade escolhida, e qualquer uma pode ser.
+    test "em #{date}, em nenhum km da rota a legenda da seta encosta no anel de uma cidade" do
+      travel_to Date.parse(date).noon
+
+      touching = 0.step(288, 0.5).flat_map do |km|
+        profile = profile_at(BigDecimal(km.to_s))
+        here = box(profile.here_label, here_width)
+        World.current.places.select { overlap?(here, ring(*profile.point_at(it.world_km))) }.map { "#{it.name} no km #{km}" }
+      end
+
+      assert_empty touching
     end
   end
 
-  # O anel branco sai em volta da cidade escolhida, e qualquer uma pode ser.
-  test "em nenhum km da rota a legenda da seta encosta no anel de uma cidade" do
-    touching = 0.step(288, 0.5).flat_map do |km|
-      profile = profile_at(BigDecimal(km.to_s))
-      here = box(profile.here_label, HERE_WIDTH)
-      World.current.places.select { overlap?(here, ring(*profile.point_at(it.world_km))) }.map { "#{it.name} no km #{km}" }
-    end
+  test "a legenda da seta diz onde ele está e, terminada, até onde foi" do
+    travel_to Date.new(2027, 5, 7).noon
+    assert_equal "Você está aqui", profile_at(283).here_text
 
-    assert_empty touching
+    travel_to Date.new(2027, 5, 8).noon
+    assert_equal "Seus km até o fim", profile_at(283).here_text
+    # Como no mockup semana-terminada.html.
+    assert_equal [ BigDecimal("1231.5"), "middle" ], [ profile_at(283).here_label.x.round(1).to_d, profile_at(283).here_label.anchor ]
   end
 
   test "mundo pequeno, sem viagem nem cidade de partida, também desenha" do

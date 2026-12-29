@@ -22,6 +22,10 @@ class User::Journey
     @progress_km[region.key] ||= [ region.map_km(walked_km(region)), region.km ].min
   end
 
+  # As walked, never rounded to the route.
+  def trip_km = world.trip ? walked_km(world.trip) : 0
+  def training_km = total_km - trip_km
+
   # Real km, walked in the region's dates.
   def walked_km(region)
     km_on(dates_in(region))
@@ -42,9 +46,11 @@ class User::Journey
     started? ? world.week_on(Date.current) : world.weeks.first
   end
 
-  # The traveler leaves the map only at the end of the last region.
+  # Until the end of the last region or, with the route incomplete, until the pilgrimage is over.
+  def under_way? = !finished? && !world.finished?
+
   def traveler_in?(phase)
-    phase == current_phase && !finished?
+    phase == current_phase && under_way?
   end
 
   # Walked means every town in it reached, not only left behind by the calendar.
@@ -91,11 +97,13 @@ class User::Journey
     world.phases.take_while { it != current_phase }.select { boss_status(it) == :waiting }
   end
 
-  # The current phase's boss and then the ones left behind. On the trip none is asked for:
-  # the ones missing stay only in the row of weeks.
+  # The current phase's boss and then the ones left behind. On the trip and after it none is
+  # asked for: the ones missing stay only in the row of weeks.
   def rehearsals
-    current_region.trip? ? [] : [ current_phase, *bosses_left_behind ].select(&:boss?)
+    current_region.trip? || world.finished? ? [] : [ current_phase, *bosses_left_behind ].select(&:boss?)
   end
+
+  def rehearsals_done = world.phases.select { boss_defeated_on(it) }
 
   def phase_completed?(phase)
     phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
@@ -107,8 +115,17 @@ class User::Journey
     world.landmarks.find { it.world_km > position_km }&.milestone
   end
 
-  # Where to walk to: with the whole route walked, the last town.
-  def next_stop = next_milestone&.subject || world.landmarks.last
+  # Where to walk to: with the whole route walked, the last town. Nowhere once the pilgrimage is over.
+  def next_stop
+    unless world.finished?
+      next_milestone&.subject || world.landmarks.last
+    end
+  end
+
+  # The next stop or, once the pilgrimage is over, the last town reached.
+  def current_place
+    world.finished? ? reached_landmarks.last || world.start : next_stop
+  end
 
   # Real km still to walk, not km on the map.
   def km_to_next

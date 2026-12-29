@@ -14,8 +14,10 @@ module PlacesHelper
 
   # Só na cidade para onde ele anda ou, no fim da rota, na última.
   def place_situation(journey, place)
-    if place == journey.next_stop
-      journey.landmark_reached?(place) ? "Você chegou." : "Próxima parada. #{next_stop_line(journey)}."
+    if place == journey.world.landmarks.last && journey.landmark_reached?(place)
+      "Você chegou."
+    elsif place == journey.next_stop
+      "Próxima parada. #{next_stop_line(journey)}."
     end
   end
 
@@ -84,7 +86,7 @@ module PlacesHelper
     end
 
     def trip_stretch(journey, region)
-      here = region == journey.current_region && !journey.finished?
+      here = region == journey.current_region && journey.under_way?
 
       Stretch.new(name: region_title(region),
         period: stretch_period("De #{long_span(*region.trip_days.minmax)}, #{format_km(region.km)} a pé", (current_trip_day_name(region) if here)),
