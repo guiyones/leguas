@@ -10,7 +10,7 @@ class Strava::SyncsController < ApplicationController
 
     respond_to do |format|
       format.json { render json: { visit: visit_after(result, xp_before) } }
-      format.html { redirect_after_sync(result, connection, xp_before) }
+      format.html { redirect_after_sync(result, connection) }
     end
   end
 
@@ -20,24 +20,17 @@ class Strava::SyncsController < ApplicationController
     def visit_after(result, xp_before)
       return if result.nil? || result.empty?
 
-      if celebrating? || xp_changed?(xp_before)
-        flash[:notice] = progress_notice(xp_before, Current.user.journey.xp)
-        celebration_or(request.referer || root_path, back_to: root_path)
-      else
-        flash[:notice] = quiet_notice(result)
-        nil
-      end
+      flash[:notice] = sync_notice(result)
+      celebration_or(request.referer || root_path, back_to: root_path) if celebrating? || xp_changed?(xp_before)
     end
 
-    def redirect_after_sync(result, connection, xp_before)
+    def redirect_after_sync(result, connection)
       if result.nil?
         redirect_to root_path, alert: failure_alert(connection)
       elsif result.empty?
         redirect_to root_path, notice: "Nada novo no Strava."
-      elsif celebrating? || xp_changed?(xp_before)
-        redirect_to_celebration_or root_path, notice: progress_notice(xp_before, Current.user.journey.xp), back_to: root_path
       else
-        redirect_to root_path, notice: quiet_notice(result)
+        redirect_to_celebration_or root_path, notice: sync_notice(result), back_to: root_path
       end
     end
 
@@ -48,10 +41,10 @@ class Strava::SyncsController < ApplicationController
 
     def xp_changed?(xp_before) = Current.user.journey.xp != xp_before
 
-    # Sem XP nem conquista: só ligou, ou importou caminhadas de antes do começo do jogo.
-    def quiet_notice(result)
+    # As ligadas a uma caminhada que já estava aqui não são novas.
+    def sync_notice(result)
       if result.imported.any?
-        result.imported.one? ? "Caminhada importada do Strava." : "Caminhadas importadas do Strava."
+        result.imported.one? ? "1 caminhada nova do Strava." : "#{result.imported.size} caminhadas novas do Strava."
       else
         result.linked.one? ? "Caminhada ligada ao Strava." : "Caminhadas ligadas ao Strava."
       end

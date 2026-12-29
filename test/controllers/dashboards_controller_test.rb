@@ -26,7 +26,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "comemoração pendente aparece antes do painel, e o aviso de XP vai junto" do
+  test "comemoração pendente aparece antes do painel, e o aviso vai junto" do
     travel_to Date.new(2030, 1, 21).noon
     post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
 
@@ -35,7 +35,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select "h1", text: /Um chefe apareceu!/
-    assert_select ".flash--notice", text: /\A\+\d+ XP/
+    assert_select ".flash--notice", text: "Caminhada registrada."
   end
 
   test "conta os dias para a largada" do

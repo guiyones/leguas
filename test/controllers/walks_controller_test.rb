@@ -19,29 +19,29 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".duration-field__unit", %w[h min s].size
   end
 
-  test "registrar mostra o xp ganho" do
+  test "registrar avisa e volta à Semana" do
     assert_difference -> { users(:viajante).walks.count }, 1 do
       post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
     end
 
     assert_redirected_to root_url
-    assert_equal "+20 XP", flash[:notice]
+    assert_equal "Caminhada registrada.", flash[:notice]
   end
 
-  test "caminhada de antes do começo do jogo entra no histórico sem xp" do
+  test "caminhada de antes do começo do jogo entra no histórico com o mesmo aviso" do
     travel_to Date.new(2030, 1, 5).noon
 
     post walks_url, params: { walk: { km: "5", walked_on: Date.current.iso8601 } }
 
     assert_redirected_to root_url
-    assert_equal "+0 XP", flash[:notice]
+    assert_equal "Caminhada registrada.", flash[:notice]
     assert_equal 1, users(:viajante).walks.count
   end
 
-  test "subir de nível aparece no aviso" do
+  test "subir de nível não muda o aviso" do
     post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 30 + missão 20 + longa da semana 30 → nível 2
 
-    assert_equal "+80 XP · Nível 2!", flash[:notice]
+    assert_equal "Caminhada registrada.", flash[:notice]
   end
 
   test "vencer um marco leva pra celebração" do
@@ -49,7 +49,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     post walks_url, params: { walk: { km: "3", walked_on: Date.current.iso8601 } }   # 8 km, 4 no mapa: Marco A1
 
     assert_redirected_to celebration_url
-    assert_match(/\A\+\d+ XP/, flash[:notice])
+    assert_equal "Caminhada registrada.", flash[:notice]
   end
 
   test "caminhada inválida volta com erro" do

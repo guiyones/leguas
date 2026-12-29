@@ -13,10 +13,9 @@ class WalksController < ApplicationController
 
   def create
     @walk = Current.user.walks.new(walk_params)
-    xp_before = Current.user.journey.xp
 
     if @walk.save
-      redirect_after_progress(xp_before)
+      redirect_to_celebration_or root_path, notice: "Caminhada registrada."
     else
       render :new, status: :unprocessable_entity
     end

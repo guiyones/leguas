@@ -256,7 +256,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     post walks_url, params: { walk: { km: "5", walked_on: "2026-12-28" } }
 
     get root_url
-    assert_select ".flash--notice", text: "+0 XP"
+    assert_select ".flash--notice", text: "Caminhada registrada."
     assert_select "[data-testid=profile] svg[aria-label*='Você está no km 0 de']"
     assert_select "[data-testid=week]" do
       assert_select "h1", text: "Semana 1 de 17"

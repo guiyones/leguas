@@ -3,22 +3,7 @@ module ProgressRedirect
   include CelebrationRedirect
 
   private
-    def redirect_after_progress(xp_before)
-      redirect_to_celebration_or root_path, notice: progress_notice(xp_before, Current.user.journey.xp)
-    end
-
     def redirect_to_celebration_or(path, notice:, back_to: nil)
       redirect_to celebration_or(path, back_to: back_to), notice: notice
-    end
-
-    def progress_notice(xp_before, xp_after)
-      level_before = User::Level.new(xp_before).number
-      level_after = User::Level.new(xp_after).number
-
-      if level_after > level_before
-        "+#{xp_after - xp_before} XP · Nível #{level_after}!"
-      else
-        "+#{xp_after - xp_before} XP"
-      end
     end
 end

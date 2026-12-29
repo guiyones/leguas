@@ -18,14 +18,14 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @fake.calls
   end
 
-  test "busca nova com caminhada manda visitar a tela de onde veio, com aviso de XP" do
+  test "busca nova com caminhada manda visitar a tela de onde veio, com o aviso" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
     post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
     assert_equal walks_url, response.parsed_body["visit"]
-    assert_match(/\A\+/, flash[:notice])
+    assert_equal "1 caminhada nova do Strava.", flash[:notice]
   end
 
   test "sem referer a visita vai pro painel" do
@@ -45,10 +45,10 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
     assert_equal celebration_path, response.parsed_body["visit"]
-    assert_match(/\A\+/, flash[:notice])
+    assert_equal "1 caminhada nova do Strava.", flash[:notice]
   end
 
-  test "só ligar uma manual não recarrega nem mostra XP" do
+  test "só ligar uma manual não recarrega" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
     @fake.activities_list = [ activity(id: 1, km: 3) ]
@@ -59,7 +59,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Caminhada ligada ao Strava.", flash[:notice]
   end
 
-  test "Buscar agora só ligando avisa sem XP" do
+  test "Buscar agora só ligando avisa que ligou" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
     @user.walks.create!(km: 2, walked_on: Date.current - 1)
@@ -71,7 +71,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Caminhadas ligadas ao Strava.", flash[:notice]
   end
 
-  test "importar caminhada de antes do começo do jogo avisa sem XP" do
+  test "caminhada de antes do começo do jogo tem o mesmo aviso" do
     connect
     travel_to Date.new(2030, 1, 5).noon
     @fake.activities_list = [ activity(id: 1, km: 3) ]
@@ -79,7 +79,36 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     post strava_sync_url, params: { force: 1 }
 
     assert_redirected_to root_path
-    assert_equal "Caminhada importada do Strava.", flash[:notice]
+    assert_equal "1 caminhada nova do Strava.", flash[:notice]
+  end
+
+  test "o aviso conta só as caminhadas novas, sem as ligadas, nos dois caminhos" do
+    connect
+    @user.walks.create!(km: 3, walked_on: Date.current)
+    @fake.activities_list = [ activity(id: 1, km: 3), activity(id: 2, km: 1), activity(id: 3, km: 2, date: Date.current - 1) ]
+
+    post strava_sync_url, as: :json
+    assert_equal "2 caminhadas novas do Strava.", flash[:notice]
+
+    @user.reload.walks.destroy_all
+    @user.strava_ignored_activities.destroy_all
+    @user.strava_connection.update!(synced_at: nil)
+    @user.walks.create!(km: 3, walked_on: Date.current)
+
+    post strava_sync_url, params: { force: 1 }
+    assert_equal "2 caminhadas novas do Strava.", flash[:notice]
+  end
+
+  test "ligar que muda a semana visita a tela e ainda diz que ligou" do
+    connect
+    @user.walks.create!(km: 3, walked_on: Date.current)
+    @user.walks.create!(km: 3.3, walked_on: Date.current - 1)
+    @fake.activities_list = [ activity(id: 1, km: 3).merge("moving_time" => 45 * 60) ]
+
+    post strava_sync_url, as: :json
+
+    assert_equal root_path, response.parsed_body["visit"]
+    assert_equal "Caminhada ligada ao Strava.", flash[:notice]
   end
 
   test "nada novo" do
@@ -140,7 +169,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     post strava_sync_url, params: { force: 1 }
 
     assert_redirected_to root_path
-    assert_match(/\A\+/, flash[:notice])
+    assert_equal "1 caminhada nova do Strava.", flash[:notice]
   end
 
   test "a celebração que veio da busca devolve ao painel" do

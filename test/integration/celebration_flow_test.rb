@@ -51,13 +51,13 @@ class CelebrationFlowTest < ActionDispatch::IntegrationTest
     assert_equal %w[ landmark:a1_mark ], see_all_celebrations
   end
 
-  test "a conquista que ficou por ver volta ao abrir a Semana, e o aviso de XP vai com a primeira" do
+  test "a conquista que ficou por ver volta ao abrir a Semana, e o aviso vai com a primeira" do
     post walks_url, params: { walk: { km: "9", walked_on: Date.current.iso8601 } }
 
     get root_url
     assert_redirected_to celebration_url
     follow_redirect!
-    assert_select ".flash--notice", text: /\A\+\d+ XP/
+    assert_select ".flash--notice", text: "Caminhada registrada."
 
     assert_equal %w[ landmark:a1_mark ], see_all_celebrations
   end

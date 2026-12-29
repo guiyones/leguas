@@ -15,13 +15,13 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[stair_steps]']", 0
   end
 
-  test "registrar escada dá XP e volta pro início" do
+  test "registrar escada avisa e volta pro início" do
     assert_difference -> { users(:viajante).stair_sessions.count }, 1 do
       post stair_sessions_url, params: { stair_session: { climbs: "12", climbed_on: Date.current.iso8601 } }
     end
 
     assert_redirected_to root_url
-    assert_equal "+20 XP", flash[:notice]   # 12 * 50 * 0,17 = 102 m
+    assert_equal "Subida registrada.", flash[:notice]
   end
 
   test "sem degraus no perfil o form pede os degraus" do

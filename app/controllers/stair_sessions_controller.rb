@@ -9,10 +9,9 @@ class StairSessionsController < ApplicationController
 
   def create
     @stair_session = Current.user.stair_sessions.new(stair_session_params)
-    xp_before = Current.user.journey.xp
 
     if save_steps && @stair_session.save
-      redirect_after_progress(xp_before)
+      redirect_to_celebration_or root_path, notice: "Subida registrada."
     else
       render :new, status: :unprocessable_entity
     end
