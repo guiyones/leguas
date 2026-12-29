@@ -32,7 +32,7 @@ class WorldContentTest < ActiveSupport::TestCase
   end
 
   test "longas do plano" do
-    assert_equal [ 10, 11, 12, 10, 13, 14.5, 16, 12, 17.5, 19, 21, 15, 23, 25, 26, 15, 10 ],
+    assert_equal [ 10, 11, 12, 10, 13, 14.5, 16, 12, 17.5, 19, 21, 15, 23, 25, 28, 15, 10 ],
       @training.weeks.map { challenge(it, :long_walk).km }
   end
 
@@ -112,13 +112,35 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal expected, @training.landmarks.to_h { [ it.key, it.world_km ] }
   end
 
-  test "chefes nas semanas 3, 7, 11 e 15" do
+  test "um ensaio de uma caminhada só nas semanas 3, 7, 11 e 15" do
     bosses = @training.phases.map(&:boss)
 
     assert_equal [ 3, 7, 11, 15 ], bosses.map(&:week)
-    assert_equal %w[ distance consecutive_days consecutive_days consecutive_days ], bosses.map(&:kind)
-    assert_equal [ 12, 24, 33, 46 ], bosses.map(&:km)
-    assert_equal [ nil, 2, 2, 2 ], bosses.map(&:days)
+    assert_equal %w[ distance ] * 4, bosses.map(&:kind)
+    assert_equal [ 12, 16, 21, 28 ], bosses.map(&:km)
+    assert_equal [ 12, 16, 21, 28 ].map { "Ensaio de #{it} km" }, bosses.map(&:name)
+    assert_equal [ 12, 16, 21, 28 ].map { "#{it} km numa caminhada." }, bosses.map(&:description)
+  end
+
+  test "na semana de ensaio, o ensaio é a longa do plano" do
+    @training.phases.map(&:boss).each do |boss|
+      assert_equal challenge(@training.weeks[boss.week - 1], :long_walk).km, boss.km, "semana #{boss.week}"
+    end
+  end
+
+  test "seguindo o plano à risca, a longa sugerida é a do plano nas 17 semanas" do
+    user = users(:viajante)
+    @training.weeks.each do |week|
+      walk_on user, challenge(week, :long_walk).km, on: week.long_walk_on
+      if next_day = challenge(week, :next_day_walk)
+        walk_on user, next_day.km, on: week.long_walk_on + 1
+      end
+    end
+    log = user.reload.training_log
+
+    capped = @training.weeks.select { User::LongWalkSuggestion.new(it, log: log).capped? }
+
+    assert_empty capped.map(&:region_number)
   end
 
   test "região 2 começa em 2/5/2027 com 6 fases somando 127 km" do

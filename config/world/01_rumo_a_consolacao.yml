@@ -52,8 +52,8 @@ phases:
           walks: { count: 2, min_minutes: 45 }
     boss:
       week: 3
-      name: A Divisa
-      description: Uma caminhada de 12 km.
+      name: Ensaio de 12 km
+      description: 12 km numa caminhada.
       kind: distance
       km: 12
     landmarks:
@@ -104,12 +104,10 @@ phases:
           walks: { count: 2, min_minutes: 45 }
     boss:
       week: 7
-      name: O Fim de Semana Duplo
-      description: Dois dias seguidos somando 24 km.
-      kind: consecutive_days
-      days: 2
-      km: 24
-      load_kg: 0
+      name: Ensaio de 16 km
+      description: 16 km numa caminhada.
+      kind: distance
+      km: 16
     landmarks:
       - key: serra_dos_lima
         name: Serra dos Lima
@@ -171,12 +169,10 @@ phases:
           walks: { count: 2, min_minutes: 45 }
     boss:
       week: 11
-      name: O Mar de Morros
-      description: Dois dias seguidos somando 33 km.
-      kind: consecutive_days
-      days: 2
-      km: 33
-      load_kg: 0
+      name: Ensaio de 21 km
+      description: 21 km numa caminhada.
+      kind: distance
+      km: 21
     landmarks:
       - key: inconfidentes
         name: Inconfidentes
@@ -216,12 +212,12 @@ phases:
           long_walk: { km: 25 }
           next_day_walk: { km: 18 }
           walks: { count: 3, min_minutes: 45 }
-      - long_walk: 26 km, e 20 km no dia seguinte
+      - long_walk: 28 km, e 20 km no dia seguinte
         short_walks: 2 de 45 min
         load: kit completo
         note: Ensaio geral, com tudo como na viagem. É o último fim de semana duplo.
         challenges:
-          long_walk: { km: 26 }
+          long_walk: { km: 28 }
           next_day_walk: { km: 20 }
           walks: { count: 2, min_minutes: 45 }
       - long_walk: 15 km
@@ -243,12 +239,10 @@ phases:
           walks: { count: 2, min_minutes: 30 }
     boss:
       week: 15
-      name: O Ensaio Geral
-      description: Dois dias seguidos somando 46 km.
-      kind: consecutive_days
-      days: 2
-      km: 46
-      load_kg: 0
+      name: Ensaio de 28 km
+      description: 28 km numa caminhada.
+      kind: distance
+      km: 28
     landmarks:
       - key: estiva
         name: Estiva
