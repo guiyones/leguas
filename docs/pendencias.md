@@ -1,5 +1,14 @@
 # Pendências
 
+## Para retomar o Rumo (origem: decisão do usuário, 2026-12-29)
+A etapa 3b está na `main` pelo PR #26 (merge `2df0727`). A etapa 5 fica para outro dia: só começar com o ok do usuário, numa branch nova a partir da `origin/main`. Esta nota foi escrita na branch `caminho-da-fe`, depois do merge: levar para a branch nova.
+
+- **Etapa 5, Strava de verdade** (tarefas 5.1 a 5.4 de `docs/superpowers/plans/2026-12-28-caminho-da-fe.md`; a 4 foi cancelada). A busca passa a cobrir 30 dias, uma busca que falha pode ser repetida na hora, e o peso da mochila é lido do título ou da descrição da atividade. A permissão só de leitura já está pronta. As tarefas 5.1 a 5.3 podem ser feitas antes da assinatura.
+- **A etapa só fecha com a primeira conexão real** (tarefa 5.4, a mesma "Tarefa 8" logo abaixo), que depende de o usuário assinar o Strava, por volta de 10/1/2027.
+- **Verificações do GitHub na `main`:** `.github/workflows/ci.yml`, linha 6, aponta para `master`, e por isso elas só rodam nos PRs. Trocar por `main` no começo da etapa 5, com o ok do usuário.
+- **Antes de pôr no ar:** testar a publicação pelo Kamal com o net-ssh 8 (seção "Antes de pôr o Rumo no ar").
+- **Os 13 passos de teste** pulados continuam disponíveis (seção "Os 13 passos de teste do Rumo foram pulados").
+
 ## Extensão do Strava
 
 ### Próxima etapa
