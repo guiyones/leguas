@@ -1,9 +1,8 @@
 class World::Phase
-  attr_reader :key, :name, :inspired_by, :symbol, :number, :region, :start_km, :km, :landmarks,
-    :boss, :weeks, :focus, :insignia_name
+  attr_reader :key, :name, :number, :region, :start_km, :km, :landmarks, :boss, :weeks, :focus, :insignia_name
 
   def initialize(data, region:, number:, start_km:, first_week:)
-    @key, @name, @inspired_by, @symbol = data.values_at("key", "name", "inspired_by", "symbol")
+    @key, @name = data.values_at("key", "name")
     @km = BigDecimal(data.fetch("km").to_s)
     @region = region
     @number = number

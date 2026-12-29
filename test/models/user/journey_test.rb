@@ -565,7 +565,7 @@ class User::JourneyTest < ActiveSupport::TestCase
         { "key" => "p#{number}", "name" => "P#{number}", "km" => km,
           "landmarks" => [ { "key" => "p#{number}_end", "name" => "Fim #{number}", "at_km" => km, "story" => "x" } ] }
       end
-      World.new([ { "key" => "plain", "name" => "Plana", "starts_on" => "2030-01-07", "phases" => phases } ])
+      World.new([ { "key" => "plain", "starts_on" => "2030-01-07", "phases" => phases } ])
     end
 
     # O mundo de teste com outros desafios numa semana da a2, por padrão a 3, a do chefe.

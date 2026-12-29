@@ -185,11 +185,7 @@ class WorldContentTest < ActiveSupport::TestCase
     assert_equal 0, journey.position_km
   end
 
-  test "toda chave de fase, chefe e marco tem arte" do
-    @world.phases.each do |phase|
-      assert_svg :insignias, phase.key
-      assert_svg :bosses, phase.key if phase.boss?
-    end
+  test "toda cidade tem carimbo e todo ensaio tem insígnia" do
     @world.landmarks.each { assert_svg :stamps, it.key }
     @world.phases.select(&:boss?).each { assert_svg :rehearsals, it.key }
   end
@@ -303,10 +299,6 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "na Dona Palmira, o jantar e o café são para perguntar" do
     assert_match(/pergunte se há jantar e se o café está incluído/, @world.landmark("pedrinhas").recommended)
-  end
-
-  test "avatar em svg" do
-    %w[ portrait traveler ].each { assert_svg :avatar, it }
   end
 
   private

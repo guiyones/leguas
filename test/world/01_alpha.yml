@@ -1,6 +1,4 @@
 key: alpha
-name: Região Alfa
-inspired_by: Trilha de teste A
 trophy_name: Alfa
 start_name: Partida Alfa
 start_story: História da partida.
@@ -9,9 +7,7 @@ planned_km: 60
 phases:
   - key: a1
     name: Fase A1
-    inspired_by: Ponto 0 → Ponto 10
     km: 10
-    symbol: teste
     landmarks:
       - key: a1_mark
         name: Marco A1
@@ -19,10 +15,7 @@ phases:
         story: História do marco A1.
   - key: a2
     name: Fase A2
-    inspired_by: Ponto 10 → Ponto 30
     km: 20
-    rarity: rare
-    symbol: teste
     focus: Foco A2
     insignia_name: Insígnia A2
     boss: { name: Chefe A2, description: 12 km numa caminhada., kind: distance, km: 12, week: 3 }

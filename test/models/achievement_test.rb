@@ -6,7 +6,7 @@ class AchievementTest < ActiveSupport::TestCase
   test "resolve cada tipo de chave" do
     assert_equal "Marco A1", Achievement.find("landmark:a1_mark", world: @world).subject.name
     assert_equal "Fase A2", Achievement.find("phase:a2", world: @world).subject.name
-    assert_equal "Região Beta", Achievement.find("region:beta", world: @world).subject.name
+    assert_same @world.trip, Achievement.find("region:beta", world: @world).subject
     assert_equal "phase", Achievement.find("phase:a2", world: @world).kind
     assert_same @world.phase("a2").weeks.second, Achievement.find("week:a2:2", world: @world).subject
   end

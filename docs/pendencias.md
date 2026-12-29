@@ -52,13 +52,6 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
 4. Controle: passar por Semana, Caminho e Credencial.
    Esperado: iguais, sem nenhuma tela escura.
 
-### Arte provisória (trocar na etapa 4)
-Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/images/art/`:
-- `insignias/`: as 10 fases (`ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`, `dia_paraisopolis`, `dia_luminosa`, `dia_campista`, `dia_campos_do_jordao`, `dia_pedrinhas`, `dia_aparecida`).
-- `bosses/`: `ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`.
-- `trophies/vento_austral.svg` ficou guardada, sem uso.
-- O fundo do menu ainda é o das torres da Patagônia.
-
 ### Conteúdo
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
 - Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP na comemoração (o certificado já para no dia da chegada). Até a tarefa 5.2 do plano do Rumo, quem completar a viagem depois do dia 7 também terá as datas do certificado e dos carimbos depois do dia 7.

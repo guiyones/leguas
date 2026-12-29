@@ -89,12 +89,10 @@ class WorldTest < ActiveSupport::TestCase
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)
         key: x
-        name: X
-        inspired_by: x
         trophy_name: X
         starts_on: 2030-01-07
         phases:
-          - { key: x1, name: X1, inspired_by: x, km: 10, symbol: x,
+          - { key: x1, name: X1, km: 10,
               landmarks: [ { key: m, name: M, at_km: 10.5, story: s } ] }
       YAML
 
@@ -106,12 +104,10 @@ class WorldTest < ActiveSupport::TestCase
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)
         key: x
-        name: X
-        inspired_by: x
         trophy_name: X
         starts_on: 2030-01-07
         phases:
-          - { key: x1, name: X1, inspired_by: x, km: 10, symbol: x,
+          - { key: x1, name: X1, km: 10,
               landmarks: [ { key: m, name: M, at_km: 10, story: s } ] }
       YAML
 
@@ -131,13 +127,11 @@ class WorldTest < ActiveSupport::TestCase
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)
         key: x
-        name: X
-        inspired_by: x
         trophy_name: X
         starts_on: 2030-01-07
         phases:
-          - { key: dup, name: A, inspired_by: x, km: 10, symbol: x }
-          - { key: dup, name: B, inspired_by: x, km: 10, symbol: x }
+          - { key: dup, name: A, km: 10 }
+          - { key: dup, name: B, km: 10 }
       YAML
 
       assert_raises(World::Invalid) { World.load(dir) }
@@ -336,12 +330,10 @@ class WorldTest < ActiveSupport::TestCase
       Dir.mktmpdir do |dir|
         File.write(File.join(dir, "01.yml"), <<~YAML)
           key: x
-          name: X
-          inspired_by: x
           trophy_name: X
           starts_on: 2030-01-07
           phases:
-            - { key: x1, name: A, inspired_by: x, km: 8, symbol: x, #{extra} }
+            - { key: x1, name: A, km: 8, #{extra} }
         YAML
 
         World.load(dir)

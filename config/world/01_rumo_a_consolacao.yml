@@ -3,8 +3,6 @@
 # Km entre as cidades: Planilha 15 da AACF, edição 19.3. Fontes dos km e das histórias em
 # docs/fontes-do-mundo.md.
 key: rumo_a_consolacao
-name: Rumo a Consolação
-inspired_by: Caminho da Fé, de Águas da Prata a Consolação
 trophy_name: Chegada a Consolação
 start_name: Águas da Prata
 start_story: Em 1876, um caçador notou que os bichos preferiam beber numa nascente do Ribeirão da Prata. Provou a água, gostou, e a fama das fontes fez nascer a estância. O Caminho da Fé foi inaugurado aqui, em 2003.
@@ -15,10 +13,7 @@ phases:
   - key: ate_andradas
     name: Até Andradas
     focus: Aumentar a longa aos poucos
-    inspired_by: Águas da Prata → Andradas
     km: 30
-    rarity: rare
-    symbol: placa de divisa entre São Paulo e Minas numa estrada de terra
     insignia_name: Divisa de Minas
     weeks:
       - short_walks: 2 de 45 min
@@ -61,10 +56,7 @@ phases:
   - key: ate_ouro_fino
     name: Até Ouro Fino
     focus: Descidas e os primeiros dias seguidos
-    inspired_by: Andradas → Ouro Fino
     km: 42
-    rarity: rare
-    symbol: bota de caminhada
     insignia_name: Bota Amaciada
     weeks:
       - short_walks: 3 de 45 min
@@ -123,10 +115,7 @@ phases:
   - key: ate_tocos_do_moji
     name: Até Tocos do Moji
     focus: Bastões e dias seguidos mais longos
-    inspired_by: Ouro Fino → Tocos do Moji
     km: 48
-    rarity: rare
-    symbol: dois bastões de caminhada cruzados sobre morros
     insignia_name: Fôlego de Serra
     weeks:
       - short_walks: 3 de 45 min
@@ -180,10 +169,7 @@ phases:
   - key: ate_consolacao
     name: Até Consolação
     focus: Subidas longas, ensaio geral e redução
-    inspired_by: Tocos do Moji → Consolação
     km: 41
-    rarity: rare
-    symbol: mochila pronta na porta, com a serra ao fundo
     insignia_name: Ensaio Cumprido
     weeks:
       - short_walks: 3 de 45 min

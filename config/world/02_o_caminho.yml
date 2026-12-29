@@ -1,18 +1,13 @@
 # A viagem: de 2 a 7/5/2027, um dia por fase, cada km caminhado é um km no mapa.
 # Os chefes entram na etapa da viagem. Fontes das histórias e das dicas em docs/fontes-do-mundo.md.
 key: o_caminho
-name: O Caminho
-inspired_by: Caminho da Fé, de Consolação a Aparecida
 trophy_name: Santuário de Aparecida
 starts_on: 2027-05-02
 phases:
   - key: dia_paraisopolis
     name: Dia de Paraisópolis
     focus: Domingo, 2/5, o primeiro dia, por estrada rural
-    inspired_by: Consolação → Paraisópolis
     km: 21
-    rarity: rare
-    symbol: cata-vento no alto de um morro
     insignia_name: Primeiro Dia a Pé
     landmarks:
       - key: paraisopolis
@@ -27,10 +22,7 @@ phases:
   - key: dia_luminosa
     name: Dia de Luminosa
     focus: Segunda, 3/5, sobe e desce por estrada de terra
-    inspired_by: Paraisópolis → Luminosa
     km: 24
-    rarity: rare
-    symbol: estrada de terra entre dois morros
     insignia_name: Ida e Volta a Minas
     landmarks:
       - key: luminosa
@@ -45,10 +37,7 @@ phases:
   - key: dia_campista
     name: Dia da Serra
     focus: Terça, 4/5, a subida da Serra da Luminosa
-    inspired_by: Luminosa → Campista
     km: 20
-    rarity: rare
-    symbol: estrada em zigue-zague subindo a serra
     insignia_name: Teto do Caminho
     landmarks:
       - key: campista
@@ -62,10 +51,7 @@ phases:
   - key: dia_campos_do_jordao
     name: Dia de Campos
     focus: Quarta, 5/5, um dia curto entre a serra e a descida
-    inspired_by: Campista → Campos do Jordão
     km: 14
-    rarity: rare
-    symbol: araucária ao amanhecer
     insignia_name: Alto da Mantiqueira
     landmarks:
       - key: campos_do_jordao
@@ -80,10 +66,7 @@ phases:
   - key: dia_pedrinhas
     name: A Grande Descida
     focus: Quinta, 6/5, do Horto ao Vale do Paraíba
-    inspired_by: Horto de Campos do Jordão → Pedrinhas
     km: 28
-    rarity: rare
-    symbol: estrada descendo da serra para o vale
     insignia_name: Vale do Paraíba
     landmarks:
       - key: pedrinhas
@@ -98,10 +81,7 @@ phases:
   - key: dia_aparecida
     name: Dia da Chegada
     focus: Sexta, 7/5, quase plano até a Basílica
-    inspired_by: Pedrinhas → Aparecida
     km: 20
-    rarity: legendary
-    symbol: a Basílica de Aparecida ao meio-dia
     insignia_name: Seis Dias a Pé
     landmarks:
       - key: aparecida
