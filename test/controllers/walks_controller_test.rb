@@ -85,6 +85,26 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_not Walk.exists?(walk.id)
   end
 
+  test "a de fora da peregrinação volta às Outras caminhadas, editada ou excluída" do
+    walk = walk_on(users(:viajante), 5, on: Date.new(2030, 1, 6))
+
+    patch walk_url(walk), params: { walk: { note: "Parque" } }
+    assert_redirected_to walks_url(others: 1)
+
+    delete walk_url(walk)
+    assert_redirected_to walks_url(others: 1)
+  end
+
+  test "a que muda de data volta à lista em que passa a ficar" do
+    walk = walk_on(users(:viajante), 5, on: Date.new(2030, 1, 6))
+
+    patch walk_url(walk), params: { walk: { walked_on: "2030-01-07" } }
+    assert_redirected_to walks_url
+
+    patch walk_url(walk), params: { walk: { walked_on: "2030-01-06" } }
+    assert_redirected_to walks_url(others: 1)
+  end
+
   test "caminhada com mochila" do
     post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601, load_kg: "5" } }
 

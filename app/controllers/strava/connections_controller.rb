@@ -19,7 +19,7 @@ class Strava::ConnectionsController < ApplicationController
       connection.destroy
     end
 
-    redirect_to root_path, notice: "Strava desconectado."
+    redirect_to walks_path, notice: "Strava desconectado."
   end
 
   private

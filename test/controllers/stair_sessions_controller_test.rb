@@ -155,6 +155,16 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_not StairSession.exists?(session.id)
   end
 
+  test "a de fora da peregrinação volta às Outras caminhadas, editada ou excluída" do
+    session = climb_on(users(:viajante), 3, on: Date.new(2030, 1, 6))
+
+    patch stair_session_url(session), params: { stair_session: { climbs: "4" } }
+    assert_redirected_to walks_url(others: 1)
+
+    delete stair_session_url(session)
+    assert_redirected_to walks_url(others: 1)
+  end
+
   test "subidas inválidas re-renderizam com 422" do
     post stair_sessions_url, params: { stair_session: { climbs: "0", climbed_on: Date.current.iso8601 } }
 

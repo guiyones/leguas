@@ -30,15 +30,16 @@ class WalksController < ApplicationController
 
   def update
     if @walk.update(update_params)
-      redirect_to_celebration_or walks_path, notice: "Caminhada atualizada."
+      redirect_to_celebration_or walks_path_for(@walk), notice: "Caminhada atualizada."
     else
       render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
+    list_path = walks_path_for(@walk)
     @walk.destroy
-    redirect_to walks_path, notice: "Caminhada removida."
+    redirect_to list_path, notice: "Caminhada removida."
   end
 
   private

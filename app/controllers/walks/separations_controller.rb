@@ -10,7 +10,7 @@ class Walks::SeparationsController < ApplicationController
 
     activity = fetch_activity(walk.strava_activity_id)
     separate(walk, activity)
-    redirect_to_celebration_or walks_path, notice: "Caminhadas separadas."
+    redirect_to_celebration_or walks_path_for(walk), notice: "Caminhadas separadas."
   rescue ActiveRecord::RecordInvalid => error
     redirect_to edit_walk_path(walk), alert: "Não deu pra separar: #{error.record.errors.full_messages.to_sentence}"
   rescue NotConnected

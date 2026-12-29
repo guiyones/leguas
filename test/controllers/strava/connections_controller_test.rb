@@ -22,7 +22,7 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal [ [ :deauthorize, "tok" ] ], @fake.calls
-    assert_redirected_to root_path
+    assert_redirected_to walks_path
     assert_equal "Strava desconectado.", flash[:notice]
   end
 

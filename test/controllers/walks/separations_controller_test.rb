@@ -26,6 +26,26 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Caminhadas separadas.", flash[:notice]
   end
 
+  test "fora da peregrinação, separar volta às Outras caminhadas" do
+    travel_to World.current.starts_on.noon - 1.day
+    @manual.update_column(:walked_on, Date.current)
+    Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current) })
+
+    post walk_separation_url(@manual)
+
+    assert_redirected_to walks_url(others: 1)
+  end
+
+  test "dentro da peregrinação, separar volta a Caminhadas" do
+    travel_to World.current.starts_on.noon + 1.day
+    @manual.update_column(:walked_on, Date.current)
+    Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current) })
+
+    post walk_separation_url(@manual)
+
+    assert_redirected_to walks_url
+  end
+
   test "separar com atividade velha não desfaz nada" do
     Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current - 10) })
 
