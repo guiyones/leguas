@@ -32,10 +32,6 @@ class Walk < ApplicationRecord
     strava_activity_id.present?
   end
 
-  def strava_url
-    "https://www.strava.com/activities/#{strava_activity_id}"
-  end
-
   def km=(value)
     super(value.is_a?(String) ? value.tr(",", ".") : value)
   end

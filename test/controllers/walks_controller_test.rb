@@ -392,7 +392,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
 
     get walks_url
 
-    assert_select ".walk a[href=?][target=_blank][rel=noopener]", walk.strava_url do
+    assert_select ".walk a[href=?][target=_blank][rel=noopener]", "https://www.strava.com/activities/#{walk.strava_activity_id}" do
       assert_select "svg.walk-trace[aria-hidden=true]"
       assert_select ".sr-only", text: "Ver no Strava"
     end
@@ -404,7 +404,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
 
     get walks_url
 
-    assert_select ".walk a[href=?]", walk.strava_url, text: "Ver no Strava"
+    assert_select ".walk a[href=?]", "https://www.strava.com/activities/#{walk.strava_activity_id}", text: "Ver no Strava"
     assert_select ".walk a .sr-only, .walk svg", 0
   end
 

@@ -10,7 +10,7 @@
     <% drawing = walk_trace(walk.trace) %>
     <span class="walk__trace">
       <% if walk.strava? %>
-        <%= link_to walk.strava_url, class: "text-link", target: "_blank", rel: "noopener", title: ("Ver no Strava" if drawing) do %><%= drawing %><%= tag.span "Ver no Strava", class: ("sr-only" if drawing) %><% end %>
+        <%= link_to "https://www.strava.com/activities/#{walk.strava_activity_id}", class: "text-link", target: "_blank", rel: "noopener", title: ("Ver no Strava" if drawing) do %><%= drawing %><%= tag.span "Ver no Strava", class: ("sr-only" if drawing) %><% end %>
       <% else %>
         <%= drawing %>
       <% end %>

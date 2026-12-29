@@ -176,11 +176,10 @@ class WalkTest < ActiveSupport::TestCase
     assert_not @user.walks.new(km: 1, walked_on: Date.current, elevation_gain_m: 10_001).valid?
   end
 
-  test "caminhada do Strava sabe o link e, apagada, vira atividade ignorada" do
+  test "caminhada do Strava, apagada, vira atividade ignorada" do
     walk = @user.walks.create!(km: 2, walked_on: Date.current, strava_activity_id: 987)
 
     assert walk.strava?
-    assert_equal "https://www.strava.com/activities/987", walk.strava_url
 
     walk.destroy
 
