@@ -1,6 +1,6 @@
-<%# O perfil da rota na faixa amarela, colado ao topo. As medidas são do RouteProfile. %>
+<%# O perfil da rota na faixa amarela, colado ao topo. As medidas são do User::Journey::Profile. %>
 <div class="route-band" data-testid="profile">
-  <%= tag.svg class: "route-profile", viewBox: "0 0 #{RouteProfile::WIDTH} #{RouteProfile::HEIGHT}", role: "group",
+  <%= tag.svg class: "route-profile", viewBox: "0 0 #{User::Journey::Profile::WIDTH} #{User::Journey::Profile::HEIGHT}", role: "group",
         aria: { label: "Perfil de altitude do #{journey.world.pilgrimage.name}. Você está no km #{format_number(journey.position_km)} de #{format_number(journey.world.total_km)}" } do %>
     <g aria-hidden="true">
       <path class="route-profile__backdrop" d="<%= profile.backdrop %>"/>

@@ -1,6 +1,6 @@
 require "test_helper"
 
-class RouteProfileTest < ActiveSupport::TestCase
+class User::Journey::ProfileTest < ActiveSupport::TestCase
   # Metade do nome, a 16 px de altura, com folga.
   HERE_WIDTH = 100
   SECTION_WIDTH = 180
@@ -52,7 +52,7 @@ class RouteProfileTest < ActiveSupport::TestCase
 
       [ here, *sections ].combination(2) { |one, other| assert_not overlap?(one, other), "legendas batem no km #{km}" }
       assert_operator here[:left], :>=, 0, "km #{km}"
-      assert_operator here[:right], :<=, RouteProfile::WIDTH + 20, "km #{km}"
+      assert_operator here[:right], :<=, User::Journey::Profile::WIDTH + 20, "km #{km}"
       assert here[:right] < BUTTON_LEFT || here[:top] > BUTTON_BOTTOM, "legenda no botão do Strava no km #{km}"
       [ here, *sections ].each { |label| assert_operator highest_ground(profile, label), :>=, label[:bottom], "legenda no morro no km #{km}" }
     end
@@ -61,7 +61,7 @@ class RouteProfileTest < ActiveSupport::TestCase
   test "mundo pequeno, sem viagem nem cidade de partida, também desenha" do
     data = world_data("02_beta").merge("starts_on" => Date.new(2030, 1, 7))
     world = World.new([ data ], pilgrimage: { "name" => "X", "year" => 2030, "ends_on" => Date.new(2030, 3, 1), "altitudes" => [ [ 0, 500 ], [ 70, 500 ] ] })
-    profile = RouteProfile.new(User::Journey.new(users(:viajante), world: world))
+    profile = User::Journey::Profile.new(User::Journey.new(users(:viajante), world: world))
 
     assert_equal [ "Marco B2" ], profile.stops.map(&:name)
     assert profile.point_at(35).none?(&:nan?)
@@ -70,7 +70,7 @@ class RouteProfileTest < ActiveSupport::TestCase
   private
     JourneyAt = Data.define(:world, :position_km)
 
-    def profile_at(km) = RouteProfile.new(JourneyAt.new(world: World.current, position_km: km))
+    def profile_at(km) = User::Journey::Profile.new(JourneyAt.new(world: World.current, position_km: km))
 
     def box(label, width)
       left = { "middle" => label.x - width / 2, "end" => label.x - width, "start" => label.x }.fetch(label.anchor)
@@ -82,6 +82,6 @@ class RouteProfileTest < ActiveSupport::TestCase
     end
 
     def highest_ground(profile, label)
-      0.step(288, 0.5).map { profile.point_at(it) }.select { |x, _| x.between?(label[:left], label[:right]) }.map(&:last).min || RouteProfile::HEIGHT
+      0.step(288, 0.5).map { profile.point_at(it) }.select { |x, _| x.between?(label[:left], label[:right]) }.map(&:last).min || User::Journey::Profile::HEIGHT
     end
 end

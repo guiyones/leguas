@@ -2,7 +2,7 @@ module RouteProfileHelper
   # O perfil de altitude da rota, com um link para cada cidade. Nada num mundo sem peregrinação.
   def route_profile(journey, selected: nil)
     if journey.world.pilgrimage
-      render "shared/profile", journey: journey, profile: RouteProfile.new(journey), selected: selected
+      render "shared/profile", journey: journey, profile: User::Journey::Profile.new(journey), selected: selected
     end
   end
 

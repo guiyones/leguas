@@ -1,6 +1,6 @@
 # O desenho do perfil da rota, na conta do mockup semana.html: onde cada km, cada altitude e
 # cada legenda caem num quadro de 1290 por 306. Só para mundos com peregrinação.
-class RouteProfile
+class User::Journey::Profile
   WIDTH = 1290
   HEIGHT = 306
   LEFT = 72
