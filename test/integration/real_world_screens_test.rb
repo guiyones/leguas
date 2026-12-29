@@ -105,6 +105,17 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-trip][aria-current=step]"
   end
 
+  test "com o treino incompleto o perfil pinta os dois trechos andados, o da viagem em azul" do
+    walk_on @user, 12, on: Date.new(2027, 1, 9)
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    open_on Date.new(2027, 5, 3), root_url
+
+    assert_select ".route-profile__line", 2
+    assert_select ".route-profile__walked", 2
+    assert_select ".route-profile__walked--trip", 1
+    assert_select ".route-profile__stop--passed", 2
+  end
+
   test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
     sign_in @user
 

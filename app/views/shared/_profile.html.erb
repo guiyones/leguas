@@ -7,8 +7,10 @@
       <% profile.sections.each do |section| %>
         <path class="route-profile__section <%= "route-profile__section--trip" if section.trip %>" d="<%= section.area %>"/>
       <% end %>
-      <path class="route-profile__walked" d="<%= profile.walked_area %>"/>
-      <path class="route-profile__line" d="<%= profile.walked_line %>"/>
+      <% profile.walked.each do |stretch| %>
+        <path class="route-profile__walked <%= "route-profile__walked--trip" if stretch.trip %>" d="<%= stretch.area %>"/>
+        <path class="route-profile__line" d="<%= stretch.line %>"/>
+      <% end %>
     </g>
 
     <% profile.sections.each do |section| %>

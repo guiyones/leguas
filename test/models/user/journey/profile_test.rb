@@ -8,6 +8,8 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
   BUTTON_LEFT = 1120
   BUTTON_BOTTOM = -9
 
+  setup { @user = users(:viajante) }
+
   test "o desenho é o do mockup: os mesmos pontos para os mesmos km" do
     profile = profile_at(BigDecimal("26.3"))
 
@@ -20,11 +22,44 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
   end
 
   test "o trecho andado vai do começo até onde ele está" do
-    assert_empty profile_at(0).walked_line
+    travel_to Date.new(2027, 1, 20).noon
+    assert_empty walked_profile.walked
 
-    line = profile_at(BigDecimal("26.3")).walked_line
-    assert_match(/\AM72\.0 143\.6 L77\.7 129\.7 /, line)
-    assert_match(/L179\.8 114\.4\z/, line)
+    walk_steady_from Date.new(2027, 1, 4), 85   # 26,3 km no mapa
+    stretches = walked_profile.walked
+    assert_equal [ false ], stretches.map(&:trip)
+    assert_match(/\AM72\.0 143\.6 L77\.7 129\.7 .*L179\.8 114\.\d\z/, stretches.first.line)
+    assert_match(/\AM72\.0 143\.6 .*L179\.8 114\.\d L179\.8 214 L72\.0 214Z\z/, stretches.first.area)
+  end
+
+  test "viagem com o treino incompleto: a linha tem um vão, e as cidades puladas não contam" do
+    travel_to Date.new(2027, 5, 4).noon
+    walk_steady_from Date.new(2027, 1, 4), 350   # 108,4 km no mapa
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    walk_on @user, 24, on: Date.new(2027, 5, 3)
+    profile = walked_profile
+
+    assert_equal [ false, true ], profile.walked.map(&:trip)
+    training, trip = profile.walked.map { ends_of(it.line) }
+    assert_equal [ x_of(profile, 0), x_of(profile, BigDecimal(350) * 161 / 520) ], training
+    assert_equal [ x_of(profile, 161), x_of(profile, 206) ], trip
+    assert_equal profile.point_at(206), profile.here
+
+    assert_equal [ "Tocos do Moji", "Estiva", "Consolação" ], profile.stops.reject(&:passed).map(&:name).first(3)
+    assert_equal [ "Borda da Mata", "Paraisópolis", "Luminosa" ], profile.stops.select(&:passed).map(&:name).last(3)
+  end
+
+  test "viagem com o treino completo: a linha passa por Consolação sem vão" do
+    travel_to Date.new(2027, 5, 2).noon
+    walk_steady_from Date.new(2027, 1, 4), 520
+    assert_equal [ [ x_of(walked_profile, 0), x_of(walked_profile, 161) ] ], walked_profile.walked.map { ends_of(it.line) }
+
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    training, trip = walked_profile.walked.map { ends_of(it.line) }
+    assert_equal training.last, trip.first
+    assert_equal x_of(walked_profile, 182), trip.last
+    assert_equal "Paraisópolis", walked_profile.stops.select(&:passed).last.name
+    assert_equal 12, walked_profile.stops.count(&:passed)
   end
 
   test "uma área por parte da rota: o treino e a viagem" do
@@ -37,7 +72,11 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
   end
 
   test "as cidades são a partida e os 16 marcos, com as já alcançadas marcadas" do
-    stops = profile_at(30).stops
+    travel_to Date.new(2027, 1, 20).noon
+    assert_equal [ "Águas da Prata" ], walked_profile.stops.select(&:passed).map(&:name)
+
+    walk_steady_from Date.new(2027, 1, 4), 97   # 30 km no mapa
+    stops = walked_profile.stops
 
     assert_equal 17, stops.size
     assert_equal [ "Águas da Prata", nil ], [ stops.first.name, stops.first.landmark ]
@@ -61,7 +100,7 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
   test "mundo pequeno, sem viagem nem cidade de partida, também desenha" do
     data = world_data("02_beta").merge("starts_on" => Date.new(2030, 1, 7))
     world = World.new([ data ], pilgrimage: { "name" => "X", "year" => 2030, "ends_on" => Date.new(2030, 3, 1), "altitudes" => [ [ 0, 500 ], [ 70, 500 ] ] })
-    profile = User::Journey::Profile.new(User::Journey.new(users(:viajante), world: world))
+    profile = User::Journey::Profile.new(User::Journey.new(@user, world: world))
 
     assert_equal [ "Marco B2" ], profile.stops.map(&:name)
     assert profile.point_at(35).none?(&:nan?)
@@ -71,6 +110,18 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     JourneyAt = Data.define(:world, :position_km)
 
     def profile_at(km) = User::Journey::Profile.new(JourneyAt.new(world: World.current, position_km: km))
+
+    def walked_profile = User::Journey::Profile.new(User::Journey.new(@user.reload, world: World.current))
+
+    # No máximo 10 km por dia, a partir da data.
+    def walk_steady_from(date, total_km)
+      total_km.step(1, -10).with_index { |remaining, index| walk_on @user, [ remaining, 10 ].min, on: date + index }
+    end
+
+    def x_of(profile, km) = profile.point_at(km).first.round(1)
+
+    # O x do primeiro e o do último ponto de uma linha.
+    def ends_of(line) = line.scan(/[ML](\S+) /).flatten.map(&:to_f).values_at(0, -1)
 
     def box(label, width)
       left = { "middle" => label.x - width / 2, "end" => label.x - width, "start" => label.x }.fetch(label.anchor)

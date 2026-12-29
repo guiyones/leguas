@@ -128,6 +128,7 @@
   .route-profile__section { fill: var(--color-forest); }
   .route-profile__section--trip { fill: var(--color-stamp); }
   .route-profile__walked { fill: var(--color-forest-dark); }
+  .route-profile__walked--trip { fill: var(--color-stamp-dark); }
 
   .route-profile__line {
     fill: none;

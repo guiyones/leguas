@@ -36,9 +36,11 @@ class User::Journey::Profile
 
   Label = Data.define(:x, :y, :anchor)
   Section = Data.define(:trip, :starts_on, :last_day, :ends_at, :area, :label)
+  Stretch = Data.define(:trip, :line, :area)
   Stop = Data.define(:name, :landmark, :x, :y, :passed)
 
   def initialize(journey)
+    @journey = journey
     @world = journey.world
     @pilgrimage = @world.pilgrimage
     @position_km = journey.position_km
@@ -49,9 +51,14 @@ class User::Journey::Profile
 
   def here = point_at(@position_km)
 
-  # O trecho andado; vazio antes do primeiro km.
-  def walked_line = @position_km.positive? ? line(0, @position_km) : ""
-  def walked_area = @position_km.positive? ? area(0, @position_km) : ""
+  # O que foi andado em cada parte da rota, do começo dela. Quem parte para a viagem com o
+  # treino incompleto deixa um vão entre as duas.
+  def walked
+    @world.regions.select { @journey.progress_km(it).positive? }.map do |region|
+      walked_to = region.start_km + @journey.progress_km(region)
+      Stretch.new(trip: region.trip?, line: line(region.start_km, walked_to), area: area(region.start_km, walked_to))
+    end
+  end
 
   def backdrop
     points = (0..@world.total_km.to_f).step(BACKDROP_STEP_KM).map { |km| [ x_at(km), y_at(average_altitude(km)) * BACKDROP_SLOPE + BACKDROP_DROP ] }
@@ -106,7 +113,7 @@ class User::Journey::Profile
 
     def stop(name, landmark, km)
       x, y = point_at(km)
-      Stop.new(name: name, landmark: landmark, x: x, y: y, passed: km <= @position_km)
+      Stop.new(name: name, landmark: landmark, x: x, y: y, passed: landmark.nil? || @journey.landmark_reached?(landmark))
     end
 
     def line(from_km, to_km) = path(points_between(from_km, to_km))
