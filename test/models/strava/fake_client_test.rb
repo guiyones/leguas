@@ -9,9 +9,8 @@ class FakeStravaClientTest < ActiveSupport::TestCase
   end
 
   test "registra chamadas sem argumentos nomeados" do
-    fake = FakeStravaClient.new(details: { 5 => {} })
-    fake.update_description("tok", 5, "oi")
-    assert_equal [ :update_description, "tok", 5, "oi" ], fake.calls.last
-    assert_equal "oi", fake.details[5]["description"]
+    fake = FakeStravaClient.new
+    fake.deauthorize("tok")
+    assert_equal [ :deauthorize, "tok" ], fake.calls.last
   end
 end

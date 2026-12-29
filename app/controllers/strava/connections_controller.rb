@@ -4,11 +4,6 @@ class Strava::ConnectionsController < ApplicationController
     redirect_to strava_client.authorize_url(redirect_uri: strava_authorization_url, state: session[:strava_state]), allow_other_host: true
   end
 
-  def update
-    Current.user.strava_connection&.update(params.expect(strava_connection: [ :write_back ]))
-    redirect_to walks_path
-  end
-
   def destroy
     if (connection = Current.user.strava_connection)
       begin

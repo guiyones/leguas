@@ -9,12 +9,6 @@ class Strava::ConnectionTest < ActiveSupport::TestCase
     assert_equal "abc", connection.reload.access_token
   end
 
-  test "escreve só com o escopo e o interruptor ligado" do
-    assert Strava::Connection.new(scopes: "read,activity:read_all,activity:write", write_back: true).can_write?
-    assert_not Strava::Connection.new(scopes: "read,activity:read_all", write_back: true).can_write?
-    assert_not Strava::Connection.new(scopes: "activity:write", write_back: false).can_write?
-  end
-
   test "busca vencida depois de 5 minutos" do
     assert Strava::Connection.new(synced_at: nil).sync_due?
     assert Strava::Connection.new(synced_at: 6.minutes.ago).sync_due?

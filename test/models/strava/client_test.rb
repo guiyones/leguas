@@ -58,13 +58,6 @@ class Strava::ClientTest < ActiveSupport::TestCase
     assert_equal "https://www.strava.com/api/v3/activities/5", transport.requests.last[:url]
   end
 
-  test "atualiza a descrição com PUT" do
-    client, transport = client_with([ 200, { id: 5, description: "oi" }.to_json ])
-    client.update_description("tok", 5, "oi")
-    assert_equal :put, transport.requests.last[:method]
-    assert_equal({ description: "oi" }, transport.requests.last[:params])
-  end
-
   test "desautoriza com o token" do
     client, transport = client_with([ 200, "{}" ])
     client.deauthorize("tok")
@@ -78,9 +71,9 @@ class Strava::ClientTest < ActiveSupport::TestCase
     assert_raises(Strava::Error) { client.(500).activity("t", 1) }
   end
 
-  test "url de autorização pede os dois escopos" do
+  test "url de autorização pede só para ler as atividades" do
     url = Strava::Client.new(client_id: "1", client_secret: "s").authorize_url(redirect_uri: "http://localhost:3000/strava/authorization", state: "abc")
-    assert_includes url, "scope=activity%3Aread_all%2Cactivity%3Awrite"
+    assert_includes url, "scope=activity%3Aread_all&"
     assert_includes url, "state=abc"
     assert_includes url, "response_type=code"
   end

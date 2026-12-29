@@ -145,44 +145,20 @@ class Strava::ImporterTest < ActiveSupport::TestCase
     end
   end
 
-  test "importar enfileira a escrita com a linha da caminhada" do
-    connect
-
-    assert_enqueued_with(job: Strava::WriteBackJob) do
-      @importer.import([ activity(id: 10, km: 3.55, date: Date.current - 1) ])
-    end
-
-    _user, activity_id, line = enqueued_jobs.last["arguments"].then { |a| [ a[0], a[1], a[2] ] }
-    assert_equal 10, activity_id
-    assert line.start_with?("🥾 Léguas · +3,6 km")
-  end
-
-  test "sem escopo de escrita nada é enfileirado" do
-    connect(scopes: "activity:read_all")
-
-    assert_no_enqueued_jobs do
-      @importer.import([ activity(id: 10, km: 3.55, date: Date.current - 1) ])
-    end
-  end
-
-  test "sem conexão nada é enfileirado" do
-    assert_no_enqueued_jobs { @importer.import([ activity(id: 10, km: 3, date: Date.current - 1) ]) }
-  end
-
-  test "caminhada ligada também enfileira" do
-    connect
+  test "importar e ligar não agendam nada, nem numa conexão antiga com permissão de escrita" do
+    @user.create_strava_connection!(athlete_id: 1, access_token: "a", refresh_token: "r", expires_at: 1.hour.from_now,
+                                    scopes: "read,activity:read_all,activity:write")
     @user.walks.create!(km: 3.5, walked_on: Date.current - 1)
 
-    assert_enqueued_with(job: Strava::WriteBackJob) do
-      @importer.import([ activity(id: 10, km: 3.55, date: Date.current - 1) ])
+    assert_no_enqueued_jobs do
+      result = @importer.import([ activity(id: 10, km: 3.55, date: Date.current - 1), activity(id: 11, km: 5, date: Date.current) ])
+
+      assert_equal [ 10 ], result.linked.map(&:strava_activity_id)
+      assert_equal [ 11 ], result.imported.map(&:strava_activity_id)
     end
   end
 
   private
-    def connect(scopes: "activity:read_all,activity:write")
-      @user.create_strava_connection!(athlete_id: 1, access_token: "a", refresh_token: "r", expires_at: 1.hour.from_now, scopes:)
-    end
-
     def activity(id:, km:, date:, sport_type: "Walk", name: "Caminhada")
       { "id" => id, "sport_type" => sport_type, "name" => name, "distance" => km * 1000.0,
         "moving_time" => 2331, "total_elevation_gain" => 31.6,

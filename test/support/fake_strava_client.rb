@@ -46,11 +46,6 @@ class FakeStravaClient
     details.fetch(id)
   end
 
-  def update_description(access_token, id, description)
-    record(:update_description, access_token, id, description)
-    details[id] = (details[id] || {}).merge("description" => description)
-  end
-
   private
     def record(name, *args, **kwargs)
       @calls << [ name, *args ] + (kwargs.empty? ? [] : [ kwargs ])

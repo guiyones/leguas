@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   resource :map, only: :show
 
   namespace :strava do
-    resource :connection, only: %i[ new update destroy ]
+    resource :connection, only: %i[ new destroy ]
     resource :authorization, only: :show
     resource :sync, only: :create
   end

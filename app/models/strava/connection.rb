@@ -20,10 +20,6 @@ class Strava::Connection < ApplicationRecord
     connection
   end
 
-  def can_write?
-    write_back? && scopes.split(",").include?("activity:write")
-  end
-
   def sync_due?
     synced_at.nil? || synced_at < SYNC_INTERVAL.ago
   end

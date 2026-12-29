@@ -44,11 +44,11 @@ class Strava::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Strava: desconexão falhou (Strava::Error: fora do ar)", log
   end
 
-  test "interruptor desliga a escrita" do
-    patch strava_connection_url, params: { strava_connection: { write_back: "0" } }
+  test "não há mais o que mudar na conexão" do
+    patch "/strava/connection", params: { strava_connection: { write_back: "0" } }
 
-    assert_redirected_to walks_path
-    assert_not @connection.reload.write_back?
+    assert_response :not_found
+    assert @connection.reload.write_back?
   end
 
   private

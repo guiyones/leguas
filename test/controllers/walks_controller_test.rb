@@ -211,7 +211,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "o Strava conectado diz a última busca, escreve ou não, e desconecta" do
+  test "o Strava conectado diz a última busca e desconecta" do
     connection = users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r",
       expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
 
@@ -222,8 +222,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     get walks_url
     assert_select "[data-testid=strava]" do
       assert_select "p", text: "Conectado. Última busca hoje, às 11h40."
-      assert_select "form[action=?] input[type=checkbox][name='strava_connection[write_back]'][checked]", strava_connection_path
-      assert_select "label", text: "Escrever no Strava"
+      assert_select "input[type=checkbox], label", 0
       assert_select "form[data-turbo-confirm='Desconectar o Strava? As caminhadas que já vieram ficam.'] button", text: "Desconectar"
       assert_select "a", 0
     end

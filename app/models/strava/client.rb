@@ -4,7 +4,7 @@ require "net/http"
 class Strava::Client
   OAUTH_URL = "https://www.strava.com/oauth"
   API_URL = "https://www.strava.com/api/v3"
-  SCOPE = "activity:read_all,activity:write"
+  SCOPE = "activity:read_all"
 
   # Só os testes de controller usam: um FakeStravaClient no lugar do cliente real.
   class_attribute :test_double
@@ -28,7 +28,6 @@ class Strava::Client
         case method
         when :get then Net::HTTP::Get.new(uri)
         when :post then Net::HTTP::Post.new(uri).tap { it.set_form_data(params) }
-        when :put then Net::HTTP::Put.new(uri).tap { it.set_form_data(params) }
         end
       end
   end
@@ -65,10 +64,6 @@ class Strava::Client
 
   def activity(access_token, id)
     request(:get, "#{API_URL}/activities/#{id}", token: access_token)
-  end
-
-  def update_description(access_token, id, description)
-    request(:put, "#{API_URL}/activities/#{id}", params: { description: }, token: access_token)
   end
 
   private

@@ -118,7 +118,7 @@
   }
 
   .walks__box h2 { margin-bottom: 0.1875rem; font-size: 1.3125rem; }
-  .walks__box p + *, .walks__box form + form { margin-top: 0.3125rem; }
+  .walks__box p + * { margin-top: 0.3125rem; }
 
   .walks__account {
     display: flex;

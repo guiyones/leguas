@@ -75,36 +75,18 @@ class Strava::Importer
 
     # Só preenche o que a manual não tem. Km, nota e rota ficam como estão.
     def link(walk, attributes)
-      keys_before = achievement_keys
       walk.strava_activity_id = attributes[:strava_activity_id]
       walk.strava_linked = true
       %i[ duration_s elevation_gain_m trace ].each { walk[it] = attributes[it] if walk[it].nil? }
-      walk.save.tap { |saved| write_back(walk, keys_before) if saved }
+      walk.save
     rescue ActiveRecord::RecordNotUnique
       false
     end
 
     def save_new(attributes)
-      keys_before = achievement_keys
       walk = @user.walks.build(attributes)
-      if walk.save
-        write_back(walk, keys_before)
-        walk
-      end
+      walk if walk.save
     rescue ActiveRecord::RecordNotUnique
       nil
-    end
-
-    def achievement_keys
-      @user.journey.achievement_keys
-    end
-
-    # A linha é montada agora, com a jornada logo depois de salvar; o job só escreve.
-    def write_back(walk, keys_before)
-      return unless @user.strava_connection&.can_write?
-
-      @user.forget_training_log
-      line = Strava::GameLine.new(walk:, keys_before:, journey: @user.journey).to_s
-      Strava::WriteBackJob.perform_later(@user, walk.strava_activity_id, line)
     end
 end
