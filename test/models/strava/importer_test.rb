@@ -83,12 +83,34 @@ class Strava::ImporterTest < ActiveSupport::TestCase
   test "duas atividades no mesmo dia e uma manual: a mais parecida liga, a outra entra" do
     manual = @user.walks.create!(km: 5, walked_on: Date.current - 1)
     result = @importer.import([
-      activity(id: 1, km: 2, date: Date.current - 1),
-      activity(id: 2, km: 5.1, date: Date.current - 1)
+      activity(id: 1, km: 4.4, date: Date.current - 1),
+      activity(id: 2, km: 5.0, date: Date.current - 1)
     ])
 
     assert_equal 2, manual.reload.strava_activity_id
     assert_equal [ 1 ], result.imported.map(&:strava_activity_id)
+    assert_equal BigDecimal("9.4"), @user.walks.sum(:km)
+  end
+
+  test "uma atividade e duas manuais no mesmo dia: liga à de km mais próximo" do
+    farther = @user.walks.create!(km: 4.5, walked_on: Date.current - 1)
+    closest = @user.walks.create!(km: 5, walked_on: Date.current - 1)
+    @importer.import([ activity(id: 1, km: 5.1, date: Date.current - 1) ])
+
+    assert_equal 1, closest.reload.strava_activity_id
+    assert_nil farther.reload.strava_activity_id
+  end
+
+  test "duas atividades e duas manuais: cada uma com a sua" do
+    short = @user.walks.create!(km: 4.5, walked_on: Date.current - 1)
+    long = @user.walks.create!(km: 5, walked_on: Date.current - 1)
+    result = @importer.import([
+      activity(id: 1, km: 4.9, date: Date.current - 1),
+      activity(id: 2, km: 4.6, date: Date.current - 1)
+    ])
+
+    assert_equal [ 2, 1 ], [ short, long ].map { it.reload.strava_activity_id }
+    assert_empty result.imported
   end
 
   test "cada manual liga a uma atividade só" do

@@ -29,15 +29,12 @@ class Strava::Importer
 
   def import(activities)
     linked, imported = [], []
-    taken = Set.new
+    fresh = fresh_attributes(activities)
+    manuals = closest_manuals(fresh)
 
-    sorted(activities).each do |activity|
-      next if skip?(activity)
-
-      attributes = self.class.attributes_for(activity)
-      manual = best_manual(attributes, taken)
+    fresh.each do |attributes|
+      manual = manuals[attributes[:strava_activity_id]]
       if manual && link(manual, attributes)
-        taken << manual.id
         linked << manual
       elsif (walk = save_new(attributes))
         imported << walk
@@ -52,6 +49,10 @@ class Strava::Importer
   end
 
   private
+    def fresh_attributes(activities)
+      sorted(activities).uniq { it["id"] }.reject { skip?(it) }.map { self.class.attributes_for(it) }
+    end
+
     def sorted(activities)
       activities.select { SPORT_TYPES.include?(it["sport_type"]) }.sort_by { [ it["start_date_local"], it["id"] ] }
     end
@@ -62,11 +63,21 @@ class Strava::Importer
         @user.strava_ignored_activities.exists?(activity_id: activity["id"])
     end
 
-    # A manual mais próxima em km, entre as que passam da tolerância.
-    def best_manual(attributes, taken)
-      @user.walks.where(walked_on: attributes[:walked_on], strava_activity_id: nil).where.not(id: taken.to_a)
+    # Os pares do mesmo dia, dentro da tolerância, do km mais próximo ao mais distante. Cada
+    # atividade fica com uma manual só, e cada manual com uma atividade só.
+    def closest_manuals(fresh)
+      pairs = fresh.flat_map { |attributes| similar_manuals(attributes).map { |manual| [ attributes, manual ] } }
+
+      pairs.sort_by.with_index { |(attributes, manual), index| [ (manual.km - attributes[:km]).abs, index ] }
+        .each_with_object({}) do |(attributes, manual), chosen|
+          id = attributes[:strava_activity_id]
+          chosen[id] = manual unless chosen.key?(id) || chosen.value?(manual)
+        end
+    end
+
+    def similar_manuals(attributes)
+      @user.walks.where(walked_on: attributes[:walked_on], strava_activity_id: nil).order(:id)
         .select { similar?(it.km, attributes[:km]) }
-        .min_by { (it.km - attributes[:km]).abs }
     end
 
     def similar?(a, b)
