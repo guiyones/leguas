@@ -355,6 +355,20 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_empty journey.bosses_left_behind
   end
 
+  test "ensaios a mostrar: o da fase atual, cumprido ou não, depois os que ficaram para trás, e nenhum na viagem" do
+    on "2030-01-10"
+    assert_equal [ phase("a2") ], journey.rehearsals
+
+    walk "2030-01-22", 12
+    on "2030-01-22"
+    assert_equal [ phase("a2") ], journey.rehearsals
+
+    on "2030-02-05"
+    @user.walks.destroy_all
+    assert_equal [ phase("a2") ], journey.bosses_left_behind
+    assert_empty journey.rehearsals
+  end
+
   test "estado do trecho: o atual pelo calendário, o andado só com todas as cidades alcançadas" do
     on "2030-01-10"
     assert_equal %i[ ahead current ahead ahead ], stretch_states

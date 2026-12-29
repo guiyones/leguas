@@ -16,16 +16,6 @@ module RehearsalsHelper
   # O carimbo da semana saiu, com ou sem o ensaio.
   def week_stamped?(symbol) = symbol.in?(%i[ stamped rehearsal_waiting rehearsal_done ])
 
-  # O ensaio do trecho atual e, depois dele, os dos trechos que já passaram. Na viagem não se
-  # pede mais nenhum: os que faltam ficam só na fila das semanas.
-  def rehearsals(journey)
-    if journey.current_region.trip?
-      []
-    else
-      [ *(journey.current_phase if journey.current_phase.boss?), *journey.bosses_left_behind ]
-    end
-  end
-
   def rehearsal_title(journey, phase)
     week = phase.boss.week
 
@@ -61,7 +51,7 @@ module RehearsalsHelper
       "Semana #{boss.week}, a partir de #{day_and_month(boss.appears_on)}: #{feat}."
     elsif journey.boss_out_of_reach?(phase)
       "#{feat}. O sugerido para você é #{format_km(journey.long_walk_suggestion.km_for(boss))}. Ele espera."
-    elsif !journey.current_region.trip? && journey.bosses_left_behind.include?(phase)
+    elsif phase != journey.current_phase && journey.rehearsals.include?(phase)
       "#{feat}. Ainda dá para cumprir, sem prazo."
     else
       "#{feat}."

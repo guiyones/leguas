@@ -88,19 +88,19 @@ class RehearsalsHelperTest < ActionView::TestCase
 
   test "os ensaios da tela: o do trecho atual e, abaixo, os atrasados" do
     travel_to Date.new(2027, 3, 1).noon
-    assert_equal %w[ ate_tocos_do_moji ate_andradas ate_ouro_fino ], rehearsals(journey).map(&:key)
+    assert_equal %w[ ate_tocos_do_moji ate_andradas ate_ouro_fino ], journey.rehearsals.map(&:key)
 
     travel_to Date.new(2027, 5, 1).noon
-    assert_equal %w[ ate_consolacao ate_andradas ate_ouro_fino ate_tocos_do_moji ], rehearsals(journey).map(&:key)
+    assert_equal %w[ ate_consolacao ate_andradas ate_ouro_fino ate_tocos_do_moji ], journey.rehearsals.map(&:key)
   end
 
   test "da largada em diante a tela não lista ensaio, e um dia da viagem com os km ainda o cumpre" do
     travel_to Date.new(2027, 5, 2).noon
-    assert_empty rehearsals(journey)
+    assert_empty journey.rehearsals
     assert_equal :rehearsal, symbol_of(15)
 
     walk_on @user, 28, on: Date.new(2027, 5, 2)
-    assert_empty rehearsals(journey)
+    assert_empty journey.rehearsals
     assert_equal Date.new(2027, 5, 2), journey.boss_defeated_on(World.current.phase("ate_consolacao"))
     assert_equal :rehearsal_only, symbol_of(15)
   end

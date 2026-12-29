@@ -102,6 +102,12 @@ class User::Journey
     world.phases.take_while { it != current_phase }.select { boss_status(it) == :waiting }
   end
 
+  # The current phase's boss and then the ones left behind. On the trip none is asked for:
+  # the ones missing stay only in the row of weeks.
+  def rehearsals
+    current_region.trip? ? [] : [ current_phase, *bosses_left_behind ].select(&:boss?)
+  end
+
   def phase_completed?(phase)
     phase.boss? ? boss_defeated_on(phase).present? : walked_to?(phase.end_km, phase.region)
   end
