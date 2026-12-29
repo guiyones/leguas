@@ -5,7 +5,7 @@
     <%= number_field_tag "user[stair_steps]", Current.user.stair_steps, id: "user_stair_steps", min: 1, max: 1000,
           required: true, inputmode: "numeric", class: "field",
           data: { climb_preview_target: "steps", action: "input->climb-preview#update" } %>
-    <p class="caption">Conte da calçada ao topo, sem os patamares.</p>
+    <p class="caption">Conte da calçada ao topo, sem os patamares. O número vale para todas as subidas, também as já registradas.</p>
     <%# Os dois erros falam dos degraus: o de quem apagou o número vale mais que o de quem nunca disse. %>
     <% (Current.user.errors.full_messages_for(:stair_steps).presence || stair_session.errors.full_messages_for(:base)).each do |message| %>
       <p class="field-error"><%= message %></p>

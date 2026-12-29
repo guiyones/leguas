@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StairSessionsControllerTest < ActionDispatch::IntegrationTest
+  STEPS_NOTICE = "Conte da calçada ao topo, sem os patamares. O número vale para todas as subidas, também as já registradas."
+
   setup do
     play_test_world on: "2030-01-10"
     sign_in :viajante
@@ -13,6 +15,7 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='stair_session[climbs]']"
     assert_select "input[name='stair_session[load_kg]']"
     assert_select "input[name='user[stair_steps]'][required][value='50']"
+    assert_select ".caption", text: STEPS_NOTICE
     assert_no_match(/perfil/, css_select("main").text)
   end
 
@@ -61,6 +64,7 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_stair_session_url(session)
     assert_select "input[name='user[stair_steps]'][value='50']"
+    assert_select ".caption", text: STEPS_NOTICE
 
     patch stair_session_url(session), params: { user: { stair_steps: "62" }, stair_session: { climbs: "4" } }
 
