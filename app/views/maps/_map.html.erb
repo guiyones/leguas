@@ -1,0 +1,7 @@
+<section class="panel w-full max-w-xl mx-auto flex flex-col gap-3" data-testid="map" aria-labelledby="map-title">
+  <h2 id="map-title" class="eyebrow font-body">O mapa: do treino até a chegada</h2>
+  <p class="caption">Você andou <strong class="text-text"><%= format_km journey.total_km %></strong>. Em cinza, o treino. Em azul, a viagem. Em dourado, onde você já passou.</p>
+  <ol class="places">
+    <%= render partial: "maps/place", collection: map_places(journey), locals: { opened: opened } %>
+  </ol>
+</section>

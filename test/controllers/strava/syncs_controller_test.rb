@@ -168,7 +168,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "Painel mostra o gatilho só com busca vencida" do
+  test "a Semana mostra o gatilho só com busca vencida" do
     connection = connect
 
     get root_url
@@ -179,7 +179,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=strava-sync]", count: 0
   end
 
-  test "Fase e Menu não buscam: quem busca é o painel" do
+  test "Fase e Menu não buscam: quem busca é a Semana" do
     connect
 
     [ phase_url, menu_url ].each do |url|

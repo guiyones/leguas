@@ -1,22 +1,36 @@
 require "application_system_test_case"
 
 class DashboardTest < ApplicationSystemTestCase
-  BLOCKS = %w[ week days map weeks ].freeze
+  BLOCKS = %w[ profile week days next-stop rehearsals weeks ].freeze
   SCREENS = [ [ 1366, 768 ], [ 1920, 1080 ] ].freeze
 
-  setup { sign_in_at Date.new(2027, 1, 6) }
+  setup do
+    travel_to Date.new(2027, 2, 15).noon
+    walk_on users(:viajante), 11.5, on: Date.new(2027, 2, 6)   # a longa sai reduzida: o caso com mais texto
+    sign_in_as users(:viajante)
+  end
 
   teardown { reset_viewport }
 
   SCREENS.each do |width, height|
-    test "em #{width}x#{height} os quatro blocos aparecem sem rolagem horizontal, com a semana acima da dobra" do
+    test "em #{width}x#{height} o perfil fica no topo e os itens da semana acima da dobra, sem rolagem horizontal" do
       resize_viewport width, height
       visit root_url
 
       BLOCKS.each { assert_selector "[data-testid=#{it}]" }
       assert_no_horizontal_scroll
-      assert_operator bottom_of("week"), :<=, height
-      assert_operator left_of("map"), :>, left_of("week")
+      assert_operator rect_of("challenges")["bottom"], :<=, height
+      assert_operator rect_of("next-stop")["left"], :>, rect_of("week")["right"]
+      assert_equal page.evaluate_script("document.querySelector('.topbar').getBoundingClientRect().bottom"), rect_of("profile")["top"]
+    end
+
+    test "em #{width}x#{height} nenhum nome do perfil sai da faixa nem encosta no vizinho" do
+      resize_viewport width, height
+      visit root_url
+
+      assert_empty names_outside_the_band
+      # Os nomes são paralelos: a distância entre dois vizinhos precisa caber a letra.
+      assert_operator distances_between_names.min, :>=, 14.5
     end
   end
 
@@ -26,50 +40,66 @@ class DashboardTest < ApplicationSystemTestCase
 
     BLOCKS.each { assert_selector "[data-testid=#{it}]" }
     assert_no_horizontal_scroll
-    assert_equal left_of("week"), left_of("map")
+    assert_equal rect_of("week")["left"], rect_of("next-stop")["left"]
   end
 
-  SCREENS.each do |width, height|
-    test "em #{width}x#{height} a cidade abre a história e as dicas, uma por vez, sem rolagem horizontal" do
-      resize_viewport width, height
-      visit root_url
-      assert_no_text "Onde dormir"
-
-      place("Luminosa").find("summary").click
-      within(place("Luminosa")) { assert_text "Indicação de quem fez o caminho" }
-      assert_no_horizontal_scroll
-
-      place("Campista").find("summary").click
-      within(place("Campista")) { assert_text "Onde dormir" }
-      within(place("Luminosa")) { assert_no_text "Indicação de quem fez o caminho" }
-      assert_no_horizontal_scroll
-    end
-  end
-
-  test "a primeira frase do próximo marco some quando a história abre, também pelo teclado" do
+  test "clicar numa cidade do perfil abre a história dela no Mapa, já na tela" do
     resize_viewport 1366, 768
     visit root_url
 
-    within place("Andradas") do
-      assert_selector ".place__teaser"
-      find("summary").send_keys :enter
-      assert_selector ".place__story", text: "parapentes"
-      assert_no_selector ".place__teaser"
-    end
+    find("[data-testid=profile] a[href*=luminosa] text").click
+
+    assert_luminosa_in_view
+  end
+
+  test "as cidades do perfil também abrem pelo teclado" do
+    resize_viewport 1366, 768
+    visit root_url
+
+    link = find("[data-testid=profile] a[href*=luminosa]")
+    page.execute_script "arguments[0].focus()", link
+    assert_equal "Luminosa", page.evaluate_script("document.activeElement.textContent.trim()")
+    page.driver.browser.action.send_keys(:enter).perform
+
+    assert_luminosa_in_view
   end
 
   private
-    def place(name) = find("[data-place='#{name}']")
-
-    def sign_in_at(date)
-      travel_to date.noon
-      sign_in_as users(:viajante)
+    def rect_of(block)
+      page.evaluate_script("document.querySelector('[data-testid=#{block}]').getBoundingClientRect().toJSON()")
     end
 
-    def bottom_of(block) = rect_of(block, "bottom")
-    def left_of(block) = rect_of(block, "left")
+    def assert_luminosa_in_view
+      assert_current_path map_path(place: "luminosa")
+      within("[data-place=Luminosa]") { assert_selector ".place__story", text: "banana" }
+      assert_equal 1, all("[data-testid=map] details[open]").size
+      assert_selector "[data-place=Luminosa] summary:focus"
+      assert page.evaluate_script(<<~JS), "a Luminosa ficou fora da tela"
+        (() => {
+          const { top, bottom } = document.querySelector("[data-place=Luminosa] summary").getBoundingClientRect()
+          return top >= 0 && bottom <= window.innerHeight
+        })()
+      JS
+    end
 
-    def rect_of(block, side)
-      page.evaluate_script("document.querySelector('[data-testid=#{block}]').getBoundingClientRect().#{side}")
+    def names_outside_the_band
+      page.evaluate_script <<~JS
+        (() => {
+          const band = document.querySelector("[data-testid=profile]").getBoundingClientRect()
+          return [ ...document.querySelectorAll("[data-testid=profile] a text") ].filter(text => {
+            const { left, right, bottom } = text.getBoundingClientRect()
+            return left < 0 || right > window.innerWidth || bottom > band.bottom
+          }).map(text => text.textContent)
+        })()
+      JS
+    end
+
+    def distances_between_names
+      page.evaluate_script <<~JS
+        (() => {
+          const starts = [ ...document.querySelectorAll("[data-testid=profile] a text") ].map(text => Number(text.getAttribute("x")))
+          return starts.slice(1).map((x, index) => (x - starts[index]) * Math.sin(38 * Math.PI / 180))
+        })()
+      JS
     end
 end

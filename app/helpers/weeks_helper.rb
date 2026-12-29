@@ -21,6 +21,12 @@ module WeeksHelper
     [ week.starts_on, week.ends_on ].map { day_and_month(it) }.join(" a ")
   end
 
+  # "15 a 21 de fevereiro" ou "29 de março a 4 de abril"
+  def long_span(first, last)
+    same_month = first.beginning_of_month == last.beginning_of_month
+    [ same_month ? first.day : l(first, format: "%-d de %B"), l(last, format: "%-d de %B") ].join(" a ")
+  end
+
   # Por que a longa ficou abaixo da do plano.
   def suggestion_line(suggestion)
     reason = suggestion.at_floor? ? "sugerida: #{format_km(suggestion.km)}, o começo do plano" : "sugerida pela sua mais longa do mês"

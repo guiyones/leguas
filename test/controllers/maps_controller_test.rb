@@ -232,7 +232,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
   test "só o mapa, sem a lista de fases embaixo" do
     get map_url
 
-    assert_select "details", 0
+    assert_select "details:not([name=place])", 0
     assert_select ".trail", 0
   end
 
@@ -240,6 +240,129 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     get phase_url
 
     assert_select "nav a[href=?]", map_path, text: "Caminho"
+  end
+
+  test "mapa com a partida, os marcos das duas regiões e os dias da viagem" do
+    get map_url
+
+    assert_equal [ "Partida Alfa", "Marco A1", "Marco A2", "Marco B2" ], css_select("[data-testid=map] [data-place]").map { it["data-place"] }
+    assert_select "[data-place='Partida Alfa'][aria-current=location]", text: /você está aqui/
+    assert_select "[data-place='Marco A1']", text: /próximo marco, faltam 8 km/
+    assert_select "[data-place='Marco B2']", text: /ter 5\/2/
+  end
+
+  test "mapa mostra os km andados de verdade e marca os marcos alcançados" do
+    walk_on @user, 10, on: Date.new(2030, 1, 8)   # km 5 no mapa: passou do Marco A1
+
+    get map_url
+
+    assert_select "[data-testid=map]", text: /Você andou 10 km/
+    assert_select "[data-place][data-reached=true]", 2
+    assert_select "[data-place='Marco A1'][data-reached=true][aria-current=location]", text: /você está aqui/
+    assert_select "[data-place='Marco A2'][data-reached=false]", text: /próximo marco, faltam 20 km/
+    assert_select "[data-place][aria-current=location]", 1
+  end
+
+  test "na viagem, quem não terminou o treino está no fim da região 1, sem ganhar os marcos que pulou" do
+    travel_to Date.new(2030, 2, 4).noon
+
+    get map_url
+
+    assert_select "[data-place='Marco A2'][aria-current=location][data-reached=false]"
+    assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
+  end
+
+  test "no fim da região 1 antes da viagem, o primeiro marco dela mostra só o dia e os km" do
+    travel_to Date.new(2030, 1, 16).noon
+    6.times { walk_on @user, 10, on: Date.new(2030, 1, 7 + it) }
+
+    get map_url
+
+    assert_select "[data-place='Marco A2'][aria-current=location][data-reached=true]"
+    assert_select "[data-place='Marco B2'] .place__notes", text: "ter 5/2, 40 km"
+    assert_select "[data-testid=map]", text: /próximo marco/, count: 0
+
+    travel_to Date.new(2030, 2, 4).noon
+    get map_url
+    assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
+  end
+
+  test "cada cidade abre a história dela, uma de cada vez, começando pela partida" do
+    get map_url
+
+    assert_select "[data-testid=map] details[name=place]:not([open])", 4
+    assert_select "[data-place='Partida Alfa'] details" do
+      assert_select "summary .place__name", text: "Partida Alfa"
+      assert_select ".place__story", text: "História da partida."
+    end
+    assert_select "[data-place='Marco A2'] details .place__story", text: "História do marco A2."
+  end
+
+  test "as dicas aparecem só nas cidades da viagem, com os rótulos" do
+    get map_url
+
+    assert_select "[data-testid=map] dl", 1
+    assert_select "[data-place='Marco B2'] details dl" do
+      assert_equal [ "Onde dormir", "Apoio no trecho", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+      assert_equal [ "Pousada B2", "Bar B2", "900 m" ], css_select("[data-place='Marco B2'] dd").map { it.text.strip }
+    end
+  end
+
+  test "dica que falta não deixa rótulo vazio" do
+    change_landmark("b2_mark") { it.delete("support") }
+
+    get map_url
+
+    assert_equal [ "Onde dormir", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+  end
+
+  test "a pousada indicada vem primeiro, em destaque, e as que já estavam viram outras opções" do
+    change_landmark("b2_mark") { it["recommended"] = "Pousada indicada" }
+
+    get map_url
+
+    assert_equal [ "Indicação de quem fez o caminho", "Outras opções para dormir", "Apoio no trecho", "Altitude e relevo" ],
+      css_select("[data-place='Marco B2'] dt").map { it.text.strip }
+    assert_equal [ "Pousada indicada", "Pousada B2" ], css_select("[data-place='Marco B2'] dd").first(2).map { it.text.strip }
+    assert_select "dt.place__recommended", count: 1, text: "Indicação de quem fez o caminho"
+  end
+
+  test "cidade sem história é só uma linha, sem botão" do
+    change_landmark("b2_mark") { it.delete("story") }
+
+    get map_url
+
+    assert_select "[data-place='Marco B2'] .place__name", text: "Marco B2"
+    assert_select "[data-place='Marco B2'] .place__notes", text: /ter 5\/2/
+    assert_select "[data-place='Marco B2'] details", 0
+  end
+
+  test "só o próximo marco adianta a primeira frase da história" do
+    change_landmark("a1_mark") { it["story"] = "Fica a 1.663 m de altitude. O resto só abrindo." }
+
+    get map_url
+
+    assert_select ".place__teaser", 1
+    assert_select "[data-place='Marco A1'] summary .place__teaser", text: "Fica a 1.663 m de altitude."
+    assert_select "[data-place='Marco A1'] .place__story", text: "Fica a 1.663 m de altitude. O resto só abrindo."
+  end
+
+  test "o endereço com uma cidade abre a história dela, e só a dela" do
+    get map_url(place: "a2_mark")
+
+    assert_response :success
+    assert_select "[data-testid=map] details[open]", 1
+    assert_select "[data-place='Marco A2'][data-controller=reveal] details[open]"
+  end
+
+  test "cidade que não existe abre o mapa normal" do
+    [ { place: "xyz" }, { place: "" }, { place: [ "a2_mark" ] }, { place: { a: "b" } } ].each do |params|
+      get map_url(params)
+
+      assert_response :success
+      assert_select "[data-testid=map] details", 4
+      assert_select "[data-testid=map] details[open], [data-controller=reveal]", 0
+    end
   end
 
   private
@@ -257,5 +380,11 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
           phase["boss"]["week"] = number
         end
       end
+    end
+
+    def change_landmark(key)
+      regions = [ world_data("01_alpha"), world_data("02_beta") ]
+      yield regions.flat_map { it["phases"] }.flat_map { it["landmarks"].to_a }.find { it["key"] == key }
+      World.current = World.new(regions)
     end
 end

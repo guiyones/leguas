@@ -1,38 +1,26 @@
-<% weeks = journey.world.weeks
-   longest_km = weeks.filter_map(&:long_walk_km).max
-   conquered_weeks = journey.completed_weeks %>
-<section class="panel dashboard__weeks flex flex-col gap-2" data-testid="weeks" aria-labelledby="weeks-title">
-  <div class="flex flex-wrap justify-between gap-x-4">
-    <h2 id="weeks-title" class="eyebrow">As <%= weeks.size %> semanas: km da caminhada longa</h2>
-    <p class="weeks__legend"><span class="text-ember">Laranja: chefe da fase</span> · escuro: semana de alívio · contorno dourado: você está aqui · selo: carimbo da semana</p>
-  </div>
-  <ol class="weeks">
+<% weeks = journey.world.weeks %>
+<section class="week-row" data-testid="weeks" aria-labelledby="weeks-title">
+  <h2 id="weeks-title">As <%= weeks.size %> semanas</h2>
+  <p class="text-faded">Azul: carimbo da semana. Vinho: semana de ensaio. Embaixo, a caminhada longa.</p>
+  <ol>
     <% weeks.each do |week| %>
-      <% km = week.long_walk_km
-         current = journey.started? && week == journey.current_week
-         conquered = conquered_weeks.include?(week) %>
-      <%= tag.li class: [ "week-column", ("week-column--light" if week.light?), ("week-column--boss" if week.boss?), ("week-column--current" if current) ],
-            data: { week: week.region_number }, aria: { current: ("step" if current) } do %>
-        <span class="sr-only"><%= week_column_text week, current: current, conquered: conquered %></span>
-        <div class="week-column__chart" aria-hidden="true">
-          <span class="week-column__bar" style="<%= bar_height(km || 0, longest_km) if longest_km %>">
-            <% if conquered %>
-              <%= art_tag :seals, :week, label: "", size: 24 %>
-            <% end %>
-          </span>
-        </div>
-        <span aria-hidden="true"><%= format_number km if km %></span>
-        <span class="week-column__name" aria-hidden="true">S<%= week.region_number %></span>
+      <% symbol = week_symbol(journey, week)
+         current = journey.started? && week == journey.current_week %>
+      <%= tag.li data: { week: week.region_number, symbol: symbol }, aria: { current: ("step" if current) } do %>
+        <span class="sr-only"><%= week_column_text week, symbol, current: current %></span>
+        <%= render "shared/week_symbol", number: week.region_number, symbol: symbol, current: current %>
+        <span class="week-row__km" aria-hidden="true"><%= format_km week.long_walk_km if week.long_walk_km %></span>
       <% end %>
     <% end %>
     <% if region = journey.world.trip %>
       <% current = region == journey.current_region %>
-      <%= tag.li class: [ "week-column week-column--trip", ("week-column--current" if current) ],
-            data: { trip: region.key }, aria: { current: ("step" if current) } do %>
+      <%= tag.li data: { trip: region.key }, aria: { current: ("step" if current) } do %>
         <span class="sr-only"><%= [ "Viagem", trip_span(region), format_km(region.km), ("você está aqui" if current) ].compact.join(", ") %></span>
-        <div class="week-column__chart" aria-hidden="true"><span class="week-column__bar" style="height: 100%"></span></div>
-        <span aria-hidden="true"><%= format_km region.km %></span>
-        <span class="week-column__name" aria-hidden="true">viagem, <%= trip_span region %></span>
+        <svg class="week-symbol week-symbol--trip" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="week-symbol__shape" cx="26" cy="26" r="22"/>
+          <path transform="translate(11.6 15.8) scale(.6)" d="M2 15 C10 12 20 13 31 13 C27 9 23 6 20 3 L25 0 C32 5 39 11 46 17 C39 23 33 29 26 34 L21 30 C25 27 28 24 31 21 C20 21 10 22 3 22Z"/>
+        </svg>
+        <span class="week-row__km" aria-hidden="true">viagem, <br><%= format_km region.km %></span>
       <% end %>
     <% end %>
   </ol>

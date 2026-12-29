@@ -1,0 +1,28 @@
+module RouteProfileHelper
+  # O perfil de altitude da rota, com um link para cada cidade. Nada num mundo sem peregrinação.
+  def route_profile(journey, selected: nil)
+    if journey.world.pilgrimage
+      render "shared/profile", journey: journey, profile: RouteProfile.new(journey), selected: selected
+    end
+  end
+
+  # "O treino, até Consolação" ou "A viagem, de 2 a 7 de maio"
+  def profile_section_name(section)
+    if section.trip
+      "A viagem, de #{long_span(section.starts_on, section.last_day)}"
+    else
+      [ "O treino", ("até #{section.ends_at}" if section.ends_at) ].compact.join(", ")
+    end
+  end
+
+  # Em negrito, a cidade escolhida ou, sem escolha, a próxima parada e o fim de cada parte.
+  def profile_stop_strong?(stop, journey, selected:)
+    if stop.landmark.nil?
+      false
+    elsif selected
+      stop.landmark == selected
+    else
+      stop.landmark == journey.next_stop || journey.world.regions.any? { it.landmarks.last == stop.landmark }
+    end
+  end
+end

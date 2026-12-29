@@ -45,12 +45,8 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_equal %w[ landmark phase region title week ], open_all_celebrations
   end
 
-  test "o painel conta a história e as dicas de cada cidade do Caminho" do
-    travel_to Date.new(2027, 1, 6).noon
-    sign_in @user
-    celebrate_all @user
-
-    get root_url
+  test "o Mapa conta a história e as dicas de cada cidade do Caminho" do
+    open_on Date.new(2027, 1, 6), map_url
 
     assert_select "[data-testid=map] details[name=place]", World.current.landmarks.size + 1
     assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
@@ -59,20 +55,54 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-place=Paraisópolis] dd", text: /Verissimu's/
     assert_select "[data-place=Consolação] dd", text: /Noite de sábado/
     assert_select "[data-testid=map] dl", 7
-  end
-
-  test "o painel conta para a largada em Consolação e mostra a viagem de seis dias" do
-    travel_to Date.new(2027, 1, 6).noon
-    sign_in @user
-    celebrate_all @user
-
-    get root_url
-
-    assert_select "[data-testid=departure]", text: "Faltam 116 dias para a largada"
     assert_select "[data-place=Consolação] .place__notes", text: "chegada na semana 17, largada em 2/5"
     assert_select "[data-place=Paraisópolis] .place__notes", text: "dom 2/5, 21 km"
     assert_select "[data-place=Luminosa] .place__notes", text: "seg 3/5, 24 km"
-    assert_select ".week-column--trip .sr-only", text: "Viagem, 2/5 a 7/5, 127 km"
+  end
+
+  test "a Semana conta para a largada em Consolação e mostra a viagem de seis dias" do
+    open_on Date.new(2027, 1, 6), root_url
+
+    assert_select "[data-testid=departure]", text: "Faltam 116 dias para a largada"
+    assert_select "[data-testid=weeks] [data-week]", 17
+    assert_select "[data-trip] .sr-only", text: "Viagem, 2/5 a 7/5, 127 km"
+    assert_select "[data-testid=profile] a", 17
+    assert_select "[data-testid=profile] a[href=?]", map_path(place: "luminosa"), text: "Luminosa"
+    assert_select "[data-testid=profile] text", text: "A viagem, de 2 a 7 de maio"
+  end
+
+  test "antes de 4/1 a Semana mostra a primeira semana e quando ela começa" do
+    open_on Date.new(2026, 12, 28), root_url
+
+    assert_select "[data-testid=week] h1", text: "Semana 1 de 17"
+    assert_select "[data-testid=week] header p", text: "4 a 10 de janeiro. A semana começa em 4/1."
+    assert_select "[data-testid=next-stop]", text: /Andradas/
+    assert_select "[data-testid=rehearsals] li", text: /Próximo ensaio\s+Semana 3, a partir de 18\/1: 12 km numa caminhada\./
+  end
+
+  # O caso do mockup semana.html.
+  test "com o treino atrasado, a semana 7 reduz a longa, e o ensaio espera" do
+    walk_on @user, 11.5, on: Date.new(2027, 2, 6)
+    open_on Date.new(2027, 2, 15), root_url
+
+    assert_select "[data-testid=week] header p", text: "15 a 21 de fevereiro. Faltam três itens para o carimbo da semana."
+    assert_select "[data-testid=challenges] li", 3
+    assert_select "[data-testid=challenges] li", text: /Caminhada longa de 13 km\s+O plano pede 16 km\. Reduzida pela sua mais longa do mês, de 11,5 km\.\s+sábado, 20\/2/
+    assert_select "[data-testid=challenges] li", text: /No dia seguinte, 6,5 km\s+domingo, 21\/2/
+    assert_equal [ "Ensaio desta semana 16 km numa caminhada. O sugerido para você é 13 km. Ele espera.",
+      "Ensaio da semana 3 12 km numa caminhada. Ainda dá para cumprir, sem prazo." ],
+      css_select("[data-testid=rehearsals] li").map { |item| item.css("h3, p").map(&:text).join(" ").squish }
+  end
+
+  test "na viagem a Semana mostra o dia, sem o que cumprir" do
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    walk_on @user, 24, on: Date.new(2027, 5, 3)
+    open_on Date.new(2027, 5, 4), root_url
+
+    assert_select "[data-testid=week] h1", text: "Dia da Serra"
+    assert_select "[data-testid=challenges]", 0
+    assert_select "[data-testid=next-stop]", text: /Campista\s+Faltam 20 km/
+    assert_select "[data-trip][aria-current=step]"
   end
 
   test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
@@ -111,6 +141,13 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def open_on(date, url)
+      travel_to date.noon
+      sign_in @user
+      celebrate_all @user
+      get url
+    end
+
     def assert_days(title, dates, on:)
       travel_to Date.parse(on).noon
       celebrate_all @user

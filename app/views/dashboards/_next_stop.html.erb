@@ -1,0 +1,12 @@
+<% if stop = journey.next_stop %>
+  <section class="signpost" data-testid="next-stop" aria-labelledby="next-stop-name">
+    <p><%= journey.finished? ? "Você chegou" : "Próxima parada" %></p>
+    <h2 id="next-stop-name"><%= stop.name %></h2>
+    <% if journey.km_to_next && !journey.finished? %>
+      <p class="signpost__km"><%= km_left journey.km_to_next %></p>
+    <% end %>
+    <% if stop.story.present? %>
+      <p><%= first_sentence stop.story %></p>
+    <% end %>
+  </section>
+<% end %>

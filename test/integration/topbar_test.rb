@@ -10,7 +10,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
     "/phase" => "Caminho", "/trophies" => "Credencial", "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
     "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
   }.freeze
-  LEGACY = %w[ / /map /phase /journal /trophies /walks /menu /profile/edit ].freeze
+  LEGACY = %w[ /map /phase /journal /trophies /walks /menu /profile/edit ].freeze
 
   setup do
     travel_to Date.new(2027, 1, 6).noon

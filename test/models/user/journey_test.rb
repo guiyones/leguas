@@ -255,6 +255,7 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal "p2", journey.current_phase.key
     assert_equal 5, journey.km_in_phase
     assert_equal [ "landmark:p2_end", 15 ], [ journey.next_milestone.key, journey.km_to_next ]
+    assert_equal "p2_end", journey.next_stop.key
     assert_equal %i[ completed current upcoming ], @world.phases.map { journey.phase_status(it) }
     assert_equal %w[ landmark:p1_end phase:p1 ], journey.reached_milestones.map(&:key)
 
@@ -264,6 +265,7 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal "p3", journey.current_phase.key
     assert_nil journey.next_milestone
     assert_nil journey.km_to_next
+    assert_equal @world.landmarks.last, journey.next_stop
   end
 
   test "depois da última semana current_week é nil" do

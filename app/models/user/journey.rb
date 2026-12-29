@@ -115,6 +115,9 @@ class User::Journey
     world.landmarks.find { it.world_km > position_km }&.milestone
   end
 
+  # Where to walk to: with the whole route walked, the last town.
+  def next_stop = next_milestone&.subject || world.landmarks.last
+
   # Real km still to walk, not km on the map.
   def km_to_next
     if milestone = next_milestone

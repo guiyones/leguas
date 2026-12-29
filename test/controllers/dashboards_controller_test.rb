@@ -7,13 +7,23 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     @user = users(:viajante)
   end
 
-  test "painel é a página inicial" do
+  test "a Semana é a página inicial" do
     open_dashboard
 
     assert_response :success
-    assert_select "title", "Painel · Rumo"
+    assert_select "title", "Semana · Rumo"
     assert_select "[data-testid=dashboard]"
     assert_select "h1", 1
+    assert_select "body.legacy", 0
+  end
+
+  test "a tela não fala em XP, nível, missão, fase nem chefe" do
+    [ Date.new(2030, 1, 16), Date.new(2030, 1, 23) ].each do |date|
+      travel_to date.noon
+      open_dashboard
+
+      assert_no_match(/\bXP\b|nível|missão|chefe da|desta fase|viajante|região/i, css_select("body").text)
+    end
   end
 
   test "comemoração pendente aparece antes do painel, e o aviso de XP vai junto" do
@@ -47,12 +57,22 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-testid=week]" do
-      assert_select ".eyebrow", text: "Fase 2 · Fase A2 · Foco A2"
       assert_select "h1", text: "Semana 2 de 4"
-      assert_select "*", text: "14/1 a 20/1"
-      assert_select "*", text: /Mochila: Sem carga/
-      assert_select "*", text: /Lembrete 2/
+      assert_select "header p", text: "14 a 20 de janeiro. Faltam quatro itens para o carimbo da semana."
+      assert_select "dt", text: "Mochila"
+      assert_select "dd", text: "Sem carga"
+      assert_select "dt", text: "Nota"
+      assert_select "dd", text: "Lembrete 2"
     end
+  end
+
+  test "semana sem nota nem mochila não deixa rótulo vazio" do
+    change_a2 { it["weeks"].second.except!("note", "load") }
+
+    open_dashboard
+
+    assert_select "[data-testid=week]"
+    assert_select "[data-testid=week] dl", 0
   end
 
   test "antes do começo mostra a semana 1 esperando" do
@@ -63,7 +83,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-testid=week]" do
       assert_select "h1", text: "Semana 1 de 4"
-      assert_select "*", text: "7/1 a 13/1 · começa em 7/1"
+      assert_select "header p", text: "7 a 13 de janeiro. A semana começa em 7/1."
       assert_select "[data-done=true]", 0
     end
     assert_select "[data-day]", 7
@@ -71,8 +91,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#days-title", text: "Os dias da semana 1"
     assert_select "[data-day][aria-current=date]", 0
     assert_select "[data-day]", text: /km/, count: 0
-    assert_select "[data-testid=map]", text: /Você andou 0 km/
-    assert_select "[data-place='Marco A1']", text: /próximo marco, faltam 8 km/
+    assert_select "[data-testid=next-stop]", text: /Marco A1\s+Faltam 8 km/
   end
 
   test "antes do começo nenhuma semana é a atual na faixa" do
@@ -80,14 +99,13 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
     assert_select "[data-testid=weeks]" do
       assert_select "[aria-current=step]", 0
-      assert_select ".week-column--current", 0
       assert_select "[data-week='1'] .sr-only", text: "Semana 1, 7/1 a 13/1, longa de 3 km"
     end
 
     travel_to Date.new(2030, 1, 7).noon
     open_dashboard
     assert_select "#days-title", text: "Os dias desta semana"
-    assert_select "[data-week='1'].week-column--current[aria-current=step]", text: /você está aqui/
+    assert_select "[data-week='1'][aria-current=step]", text: /você está aqui/
   end
 
   test "depois da última semana não quebra" do
@@ -100,11 +118,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=week] h1", text: "Fase B1"
     assert_select "[data-day]", 7
     assert_select "[data-day='2030-02-10'][aria-current=date]"
-    assert_select "[data-testid=map]"
+    assert_select "[data-testid=next-stop]"
     assert_select "[data-testid=weeks]"
   end
 
-  test "mundo sem viagem abre sem a contagem e sem a coluna dela" do
+  test "mundo sem viagem nem peregrinação abre sem a contagem, sem a coluna dela e sem o perfil" do
     World.current = World.new([ world_data("01_alpha") ])
     travel_to Date.new(2030, 1, 1).noon
 
@@ -114,23 +132,26 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=departure]", 0
     assert_select "[data-week]", 4
     assert_select "[data-trip]", 0
+    assert_select "[data-testid=profile]", 0
   end
 
-  test "com o mundo inteiro andado o painel diz que chegou ao fim" do
+  test "com a rota inteira andada a tela diz que ele chegou, sem pedir mais km" do
     travel_whole_world @user
 
     open_dashboard
 
-    assert_select "[data-testid=week]", text: /fim do mundo conhecido/
-    assert_select "[data-testid=map]", text: /próximo marco/, count: 0
+    assert_select "[data-testid=week]", text: /A rota inteira está andada/
+    assert_select "[data-testid=next-stop]", text: /Você chegou\s+Marco B2/ do
+      assert_select "*", text: /Falta/, count: 0
+    end
   end
 
   test "desafio não feito mostra o dia previsto ou a contagem" do
     open_dashboard
 
     assert_select "[data-testid=challenges]" do
-      assert_select "[data-done=false]", text: /Longa de 3 km.*sábado 19\/1/m
-      assert_select "[data-done=false]", text: /No dia seguinte, 2 km.*domingo 20\/1/m
+      assert_select "[data-done=false]", text: /Caminhada longa de 3 km.*sábado, 19\/1/m
+      assert_select "[data-done=false]", text: /No dia seguinte, 2 km.*domingo, 20\/1/m
       assert_select "[data-done=false]", text: /2 caminhadas de 40 min.*0 de 2/m
       assert_select "[data-done=false]", text: /1 sessão de escada.*0 de 1/m
     end
@@ -141,17 +162,17 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     open_dashboard
 
-    assert_challenge_states "quinta 17/1", "sexta 18/1"
+    assert_challenge_states "quinta, 17/1", "sexta, 18/1"
   end
 
   test "com a longa feita na quarta, o dia seguinte é quinta, até a quinta passar" do
     walk_on @user, 4, on: Date.new(2030, 1, 16)
     open_dashboard
-    assert_challenge_states "feito", "quinta 17/1"
+    assert_challenge_states "feito", "quinta, 17/1"
 
     travel_to Date.new(2030, 1, 17).noon
     open_dashboard
-    assert_challenge_states "feito", "quinta 17/1"
+    assert_challenge_states "feito", "quinta, 17/1"
 
     travel_to Date.new(2030, 1, 18).noon
     open_dashboard
@@ -182,12 +203,21 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-testid=challenges]" do
-      assert_select "[data-done=true]", text: /Longa de 3 km.*feito/m do |rows|
+      assert_select "[data-done=true]", text: /Caminhada longa de 3 km.*feito/m do |rows|
         assert_no_match(/sábado/, rows.first.text)
       end
       assert_select "[data-done=false]", text: /2 caminhadas de 40 min.*1 de 2/m
     end
-    assert_select "[data-testid=week]", text: /Completar os desafios vale o carimbo/
+    assert_select "[data-testid=week]", text: /Faltam três itens para o carimbo da semana\./
+  end
+
+  test "faltando um item só, o texto fica no singular" do
+    travel_to Date.new(2030, 1, 13).noon
+    walk_on @user, 3, on: Date.new(2030, 1, 12)
+
+    open_dashboard
+
+    assert_select "[data-testid=week] header p", text: "7 a 13 de janeiro. Falta um item para o carimbo da semana."
   end
 
   test "semana completa mostra o carimbo ganho" do
@@ -197,44 +227,74 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     open_dashboard
 
-    assert_select "[data-testid=week]", text: /Carimbo da semana conquistado/
-    assert_select "[data-testid=week]", text: /Completar os desafios/, count: 0
-    assert_select "[data-week='1'] img[src*='art/seals/week']"
+    assert_select "[data-testid=week] header p", text: "7 a 13 de janeiro. O carimbo da semana é seu."
+    assert_select "[data-week='1'][data-symbol=stamped]", text: /com carimbo/
+    assert_select "[data-week='2'][data-symbol=plain]"
   end
 
-  test "avisa quando a longa foi reduzida" do
+  test "avisa quando a longa foi reduzida, e de quanto" do
     change_a2 { it["weeks"].second["challenges"]["long_walk"]["km"] = 19 }
     walk_on @user, 12.5, on: Date.new(2030, 1, 10)
 
     open_dashboard
 
-    assert_select "[data-testid=challenges] li", text: /Longa de 14,5 km/ do
-      assert_select ".caption", text: "plano: 19 km; sugerida pela sua mais longa do mês"
+    assert_select "[data-testid=challenges] li", text: /Caminhada longa de 14,5 km/ do
+      assert_select "small", text: "O plano pede 19 km. Reduzida pela sua mais longa do mês, de 12,5 km."
     end
   end
 
-  test "chefe que ainda não apareceu: a semana e o dia, sem o nome" do
+  test "longa reduzida até o começo do plano não cita a mais longa do mês" do
+    change_a2 { it["weeks"].second["challenges"]["long_walk"]["km"] = 19 }
+
     open_dashboard
 
-    assert_select "[data-testid=boss]", text: "O chefe desta fase aparece na semana 3, em 21/1"
-    assert_no_match "Chefe A2", css_select("main").text
+    assert_select "[data-testid=challenges] li", text: /Caminhada longa de 10 km/ do
+      assert_select "small", text: "O plano pede 19 km. Reduzida para 10 km, o começo do plano."
+    end
   end
 
-  test "avisa quando o chefe está acima da longa sugerida" do
+  test "ensaio que ainda vem: a semana e o dia dele" do
+    open_dashboard
+
+    assert_select "[data-testid=rehearsals] li", 1
+    assert_select "[data-testid=rehearsals] li", text: /Próximo ensaio\s+Semana 3, a partir de 21\/1: 12 km numa caminhada\./
+  end
+
+  test "avisa quando o ensaio está acima da longa sugerida" do
     travel_to Date.new(2030, 1, 23).noon
 
     open_dashboard
 
-    assert_select "[data-testid=week] [data-testid=boss]",
-      text: /Chefe A2.*O chefe pede uma caminhada de 12 km; o sugerido para esta semana é 3 km\. Ele espera\./m
+    assert_select "[data-testid=rehearsals] li",
+      text: /Ensaio desta semana\s+12 km numa caminhada\. O sugerido para você é 3 km\. Ele espera\./
   end
 
-  test "chefe de fase anterior que ainda espera aparece no bloco da semana" do
+  test "ensaio de um trecho que já passou continua na tela" do
     travel_to Date.new(2030, 2, 10).noon
 
     open_dashboard
 
-    assert_select "[data-testid=week] [data-testid=waiting-boss]", text: "Ainda à sua espera: Chefe A2. x"
+    assert_select "[data-testid=rehearsals] li", text: /Ensaio da semana 3\s+12 km numa caminhada\. Ainda dá para cumprir, sem prazo\./
+  end
+
+  test "a próxima parada mostra os km de verdade que faltam e a primeira frase da história" do
+    walk_on @user, 10, on: Date.new(2030, 1, 8)   # km 5 no mapa: passou do Marco A1
+
+    open_dashboard
+
+    assert_select "[data-testid=next-stop]", text: /Próxima parada\s+Marco A2\s+Faltam 20 km\s+História do marco A2\./
+  end
+
+  test "o perfil tem um link para cada cidade no Mapa, e a partida leva ao Mapa sem cidade" do
+    open_dashboard
+
+    assert_select "[data-testid=profile] svg" do
+      assert_equal [ [ "Partida Alfa", map_path ], [ "Marco A1", map_path(place: "a1_mark") ], [ "Marco A2", map_path(place: "a2_mark") ], [ "Marco B2", map_path(place: "b2_mark") ] ],
+        css_select("[data-testid=profile] a").map { [ it.text.strip, it["href"] ] }
+      assert_select "text", text: "Você está aqui"
+      assert_select "text", text: "O treino, até Marco A2"
+      assert_select "text", text: "A viagem, de 4 a 5 de fevereiro"
+    end
   end
 
   test "mostra a caminhada no dia certo" do
@@ -243,7 +303,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-day]", 7
-    assert_select "[data-day='2030-01-15']", text: /ter 15.*5,2 km · 58 min/im
+    assert_select "[data-day='2030-01-15']", text: /ter 15.*5,2 km\s+58 min/im
     assert_select "[data-day]", text: /km/, count: 1
   end
 
@@ -254,7 +314,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-day='2030-01-14'] li", 2
-    assert_select "[data-day='2030-01-14'] li", text: "3 km · 1h05"
+    assert_select "[data-day='2030-01-14'] li", text: /\A\s*3 km\s+1h05\s*\z/
     assert_select "[data-day='2030-01-14'] li", text: "2 km"
   end
 
@@ -262,129 +322,37 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_select "[data-day][aria-current=date]", 1
-    assert_select "[data-day='2030-01-16'][aria-current=date]", text: /qua 16.*hoje/im
+    assert_select "[data-day='2030-01-16'][aria-current=date]", text: /qua 16, hoje/i
     assert_select "[data-day='2030-01-19']" do |days|
       assert_equal "Sáb 19", days.first.text.squish
     end
   end
 
-  test "mapa com a partida, os marcos das duas regiões e os dias da viagem" do
-    open_dashboard
-
-    assert_equal [ "Partida Alfa", "Marco A1", "Marco A2", "Marco B2" ], css_select("[data-testid=map] [data-place]").map { it["data-place"] }
-    assert_select "[data-place='Partida Alfa'][aria-current=location]", text: /você está aqui/
-    assert_select "[data-place='Marco A1']", text: /próximo marco, faltam 8 km/
-    assert_select "[data-place='Marco B2']", text: /ter 5\/2/
-  end
-
-  test "mapa mostra os km andados de verdade e marca os marcos alcançados" do
-    walk_on @user, 10, on: Date.new(2030, 1, 8)   # km 5 no mapa: passou do Marco A1
-
-    open_dashboard
-
-    assert_select "[data-testid=map]", text: /Você andou 10 km/
-    assert_select "[data-place][data-reached=true]", 2
-    assert_select "[data-place='Marco A1'][data-reached=true][aria-current=location]", text: /você está aqui/
-    assert_select "[data-place='Marco A2'][data-reached=false]", text: /próximo marco, faltam 20 km/
-    assert_select "[data-place][aria-current=location]", 1
-  end
-
-  test "na viagem, quem não terminou o treino está no fim da região 1, sem ganhar os marcos que pulou" do
-    travel_to Date.new(2030, 2, 4).noon
-
-    open_dashboard
-
-    assert_select "[data-place='Marco A2'][aria-current=location][data-reached=false]"
-    assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
-  end
-
-  test "no fim da região 1 antes da viagem, o primeiro marco dela mostra só o dia e os km" do
-    6.times { walk_on @user, 10, on: Date.new(2030, 1, 7 + it) }
-
-    open_dashboard
-
-    assert_select "[data-place='Marco A2'][aria-current=location][data-reached=true]"
-    assert_select "[data-place='Marco B2'] .place__notes", text: "ter 5/2, 40 km"
-    assert_select "[data-testid=map]", text: /próximo marco/, count: 0
-
-    travel_to Date.new(2030, 2, 4).noon
-    open_dashboard
-    assert_select "[data-place='Marco B2']", text: /próximo marco, faltam 40 km/
-  end
-
-  test "cada cidade abre a história dela, uma de cada vez, começando pela partida" do
-    open_dashboard
-
-    assert_select "[data-testid=map] details[name=place]:not([open])", 4
-    assert_select "[data-place='Partida Alfa'] details" do
-      assert_select "summary .place__name", text: "Partida Alfa"
-      assert_select ".place__story", text: "História da partida."
-    end
-    assert_select "[data-place='Marco A2'] details .place__story", text: "História do marco A2."
-  end
-
-  test "as dicas aparecem só nas cidades da viagem, com os rótulos" do
-    open_dashboard
-
-    assert_select "[data-testid=map] dl", 1
-    assert_select "[data-place='Marco B2'] details dl" do
-      assert_equal [ "Onde dormir", "Apoio no trecho", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
-      assert_equal [ "Pousada B2", "Bar B2", "900 m" ], css_select("[data-place='Marco B2'] dd").map { it.text.strip }
-    end
-  end
-
-  test "dica que falta não deixa rótulo vazio" do
-    change_landmark("b2_mark") { it.delete("support") }
-
-    open_dashboard
-
-    assert_equal [ "Onde dormir", "Altitude e relevo" ], css_select("[data-place='Marco B2'] dt").map { it.text.strip }
-  end
-
-  test "a pousada indicada vem primeiro, em destaque, e as que já estavam viram outras opções" do
-    change_landmark("b2_mark") { it["recommended"] = "Pousada indicada" }
-
-    open_dashboard
-
-    assert_equal [ "Indicação de quem fez o caminho", "Outras opções para dormir", "Apoio no trecho", "Altitude e relevo" ],
-      css_select("[data-place='Marco B2'] dt").map { it.text.strip }
-    assert_equal [ "Pousada indicada", "Pousada B2" ], css_select("[data-place='Marco B2'] dd").first(2).map { it.text.strip }
-    assert_select "dt.place__recommended", count: 1, text: "Indicação de quem fez o caminho"
-  end
-
-  test "cidade sem história é só uma linha, sem botão" do
-    change_landmark("b2_mark") { it.delete("story") }
-
-    open_dashboard
-
-    assert_select "[data-place='Marco B2'] .place__name", text: "Marco B2"
-    assert_select "[data-place='Marco B2'] .place__notes", text: /ter 5\/2/
-    assert_select "[data-place='Marco B2'] details", 0
-  end
-
-  test "só o próximo marco adianta a primeira frase da história" do
-    change_landmark("a1_mark") { it["story"] = "Fica a 1.663 m de altitude. O resto só abrindo." }
-
-    open_dashboard
-
-    assert_select ".place__teaser", 1
-    assert_select "[data-place='Marco A1'] summary .place__teaser", text: "Fica a 1.663 m de altitude."
-    assert_select "[data-place='Marco A1'] .place__story", text: "Fica a 1.663 m de altitude. O resto só abrindo."
-  end
-
-  test "faixa com uma coluna por semana e a da viagem no fim" do
+  test "fila com um símbolo por semana e o da viagem no fim" do
     travel_to Date.new(2030, 1, 30).noon
 
     open_dashboard
 
     assert_select "[data-testid=weeks]" do
+      assert_select "h2", text: "As 4 semanas"
       assert_select "[data-week]", 4
-      assert_select "[data-week='3']", text: /Semana 3, 21\/1 a 27\/1, longa de 3 km, semana de chefe/
+      assert_select "[data-week='3'][data-symbol=rehearsal]", text: /Semana 3, 21\/1 a 27\/1, longa de 3 km, semana de ensaio/
       assert_select "[data-week='4'][aria-current=step]", text: /Semana 4, 28\/1 a 3\/2, longa de 3 km, alívio, você está aqui/
       assert_select "[aria-current=step]", 1
       assert_select "li:last-child[data-trip]", text: /Viagem, 4\/2 a 5\/2, 70 km/
-      assert_select "*", text: /Laranja: chefe da fase/
     end
+  end
+
+  test "a fila diz por escrito quando o ensaio espera e quando foi cumprido" do
+    travel_to Date.new(2030, 1, 30).noon
+    2.times { walk_on @user, 1, on: Date.new(2030, 1, 21 + it), minutes: 45 }
+    walk_on @user, 3, on: Date.new(2030, 1, 26)
+    open_dashboard
+    assert_select "[data-week='3'][data-symbol=rehearsal_waiting] .sr-only", text: /semana de ensaio, com carimbo, o ensaio espera/
+
+    walk_on @user, 12, on: Date.new(2030, 1, 29)
+    open_dashboard
+    assert_select "[data-week='3'][data-symbol=rehearsal_done] .sr-only", text: /semana de ensaio, com carimbo, ensaio cumprido/
   end
 
   test "na viagem quem está marcada é a coluna dela" do
@@ -405,17 +373,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     # O estado da longa e o do dia seguinte, os dois primeiros da lista.
     def assert_challenge_states(*states)
-      assert_equal states, css_select("[data-testid=challenges] .challenge__state").first(2).map { it.text.strip }
+      assert_equal states, css_select("[data-testid=challenges] .week-item__state").first(2).map { it.text.strip }
     end
 
     def change_a2
       change_world { |alpha, _| yield alpha["phases"].second }
-    end
-
-    def change_landmark(key)
-      change_world do |*regions|
-        yield regions.flat_map { it["phases"] }.flat_map { it["landmarks"].to_a }.find { it["key"] == key }
-      end
     end
 
     # Entrega o YAML das duas regiões para o teste mudar antes de montar o mundo.

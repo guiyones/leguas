@@ -1,7 +1,0 @@
-<section class="panel flex flex-col gap-3" data-testid="map" aria-labelledby="map-title">
-  <h2 id="map-title" class="eyebrow">O mapa: do treino até a chegada</h2>
-  <p class="caption">Você andou <strong class="text-text"><%= format_km journey.total_km %></strong>. Em cinza, o treino. Em azul, a viagem. Em dourado, onde você já passou.</p>
-  <ol class="places">
-    <%= render partial: "dashboards/place", collection: map_places(journey) %>
-  </ol>
-</section>

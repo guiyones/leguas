@@ -1,9 +1,10 @@
+<% open = place.key.present? && place.key == opened %>
 <%= tag.li class: [ "place", ("place--trip" if place.region.trip?), ("place--goal" if place.goal), ("place--reached" if place.reached), ("place--here" if place.here) ],
-      data: { place: place.name, reached: place.reached }, aria: { current: ("location" if place.here) } do %>
+      data: { place: place.name, reached: place.reached, controller: ("reveal" if open) }, aria: { current: ("location" if place.here) } do %>
   <% if place.story.present? %>
-    <details name="place">
+    <%= tag.details name: "place", open: open do %>
       <summary class="place__line">
-        <%= render "dashboards/place_line", place: place %>
+        <%= render "maps/place_line", place: place %>
         <% if place.next_stop %>
           <span class="place__teaser"><%= first_sentence place.story %></span>
         <% end %>
@@ -23,8 +24,8 @@
           </dl>
         <% end %>
       </div>
-    </details>
+    <% end %>
   <% else %>
-    <div class="place__line"><%= render "dashboards/place_line", place: place %></div>
+    <div class="place__line"><%= render "maps/place_line", place: place %></div>
   <% end %>
 <% end %>

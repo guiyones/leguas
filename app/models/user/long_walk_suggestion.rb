@@ -16,6 +16,9 @@ class User::LongWalkSuggestion
     [ planned_km, [ cap_km, FLOOR_KM ].max ].min if planned_km
   end
 
+  # The longest walk of the 30 days before the week, the one that holds it back.
+  def longest_km = @log.longest_km(window)
+
   def capped?
     planned_km.present? && km < planned_km
   end
@@ -43,7 +46,7 @@ class User::LongWalkSuggestion
   end
 
   private
-    def cap_km = round_to_half(@log.longest_km(window) * CAP)
+    def cap_km = round_to_half(longest_km * CAP)
 
     def window = (@week.starts_on - WINDOW_DAYS)..(@week.starts_on - 1)
 
