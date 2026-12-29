@@ -4,6 +4,8 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
   # Metade do nome, a 16 px de altura, com folga.
   HERE_WIDTH = 100
   SECTION_WIDTH = 180
+  # O raio do anel, com a linha dele.
+  RING_RADIUS = 13
   # O botão do Strava, no topo, visto do quadro do perfil.
   BUTTON_LEFT = 1120
   BUTTON_BOTTOM = -9
@@ -97,6 +99,17 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     end
   end
 
+  # O anel branco sai em volta da cidade escolhida, e qualquer uma pode ser.
+  test "em nenhum km da rota a legenda da seta encosta no anel de uma cidade" do
+    touching = 0.step(288, 0.5).flat_map do |km|
+      profile = profile_at(BigDecimal(km.to_s))
+      here = box(profile.here_label, HERE_WIDTH)
+      World.current.places.select { overlap?(here, ring(*profile.point_at(it.world_km))) }.map { "#{it.name} no km #{km}" }
+    end
+
+    assert_empty touching
+  end
+
   test "mundo pequeno, sem viagem nem cidade de partida, também desenha" do
     data = world_data("02_beta").merge("starts_on" => Date.new(2030, 1, 7))
     world = World.new([ data ], pilgrimage: { "name" => "X", "year" => 2030, "ends_on" => Date.new(2030, 3, 1), "altitudes" => [ [ 0, 500 ], [ 70, 500 ] ] })
@@ -126,6 +139,10 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     def box(label, width)
       left = { "middle" => label.x - width / 2, "end" => label.x - width, "start" => label.x }.fetch(label.anchor)
       { left: left, right: left + width, top: label.y - 12, bottom: label.y + 4 }
+    end
+
+    def ring(x, y)
+      { left: x - RING_RADIUS, right: x + RING_RADIUS, top: y - RING_RADIUS, bottom: y + RING_RADIUS }
     end
 
     def overlap?(one, other)

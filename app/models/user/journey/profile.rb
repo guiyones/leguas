@@ -22,6 +22,9 @@ class User::Journey::Profile
   # Em cima da seta: a altura acima da ponta dela e a folga até o morro.
   HERE_LABEL_ABOVE = 53
   HERE_LABEL_HILL_GAP = 6
+  # O raio do anel da cidade escolhida, com a linha dele, e a folga da legenda até o centro.
+  RING_RADIUS = 13
+  HERE_LABEL_RING_GAP = 17
   # Ao lado da seta: a distância dela, a altura da linha de base e a do pé das letras.
   HERE_LABEL_ASIDE = 20
   HERE_LABEL_ASIDE_ABOVE = 29
@@ -76,19 +79,20 @@ class User::Journey::Profile
   # A partida, quando o mundo a nomeia, e as cidades.
   def stops = @world.places.map { stop(it) }
 
-  # Em cima da seta, um pouco mais alto quando o morro ao lado pede. Se não couber ali, vai
+  # Em cima da seta, um pouco mais alto quando o morro ou o anel de uma cidade ao lado pede. Se não couber ali, vai
   # para o lado mais baixo do morro; acima de todos eles, para a esquerda, longe do botão do topo.
   def here_label
     @here_label ||= begin
       x, y = here
-      above = [ y - HERE_LABEL_ABOVE, highest_y_between(x - HERE_LABEL_HALF, x + HERE_LABEL_HALF) - HERE_LABEL_HILL_GAP ].min
+      left, right = x - HERE_LABEL_HALF, x + HERE_LABEL_HALF
+      above = [ y - HERE_LABEL_ABOVE, highest_y_between(left, right) - HERE_LABEL_HILL_GAP, *ys_over_rings(left, right) ].min
 
       if above >= [ LABEL_HEIGHT, y - HERE_LABEL_ABOVE - HERE_LABEL_LIFT ].max
         Label.new(x: x, y: above, anchor: "middle")
       elsif above_all_hills?(y - HERE_LABEL_ASIDE_BOTTOM) || lower_on_the_left?(x)
-        Label.new(x: x - HERE_LABEL_ASIDE, y: y - HERE_LABEL_ASIDE_ABOVE, anchor: "end")
+        label_aside(x - HERE_LABEL_ASIDE, y, anchor: "end")
       else
-        Label.new(x: x + HERE_LABEL_ASIDE, y: y - HERE_LABEL_ASIDE_ABOVE, anchor: "start")
+        label_aside(x + HERE_LABEL_ASIDE, y, anchor: "start")
       end
     end
   end
@@ -127,6 +131,17 @@ class User::Journey::Profile
       around.any? ? around.sum / around.size.to_f : @pilgrimage.altitude_at(km)
     end
 
+    def label_aside(x, y, anchor:)
+      label = Label.new(x: x, y: y - HERE_LABEL_ASIDE_ABOVE, anchor: anchor)
+      label.with(y: [ label.y, *ys_over_rings(*here_label_edges(label)) ].min)
+    end
+
+    # Onde a legenda passa livre pelo anel de cada cidade entre dois x. Qualquer uma pode ser a escolhida.
+    def ys_over_rings(left, right)
+      places = @world.places.map { point_at(it.world_km) }
+      places.select { |x, _| x.between?(left - RING_RADIUS, right + RING_RADIUS) }.map { |_, y| y - HERE_LABEL_RING_GAP }
+    end
+
     def above_all_hills?(y) = y <= HIGHEST_Y - HERE_LABEL_SKY_GAP
 
     # O morro à esquerda da seta é mais baixo que o da direita, na largura da legenda.
@@ -144,7 +159,7 @@ class User::Journey::Profile
     def section_label(region)
       left, right = x_at(region.start_km), x_at(region.end_km)
       x = left + (right - left) * (region.trip? ? TRIP_LABEL_AT : TRAINING_LABEL_AT)
-      here_left, here_right = here_label_edges
+      here_left, here_right = here_label_edges(here_label)
 
       if (here_label.y - SECTION_LABEL_Y).abs < LABEL_HEIGHT && x + SECTION_LABEL_HALF > here_left && x - SECTION_LABEL_HALF < here_right
         x = x < here.first ? here_left - SECTION_LABEL_HALF : here_right + SECTION_LABEL_HALF
@@ -153,11 +168,11 @@ class User::Journey::Profile
       Label.new(x: x, y: SECTION_LABEL_Y, anchor: "middle")
     end
 
-    def here_label_edges
-      case here_label.anchor
-      when "middle" then [ here_label.x - HERE_LABEL_HALF, here_label.x + HERE_LABEL_HALF ]
-      when "end" then [ here_label.x - 2 * HERE_LABEL_HALF, here_label.x ]
-      when "start" then [ here_label.x, here_label.x + 2 * HERE_LABEL_HALF ]
+    def here_label_edges(label)
+      case label.anchor
+      when "middle" then [ label.x - HERE_LABEL_HALF, label.x + HERE_LABEL_HALF ]
+      when "end" then [ label.x - 2 * HERE_LABEL_HALF, label.x ]
+      when "start" then [ label.x, label.x + 2 * HERE_LABEL_HALF ]
       end
     end
 end
