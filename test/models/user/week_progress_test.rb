@@ -238,6 +238,49 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     end
   end
 
+  test "o papel de cada caminhada: a longa, a do dia seguinte e as da semana" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 1)
+    long, next_day = walk(10, minutes: 120), walk(5, day: 1, minutes: 60)
+    others = [ walk(4, day: 1, minutes: 45), walk(4, day: 3, minutes: 50), walk(12, day: 5, minutes: 140) ]
+    short, untimed = walk(4, day: 4, minutes: 44), walk(4, day: 4)
+    progress = progress(week, walks: [ long, next_day, *others, short, untimed ])
+
+    assert_equal :long_walk, progress.role_of(long)
+    assert_equal :next_day_walk, progress.role_of(next_day)
+    assert_equal [ :walks ] * 3, others.map { progress.role_of(it) }     # a semana só pede uma
+    assert_nil progress.role_of(short)
+    assert_nil progress.role_of(untimed)
+  end
+
+  test "a longa e a do dia seguinte têm papel mesmo sem tempo" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 1)
+    walks = [ walk(10), walk(5, day: 1) ]
+
+    assert_equal %i[ long_walk next_day_walk ], walks.map { progress(week, walks: walks).role_of(it) }
+  end
+
+  test "sem longa cumprida, a mais comprida é uma das caminhadas da semana" do
+    walk = walk(9, minutes: 100)
+
+    assert_equal :walks, progress(week_of(long_walk: 10, walks: 2), walks: [ walk ]).role_of(walk)
+  end
+
+  test "semana que não pede o papel não o dá" do
+    long, next_day = walk(10, minutes: 120), walk(5, day: 1, minutes: 60)
+    walks = [ long, next_day ]
+    empty_week = World::Week.new({}, number: 1, region_number: 1, phase: @phase)
+
+    assert_nil progress(week_of(long_walk: 10), walks: walks).role_of(next_day)
+    assert_equal :walks, progress(week_of(long_walk: 10, walks: 2), walks: walks).role_of(next_day)
+    assert_equal [ nil, nil ], walks.map { progress(empty_week, walks: walks).role_of(it) }
+  end
+
+  test "caminhada de outra semana não tem papel" do
+    week = week_of(long_walk: 10, walks: 2)
+
+    assert_nil progress(week, walks: [ walk(10) ]).role_of(walk(4, day: 9, minutes: 60))
+  end
+
   test "semana sem desafios nunca é conquistada" do
     week = World::Week.new({}, number: 1, region_number: 1, phase: @phase)
 

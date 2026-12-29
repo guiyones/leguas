@@ -40,7 +40,7 @@ class User::WeekProgress
 
   def done(challenge)
     case challenge.kind
-    when :walks then [ other_walks.count { long_enough?(it, challenge) }, challenge.count ].min
+    when :walks then [ timed_walks.size, challenge.count ].min
     when :long_walk then long_walk ? 1 : 0
     when :next_day_walk then next_day_walk ? 1 : 0
     when :stairs then [ @stair_sessions.size, challenge.count ].min
@@ -71,6 +71,17 @@ class User::WeekProgress
     @long_walk ||= longest(long_walk_candidates.select { next_day_walk_after(it) }.presence || long_walk_candidates)
   end
 
+  # What the walk did for the week. The walks long enough count even beyond the number asked for.
+  def role_of(walk)
+    if walk == long_walk
+      :long_walk
+    elsif walk == next_day_walk
+      :next_day_walk
+    elsif timed_walks.include?(walk)
+      :walks
+    end
+  end
+
   private
     # The same week as it stood at the end of that day.
     def through(date)
@@ -88,7 +99,15 @@ class User::WeekProgress
 
     def long_walk_candidates = @long_walk_candidates ||= walks_reaching(:long_walk)
     def next_day_candidates = @next_day_candidates ||= walks_reaching(:next_day_walk)
-    def other_walks = @walks - [ long_walk, next_day_walk ]
+
+    # The other walks that last what the week asks for.
+    def timed_walks
+      @timed_walks ||= if challenge = challenge(:walks)
+        (@walks - [ long_walk, next_day_walk ]).select { long_enough?(it, challenge) }
+      else
+        []
+      end
+    end
 
     # The first one, when tied.
     def longest(walks) = walks.max_by(&:km)

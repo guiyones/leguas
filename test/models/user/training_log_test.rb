@@ -13,6 +13,23 @@ class User::TrainingLogTest < ActiveSupport::TestCase
     assert_equal [ later_today, first_today, climb, old_walk ], User::TrainingLog.new(@user).entries_newest_first
   end
 
+  test "entries_newest_first só dos dias pedidos" do
+    walk_on @user, 3, 5
+    climb = climb_on @user, 2, 4
+    walk = walk_on @user, 0, 2
+
+    assert_equal [ walk, climb ], User::TrainingLog.new(@user).entries_newest_first([ Date.current - 2, Date.current ])
+  end
+
+  test "registradas no mesmo instante, a última do dia é a mesma na lista e no diário" do
+    freeze_time
+    walks = Array.new(20) { walk_on @user, 0, 1 }
+    log = User::TrainingLog.new(@user)
+
+    assert_equal walks, log.walks_on(Date.current)
+    assert_equal walks.reverse, log.entries_newest_first
+  end
+
   test "agrupa por dia" do
     walk_on @user, 2, 5
     walk_on @user, 2, 4.5

@@ -20,8 +20,8 @@ class User::TrainingLog
     walks.select { range.cover?(it.walked_on) }.map(&:km).max || BigDecimal(0)
   end
 
-  def entries_newest_first
-    (walks + stair_sessions).sort_by { [ entry_date(it), it.created_at ] }.reverse
+  def entries_newest_first(dates = self.dates)
+    dates.flat_map { walks_on(it) + stair_sessions_on(it) }.sort_by { [ entry_date(it), it.created_at, it.id ] }.reverse
   end
 
   private
