@@ -91,6 +91,18 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Strava: separação falhou (Strava::Error: fora do ar)", log
   end
 
+  test "separar com o acesso recusado apaga a conexão e pede para conectar de novo" do
+    Strava::Client.test_double = FakeStravaClient.new(fetch_error: Strava::Unauthorized.new("recusado"))
+
+    log = capture_log { post walk_separation_url(@manual) }
+
+    assert_redirected_to edit_walk_url(@manual)
+    assert_equal "O Strava recusou o acesso. Conecte de novo.", flash[:alert]
+    assert_nil @user.reload.strava_connection
+    assert_equal 5, @manual.reload.strava_activity_id
+    assert_match "Strava: separação falhou (Strava::Unauthorized: recusado)", log
+  end
+
   test "caminhada só importada não separa e não duplica" do
     imported = @user.walks.create!(km: 6, walked_on: Date.current - 1, strava_activity_id: 8)
     Strava::Client.test_double = FakeStravaClient.new(details: { 8 => activity(Date.current - 1) })

@@ -34,7 +34,7 @@ class Strava::Connection < ApplicationRecord
     Strava::Importer.new(user, client:).import(client.activities(token, after:))
   rescue Strava::Unauthorized => error
     Rails.logger.warn("Strava: acesso recusado na busca (#{error.class}: #{error.message})")
-    destroy unless renewed_elsewhere?
+    forget_refused_access
     nil
   rescue Strava::Error => error
     Rails.logger.warn("Strava: busca falhou (#{error.class}: #{error.message})")
@@ -50,8 +50,13 @@ class Strava::Connection < ApplicationRecord
     access_token
   end
 
+  # A recusa pode ser só do token antigo: a conexão que outra busca renovou fica.
+  def forget_refused_access
+    destroy unless renewed_elsewhere?
+  end
+
   private
-    # Outra busca pode ter trocado o token enquanto esta esperava: a recusa é do antigo.
+    # Outra busca pode ter trocado o token enquanto esta esperava.
     def renewed_elsewhere?
       saved = self.class.find_by(id:)
       saved && saved.refresh_token != refresh_token

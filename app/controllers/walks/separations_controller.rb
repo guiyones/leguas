@@ -17,7 +17,7 @@ class Walks::SeparationsController < ApplicationController
     redirect_to edit_walk_path(walk), alert: "Conecte o Strava para separar."
   rescue Strava::Error => error
     Rails.logger.warn("Strava: separação falhou (#{error.class}: #{error.message})")
-    redirect_to edit_walk_path(walk), alert: "Não deu pra falar com o Strava agora."
+    redirect_to edit_walk_path(walk), alert: failure_alert(error)
   end
 
   private
@@ -26,6 +26,15 @@ class Walks::SeparationsController < ApplicationController
     def fetch_activity(activity_id)
       connection = Current.user.strava_connection or raise NotConnected
       strava_client.activity(connection.fresh_access_token(strava_client), activity_id)
+    end
+
+    # Como na busca: acesso recusado apaga a conexão, e a mensagem pede para conectar de novo.
+    def failure_alert(error)
+      if error.is_a?(Strava::Unauthorized) && Current.user.strava_connection.forget_refused_access
+        "O Strava recusou o acesso. Conecte de novo."
+      else
+        "Não deu pra falar com o Strava agora."
+      end
     end
 
     # O tempo e a subida que a manual ganhou ao ser ligada. Os digitados à mão ficam.
