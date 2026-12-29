@@ -65,6 +65,25 @@ class StravaTest < ApplicationSystemTestCase
     assert_text "Volta do lago"
   end
 
+  test "o aviso aparece uma vez só: ao voltar para a tela, ele já saiu" do
+    user = users(:viajante)
+    sign_in_as user
+    user.create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref", synced_at: 1.minute.ago,
+                                   expires_at: 1.hour.from_now, scopes: "read,activity:read_all")
+    Strava::Client.test_double = FakeStravaClient.new
+
+    visit root_url
+    click_on "Buscar no Strava"
+    assert_text "Nada novo no Strava."
+    click_on "Credencial"
+    assert_current_path credential_path
+
+    go_back until_path: root_path
+
+    assert_selector "[data-testid=dashboard]"
+    assert_no_text "Nada novo no Strava."
+  end
+
   private
     # A tela de antes pode voltar em mais de um passo.
     def go_back(until_path:)
