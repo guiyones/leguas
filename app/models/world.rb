@@ -25,9 +25,16 @@ class World
 
       def load_pilgrimage(file, altitude_file)
         if File.exist?(file)
-          altitudes = JSON.parse(File.read(altitude_file)) if File.exist?(altitude_file)
-          load_yaml(file).merge("altitudes" => altitudes)
+          load_yaml(file).merge("altitudes" => load_altitudes(altitude_file))
         end
+      end
+
+      def load_altitudes(file)
+        JSON.parse(File.read(file))
+      rescue Errno::ENOENT
+        raise Invalid, "peregrinação: falta o perfil de altitude, em #{file}"
+      rescue JSON::ParserError => error
+        raise Invalid, "peregrinação: #{file} não é um JSON válido: #{error.message}"
       end
   end
 

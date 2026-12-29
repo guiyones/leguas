@@ -71,7 +71,44 @@ class World::PilgrimageTest < ActiveSupport::TestCase
     end
   end
 
+  test "sem o arquivo da peregrinação, a pasta carrega sem ela, com ou sem altitude" do
+    in_world_copy do |dir|
+      FileUtils.rm File.join(dir, "pilgrimage.yml")
+      assert_nil World.load(dir).pilgrimage
+
+      FileUtils.rm File.join(dir, "altitude.json")
+      assert_nil World.load(dir).pilgrimage
+    end
+  end
+
+  test "com a peregrinação e sem o arquivo de altitude, o erro diz qual falta" do
+    in_world_copy do |dir|
+      file = File.join(dir, "altitude.json")
+      FileUtils.rm file
+
+      error = assert_raises(World::Invalid) { World.load(dir) }
+      assert_equal "peregrinação: falta o perfil de altitude, em #{file}", error.message
+    end
+  end
+
+  test "arquivo de altitude malformado: o erro diz o arquivo e a causa" do
+    in_world_copy do |dir|
+      file = File.join(dir, "altitude.json")
+      File.write file, "[[0, 500],"
+
+      error = assert_raises(World::Invalid) { World.load(dir) }
+      assert_match "peregrinação: #{file} não é um JSON válido: unexpected end of input", error.message
+    end
+  end
+
   private
+    def in_world_copy
+      Dir.mktmpdir do |dir|
+        FileUtils.cp Dir[Rails.root.join("test/world/*")], dir
+        yield dir
+      end
+    end
+
     def build_world(changes)
       data = { "name" => "Caminho Alfa", "year" => 2030, "ends_on" => Date.new(2030, 3, 31),
         "altitudes" => [ [ 0, 500 ], [ 100, 400 ] ] }
