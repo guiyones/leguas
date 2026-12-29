@@ -17,15 +17,18 @@ module RehearsalsHelper
   def week_stamped?(symbol) = symbol.in?(%i[ stamped rehearsal_waiting rehearsal_done ])
 
   def rehearsal_title(journey, phase)
-    week = phase.boss.week
-
     if journey.boss_status(phase) == :hidden
       "Próximo ensaio"
-    elsif week && week == journey.current_week&.region_number
+    elsif phase.boss.week && phase.boss.week == journey.current_week&.region_number
       "Ensaio desta semana"
     else
-      [ "Ensaio", ("da semana #{week}" if week) ].compact.join(" ")
+      rehearsal_name(phase)
     end
+  end
+
+  # "Ensaio da semana 7"
+  def rehearsal_name(phase)
+    [ "Ensaio", ("da semana #{phase.boss.week}" if phase.boss.week) ].compact.join(" ")
   end
 
   # No Caminho, onde cada ensaio já vem com o nome da semana dele.

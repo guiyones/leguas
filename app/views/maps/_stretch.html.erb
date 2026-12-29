@@ -28,7 +28,7 @@
         <%= render "shared/week_symbol", number: week.region_number, symbol: week_symbol(journey, week), current: false %>
       <% end %>
       <div>
-        <h3><%= [ "Ensaio", ("da semana #{week.region_number}" if week) ].compact.join(" ") %></h3>
+        <h3><%= rehearsal_name phase %></h3>
         <p><%= stretch_rehearsal_line journey, phase %></p>
       </div>
     </div>
