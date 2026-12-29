@@ -35,6 +35,20 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
 4. Controle: abrir Semana e Caminho.
    Esperado: iguais, com a semana 3 marcada como feita.
 
+### Teste da parte 4 do Rumo, pulado pelo usuário (origem: construção, 2026-12-29)
+A tela Caminhadas está construída e revisada, mas o usuário ainda não testou. O teste é em outra cópia do banco, em 10/2/2027, com as 17 caminhadas do desenho, as 3 antigas dele e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-4/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela. Só uma cópia, a da parte 3 ou a da 4, fica ligada por vez.
+
+Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 3001 -- ~/Projects/leguas/.superpowers/teste-rumo-parte-4/ligar.sh`. Desligar: `~/Projects/metodo/bin/servidor-teste parar --sessao rumo-3001`. Para recomeçar, com ela desligada, copiar `copia-pronta.sqlite3` por cima de `copia.sqlite3`.
+
+1. Abrir http://localhost:3001 e clicar em "Caminhadas".
+   Esperado: as semanas 6 a 1, com o total de cada uma (a 6 com 14,5 km). Em 6/2, "Longa da semana" e "Carimbo de Andradas"; em 23/1, "Ensaio de 12 km". No quadro verde, 117,8 km, 17 caminhadas e a mais longa, de 14,5 km.
+2. Em "Outras caminhadas", clicar em "Antes de 4 de janeiro".
+   Esperado: as 3 caminhadas antigas, de 22, 23 e 24/10/2026.
+3. Voltar a Caminhadas, clicar em "Mudar o nome", trocar e salvar.
+   Esperado: "Nome atualizado." e o nome novo em "Sua conta".
+4. Controle: passar por Semana, Caminho e Credencial.
+   Esperado: iguais, sem nenhuma tela escura.
+
 ### Arte provisória (trocar na etapa 4)
 Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/images/art/`:
 - `insignias/`: as 10 fases (`ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`, `dia_paraisopolis`, `dia_luminosa`, `dia_campista`, `dia_campos_do_jordao`, `dia_pedrinhas`, `dia_aparecida`).
