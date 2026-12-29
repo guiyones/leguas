@@ -21,6 +21,20 @@
 - Celular e app Android: por enquanto, só PC.
 - Cobrar desnível nas semanas 13 a 15 pela subida que o Strava informa.
 
+### Teste da parte 3 do Rumo, pulado pelo usuário (origem: construção, 2026-12-29)
+A Credencial e a festa única estão construídas e revisadas, mas o usuário ainda não testou. O teste é numa cópia do banco, em 23/1/2027, com 8 caminhadas de exemplo (46,6 km) e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-3/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela.
+
+Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 3001 -- ~/Projects/leguas/.superpowers/teste-rumo-parte-3/ligar.sh`. Desligar: `~/Projects/metodo/bin/servidor-teste parar --sessao rumo-3001`. Para recomeçar, com ela desligada, copiar `copia-pronta.sqlite3` por cima de `copia.sqlite3`.
+
+1. Abrir http://localhost:3001 e clicar em "Credencial".
+   Esperado: "Faltam 99 dias para a largada", a capa azul com "0 de 16" e "46,6 km", os 16 quadrados vazios e os 4 ensaios por fazer.
+2. Em Caminhadas, "Registrar caminhada": 12,5 km, com a data de hoje (23/1/2027).
+   Esperado: uma festa só, com a semana 3 e o ensaio de 12 km ("Divisa de Minas").
+3. Clicar em "Continuar" e voltar à Credencial.
+   Esperado: a festa não aparece de novo, e a insígnia do ensaio está lá, com a data.
+4. Controle: abrir Semana e Caminho.
+   Esperado: iguais, com a semana 3 marcada como feita.
+
 ### Arte provisória (trocar na etapa 4)
 Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/images/art/`:
 - `insignias/`: as 10 fases (`ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`, `dia_paraisopolis`, `dia_luminosa`, `dia_campista`, `dia_campos_do_jordao`, `dia_pedrinhas`, `dia_aparecida`).
