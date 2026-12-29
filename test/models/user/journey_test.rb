@@ -123,6 +123,58 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert journey.landmark_reached?(@world.landmark("a1_mark"))
   end
 
+  test "cidade é alcançada no primeiro dia em que os km da região chegam a ela" do
+    on "2030-01-20"
+    walk "2030-01-06", 9                             # antes do começo do jogo
+    walk "2030-01-08", 5
+    climb "2030-01-09", 2
+    walk "2030-01-10", 2
+    walk "2030-01-10", 1                             # km 4 no mapa: Marco A1
+    walk "2030-01-12", 5
+
+    assert_equal Date.new(2030, 1, 10), journey.landmark_reached_on(@world.landmark("a1_mark"))
+    assert_nil journey.landmark_reached_on(@world.landmark("a2_mark"))
+  end
+
+  test "cidade do treino não é alcançada com km da viagem, nem a da viagem com os do treino" do
+    on "2030-02-06"
+    walk "2030-02-03", 28                            # km 14 no mapa; o Marco A2 fica no 15
+    walk "2030-02-04", 39                            # o Marco B2 fica 40 km depois do começo da Beta
+    assert_nil journey.landmark_reached_on(@world.landmark("a2_mark"))
+    assert_nil journey.landmark_reached_on(@world.landmark("b2_mark"))
+
+    walk "2030-02-06", 1
+    assert_nil journey.landmark_reached_on(@world.landmark("a2_mark"))
+    assert_equal Date.new(2030, 2, 6), journey.landmark_reached_on(@world.landmark("b2_mark"))
+  end
+
+  test "apagar uma caminhada muda a data da cidade" do
+    on "2030-01-20"
+    first = walk "2030-01-08", 8
+    walk "2030-01-10", 8
+    assert_equal Date.new(2030, 1, 8), journey.landmark_reached_on(@world.landmark("a1_mark"))
+
+    first.destroy!
+    assert_equal Date.new(2030, 1, 10), journey.landmark_reached_on(@world.landmark("a1_mark"))
+  end
+
+  test "cidade tem data só quando foi alcançada, em todos os km da rota" do
+    data = world_data("01_alpha")
+    data["planned_km"] = 70                          # escala em dízima
+    @world = World.new([ data, world_data("02_beta") ])
+    on "2030-02-28"
+
+    50.times do |day|
+      walk Date.new(2030, 1, 7) + day, 3.3
+      journey = self.journey
+
+      @world.landmarks.each do |landmark|
+        assert_equal journey.landmark_reached?(landmark), journey.landmark_reached_on(landmark).present?, "#{landmark.key}, dia #{day}"
+      end
+    end
+    assert @world.landmarks.all? { journey.landmark_reached?(it) }
+  end
+
   test "fase sem chefe é vencida pelo km no mapa" do
     on "2030-01-09"
     walk "2030-01-07", 19
@@ -298,6 +350,19 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 2 * 15 + 30 + 50, journey.week_progress(week1).xp
     assert_equal 70 + 2 * 15 + 30 + 50 + Mission::XP, journey.xp
     assert_equal "week:a2:1", journey.achievement_keys.last
+  end
+
+  test "semana tem a data do dia que a completou" do
+    on "2030-01-20"
+    walk "2030-01-07", 2, minutes: 40
+    walk "2030-01-08", 2, minutes: 40
+    week1, week2 = @alpha.weeks
+    assert_nil journey.week_conquered_on(week1)
+
+    walk "2030-01-11", 3
+    walk "2030-01-13", 5, minutes: 60
+    assert_equal Date.new(2030, 1, 11), journey.week_conquered_on(week1)
+    assert_nil journey.week_conquered_on(week2)
   end
 
   test "semana sem nenhum dia tem progresso vazio" do

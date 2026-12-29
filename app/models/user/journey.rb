@@ -146,6 +146,17 @@ class User::Journey
     walked_to?(landmark.world_km, landmark.phase.region)
   end
 
+  # The first day whose km, added to the ones before it in the region, get to the town.
+  def landmark_reached_on(landmark)
+    region = landmark.phase.region
+    walked_km = 0
+
+    dates_in(region).find do |date|
+      walked_km += @log.km_on(date)
+      landmark.world_km - region.start_km <= region.map_km(walked_km)
+    end
+  end
+
   def xp
     @xp ||= (total_km * XP_PER_KM).floor + reached_milestones.sum(&:xp) +
       Mission::XP * accomplished_missions.count + (climbed_m / CLIMB_M_PER_XP).floor +
@@ -160,6 +171,8 @@ class User::Journey
         suggestion: User::LongWalkSuggestion.new(week, log: @log))
     end
   end
+
+  def week_conquered_on(week) = week_progress(week).conquered_on
 
   def long_walk_suggestion
     week_progress(current_week).suggestion if current_week

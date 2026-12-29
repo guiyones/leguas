@@ -55,6 +55,13 @@ class User::WeekProgress
     week.challenges.any? && week.challenges.all? { done?(it) }
   end
 
+  # The first day by which all of them were done.
+  def conquered_on
+    if conquered?
+      (week.starts_on..week.ends_on).find { through(it).conquered? }
+    end
+  end
+
   def xp
     week.challenges.sum { done(it) * self.class.xp_per(it) } + (conquered? ? COMPLETE_XP : 0)
   end
@@ -65,6 +72,12 @@ class User::WeekProgress
   end
 
   private
+    # The same week as it stood at the end of that day.
+    def through(date)
+      self.class.new(week, walks: @walks.select { it.walked_on <= date },
+        stair_sessions: @stair_sessions.select { it.climbed_on <= date }, suggestion: suggestion)
+    end
+
     def next_day_walk
       @next_day_walk ||= next_day_walk_after(long_walk) if long_walk
     end

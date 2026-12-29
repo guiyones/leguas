@@ -205,10 +205,44 @@ class User::WeekProgressTest < ActiveSupport::TestCase
     walks.each { |missing| assert_not progress(@week2, walks: walks - [ missing ], stair_sessions: stairs).conquered? }
   end
 
+  test "a data é a do primeiro dia com todos os desafios feitos" do
+    walks = [ walk(3), walk(2, day: 1), walk(2, day: 2, minutes: 40), walk(2, day: 3, minutes: 40), walk(9, day: 6, minutes: 90) ]
+    stairs = ->(day) { [ StairSession.new(climbs: 5, climbed_on: @week2.starts_on + day) ] }
+    walks.each { it.walked_on += 7 }
+
+    assert_equal @week2.starts_on + 3, progress(@week2, walks: walks, stair_sessions: stairs.(0)).conquered_on
+    assert_equal @week2.starts_on + 5, progress(@week2, walks: walks, stair_sessions: stairs.(5)).conquered_on
+    assert_nil progress(@week2, walks: walks).conquered_on
+  end
+
+  test "a data segue a longa reduzida pela regra dos 30 dias" do
+    week = week_of(long_walk: 19, next_day_walk: 10)
+    walk_on @user, 12, on: week.starts_on - 5                # sugere 14, e 7,5 no dia seguinte
+    pair = [ walk(14, day: 1), walk(7.5, day: 2) ]
+
+    assert_equal week.starts_on + 2, progress(week, walks: pair + [ walk(19, day: 4), walk(10, day: 5) ]).conquered_on
+    assert_nil progress(week, walks: [ walk(13.5, day: 1), walk(7.5, day: 2) ]).conquered_on
+  end
+
+  test "a data existe só na semana conquistada, e é o dia em que ela ficou completa" do
+    week = week_of(long_walk: 10, next_day_walk: 5, walks: 1)
+
+    [ nil, 4.5, 6, 10, 12 ].repeated_permutation(5) do |kms|
+      walks = kms.each_with_index.filter_map { |km, day| walk(km, day: day, minutes: km * 12) if km }
+      progress = progress(week, walks: walks)
+      completing_index = walks.each_index.find { progress(week, walks: walks.first(it + 1)).conquered? }
+      completing_walk = walks[completing_index] if completing_index
+
+      assert_equal progress.conquered?, progress.conquered_on.present?, kms.inspect
+      assert_equal [ completing_walk&.walked_on ], [ progress.conquered_on ], kms.inspect
+    end
+  end
+
   test "semana sem desafios nunca é conquistada" do
     week = World::Week.new({}, number: 1, region_number: 1, phase: @phase)
 
     assert_not progress(week).conquered?
+    assert_nil progress(week).conquered_on
     assert_equal 0, progress(week).xp
   end
 
