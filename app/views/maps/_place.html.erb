@@ -3,7 +3,7 @@
     <div>
       <p class="place__when"><%= place_when journey, place %></p>
       <%# Trocada a cidade, o foco vai para o nome dela: o link clicado saiu com o frame antigo. %>
-      <%= tag.h1 place.name, tabindex: -1, autofocus: turbo_frame_request? %>
+      <%= tag.h1 place.name, tabindex: -1, data: { controller: ("focus" if turbo_frame_request?) } %>
       <% if situation = place_situation(journey, place) %>
         <p class="place__situation"><%= situation %></p>
       <% end %>

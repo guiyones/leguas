@@ -106,10 +106,10 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
 
   test "o nome da cidade só recebe o foco quando ela é trocada na própria tela" do
     get map_url(place: "a2_mark")
-    assert_select "[autofocus]", 0
+    assert_select "[data-controller=focus]", 0
 
     get map_url(place: "a2_mark"), headers: { "Turbo-Frame" => "place" }
-    assert_select "h1[autofocus][tabindex='-1']", text: "Marco A2"
+    assert_select "h1[data-controller=focus][tabindex='-1']", text: "Marco A2"
   end
 
   # Os trechos

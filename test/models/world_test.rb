@@ -125,6 +125,14 @@ class WorldTest < ActiveSupport::TestCase
     end
   end
 
+  test "cidade com a chave da partida é inválida: ela nunca abriria no Caminho" do
+    data = alpha_data
+    data["phases"].second["landmarks"].first["key"] = "start"
+
+    error = assert_raises(World::Invalid) { World.new([ data, beta_data ]) }
+    assert_match "chaves repetidas no mundo: start", error.message
+  end
+
   test "chave repetida é inválida" do
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "01.yml"), <<~YAML)

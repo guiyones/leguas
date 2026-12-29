@@ -49,7 +49,7 @@ class MapTest < ApplicationSystemTestCase
     assert_place_open "Campista", path: map_path(place: "campista")
 
     assert_same_page
-    assert_equal 120, page.evaluate_script("Math.round(window.scrollY)")
+    assert_equal 120, scroll_top
   end
 
   test "voltar no navegador volta à cidade anterior, e avançar vai de novo" do
@@ -81,7 +81,50 @@ class MapTest < ApplicationSystemTestCase
     assert_same_page
   end
 
+  test "com a sessão encerrada, clicar numa cidade abre a tela de entrar inteira, e depois dela a cidade" do
+    open_map 1366, 768
+    users(:viajante).sessions.destroy_all
+
+    find(".stretch a", text: "Campista").click
+
+    assert_selector "h1", text: "Entrar"
+    assert_selector "header.topbar", count: 1
+    assert_no_selector "turbo-frame, .place"
+    assert_no_text "Content missing"
+    assert_current_path new_session_path
+
+    enter_code_for users(:viajante)
+    assert_place_open "Campista", path: map_path(place: "campista")
+  end
+
+  test "com a janela baixa e a página no fim, trocar a cidade não faz a página pular" do
+    open_map 1366, 600, place: "luminosa"
+    scroll_to_the_end
+    before = scroll_top
+
+    find(".stretch a", text: "Pedrinhas").click
+    assert_place_open "Pedrinhas"
+
+    # Só sobe se a página nova ficou mais curta, e só até o fim dela.
+    assert_equal [ before, page.evaluate_script("document.documentElement.scrollHeight - window.innerHeight") ].min, scroll_top
+    assert_selector ".place h1:focus", text: "Pedrinhas"
+  end
+
+  test "Ctrl+clique numa cidade do perfil abre outra aba e deixa a atual como está" do
+    open_map 1366, 768
+
+    luminosa = window_opened_by { find("[data-testid=profile] a", text: "Luminosa").find("text").click(:control) }
+
+    assert_place_open "Serra dos Lima", path: map_path
+    within_window(luminosa) { assert_place_open "Luminosa", path: map_path(place: "luminosa") }
+  ensure
+    luminosa&.close
+  end
+
   private
+    def scroll_to_the_end = page.execute_script("window.scrollTo(0, document.documentElement.scrollHeight)")
+    def scroll_top = page.evaluate_script("Math.round(window.scrollY)")
+
     def open_map(width, height, **params)
       resize_viewport width, height
       visit map_url(params)

@@ -75,8 +75,9 @@ class World
       end
     end
 
+    # A partida é uma cidade com chave própria, "start".
     def validate_unique_keys
-      duplicated = (regions + phases + landmarks).map(&:key).tally.select { |_, count| count > 1 }.keys
+      duplicated = (regions + phases + places).map(&:key).tally.select { |_, count| count > 1 }.keys
 
       if duplicated.any?
         raise Invalid, "chaves repetidas no mundo: #{duplicated.join(", ")}"
