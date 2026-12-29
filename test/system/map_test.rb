@@ -36,6 +36,40 @@ class MapTest < ApplicationSystemTestCase
     end
   end
 
+  SCREENS.each do |width, height|
+    test "em #{width}x#{height} o plano aberto vai de uma ponta à outra dos trechos, sem rolagem horizontal" do
+      open_map width, height
+      find("summary", text: "O plano, semana por semana").click
+      assert_selector ".plan tbody tr", count: 17
+
+      assert_equal rect_of(".stretch")["left"], rect_of(".plan table")["left"]
+      assert_equal rect_of(".stretch:last-child")["right"], rect_of(".plan table")["right"]
+      assert_no_horizontal_scroll
+    end
+  end
+
+  test "trocar de cidade não fecha o plano aberto" do
+    open_map 1366, 768
+    find("summary", text: "O plano, semana por semana").click
+
+    find(".stretch a", text: "Campista").click
+    assert_place_open "Campista"
+
+    assert_selector ".plan[open] tbody tr", count: 17
+  end
+
+  test "pelo teclado, o plano mostra o foco e abre com Enter" do
+    open_map 1366, 768
+    page.execute_script "document.querySelector('.stretch:last-child li:last-child a').focus()"
+
+    page.driver.browser.action.send_keys(:tab).perform
+    assert_selector ".plan summary:focus-visible"
+    assert_equal "solid", outline_of(".plan summary")
+
+    page.driver.browser.action.send_keys(:enter).perform
+    assert_selector ".plan[open] table"
+  end
+
   test "clicar no perfil e na lista troca a cidade em tudo, sem recarregar nem sair do lugar" do
     open_map 1366, 768
     assert_place_open "Serra dos Lima"
@@ -137,6 +171,8 @@ class MapTest < ApplicationSystemTestCase
       assert_selector ".stretch a[aria-current=true]", text: name, count: 1
       assert_current_path path if path
     end
+
+    def outline_of(selector) = page.evaluate_script("getComputedStyle(document.querySelector('#{selector}')).outlineStyle")
 
     # Some se a página recarregar.
     def mark_page = page.execute_script("window.samePage = true")

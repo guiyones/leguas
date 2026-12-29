@@ -25,12 +25,15 @@ class World::Week
   # Em que dia a longa costuma cair. É só sugestão: ela vale em qualquer dia da semana.
   def long_walk_on = starts_on + @long_walk_weekday
 
-  def long_walk_km = challenges.find { it.kind == :long_walk }&.km
+  def long_walk_km = km_of(:long_walk)
+  def next_day_walk_km = km_of(:next_day_walk)
 
   def light? = @light
   def boss? = phase.boss&.week == region_number
 
   private
+    def km_of(kind) = challenges.find { it.kind == kind }&.km
+
     def parse_weekday(value, region_number)
       value.tap do
         unless [ *0..6 ].include?(value)

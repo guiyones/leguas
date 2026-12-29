@@ -162,7 +162,32 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_rehearsal "12 km numa caminhada.", symbol: "rehearsal", on: "2030-02-04"
   end
 
+  # O plano
+
+  test "o plano fica fechado, fora do frame, com uma linha por semana" do
+    get map_url
+
+    assert_select "details.plan:not([open])", 1 do
+      assert_select "summary", text: "O plano, semana por semana"
+      assert_equal [ "Semana", "Começa em", "Longa", "No dia seguinte", "Curtas", "Mochila", "Nota" ], css_select(".plan thead th[scope=col]").map(&:text)
+      assert_equal [ "1", "2", "3", "4" ], css_select(".plan tbody th[scope=row]").map(&:text)
+      assert_equal [ "3" ], css_select(".plan .plan__rehearsal th").map(&:text)
+    end
+    assert_equal [ "2", "14/1", "3 km", "2 km", "Curtas 2", "Sem carga", "Lembrete 2" ], plan_rows.second
+    assert_equal [ "1", "7/1", "3 km", "", "Curtas 1", "Sem carga", "" ], plan_rows.first
+    assert_select "turbo-frame .plan", 0
+  end
+
   # Mundos sem alguma das partes
+
+  test "mundo sem semanas de treino não mostra o plano" do
+    World.current = World.new([ world_data("02_beta") ])
+
+    get map_url
+
+    assert_response :success
+    assert_select ".plan", 0
+  end
 
   test "abre num mundo sem peregrinação, sem viagem, sem partida e sem cidades" do
     alpha = world_data("01_alpha")
@@ -205,6 +230,8 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     def tips
       css_select("[data-testid=place] section").map { |tip| [ tip.at("h2").text.strip, tip.css("p").text.squish ] }
     end
+
+    def plan_rows = css_select(".plan tbody tr").map { |row| row.css("th, td").map { it.text.strip } }
 
     def assert_rehearsal(text, symbol:, on:)
       travel_to Date.parse(on).noon

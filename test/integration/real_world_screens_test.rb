@@ -98,6 +98,31 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       css_select(".stretch__rehearsal div").map { it.text.squish }
   end
 
+  test "o plano do Caminho traz as 17 semanas" do
+    open_on Date.new(2026, 12, 29), map_url
+
+    assert_equal <<~PLAN.lines(chomp: true), css_select(".plan tbody tr").map { |row| row.css("th, td").map { it.text.strip }.join(" | ") }
+      1 | 4/1 | 10 km |  | 2 de 45 min | 2–3 kg | Use o calçado do Caminho desde já.
+      2 | 11/1 | 11 km |  | 2 de 45 min | 3 kg | Cuide dos pés: pare no primeiro ponto quente.
+      3 | 18/1 | 12 km |  | 2 de 45 min | 3–4 kg | Boa semana para incluir uma subida.
+      4 | 25/1 | 10 km |  | 2 de 45 min | 3–4 kg | Semana de alívio: caminhadas leves.
+      5 | 1/2 | 13 km |  | 3 de 45 min | 4–5 kg | Longa com morros. Começam as descidas, uma vez por semana.
+      6 | 8/2 | 14,5 km | 6 km | 3 de 45 min | 4–5 kg | Primeiro fim de semana duplo. Mantenha a descida semanal. Carnaval na terça, 9/2.
+      7 | 15/2 | 16 km | 8 km | 3 de 45 min | 5 kg | Continue com uma descida na semana.
+      8 | 22/2 | 12 km |  | 2 de 45 min | 5 kg | Semana de alívio: caminhadas leves.
+      9 | 1/3 | 17,5 km | 10 km | 3 de 45 min | 5–6 kg | Longa com morros. Hora de começar com os bastões.
+      10 | 8/3 | 19 km | 10 km | 3 de 45 min | 6 kg | Meça a perda de suor: pese-se antes e depois da longa.
+      11 | 15/3 | 21 km | 12 km | 3 de 45 min | 6–7 kg | Mantenha a descida semanal, leve os bastões na longa e teste o lanche da viagem.
+      12 | 22/3 | 15 km |  | 2 de 45 min | 6–7 kg | Semana de alívio: caminhadas leves. Sexta-feira Santa em 26/3, Páscoa em 28/3.
+      13 | 29/3 | 23 km | 15 km | 3 de 45 min | peso real | Na longa, busque 600 m de subida e anote seu ritmo na subida.
+      14 | 5/4 | 25 km | 18 km | 3 de 45 min | peso real | Na longa, busque de 800 a 1.000 m de subida.
+      15 | 12/4 | 28 km | 20 km | 2 de 45 min | kit completo | Ensaio geral, com tudo como na viagem. É o último fim de semana duplo.
+      16 | 19/4 | 15 km |  | 2 de 45 min | peso real | Semana de redução, com 25% menos volume. Tiradentes na quarta, 21/4.
+      17 | 26/4 | 10 km |  | 2 de 30 min | metade do peso | Longa leve na segunda, 26/4. Descanse na sexta, 30/4. No sábado você viaja, e no domingo começa a andar.
+    PLAN
+    assert_equal %w[ 3 7 11 15 ], css_select(".plan .plan__rehearsal th").map(&:text)
+  end
+
   test "com a rota inteira andada o Caminho abre em Aparecida" do
     travel_whole_world @user
     open_on Date.current, map_url

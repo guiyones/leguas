@@ -48,6 +48,10 @@ class World::WeekTest < ActiveSupport::TestCase
     assert_nil build_week({ "walks" => { "count" => 2, "min_minutes" => 40 } }).long_walk_km
   end
 
+  test "km do dia seguinte, só na semana que tem um" do
+    assert_equal [ nil, 2, nil, nil ], alpha.weeks.map(&:next_day_walk_km)
+  end
+
   test "dia da longa: sábado, ou o que a semana disser contando de segunda" do
     assert_equal Date.new(2030, 1, 12), alpha.weeks.first.long_walk_on
 

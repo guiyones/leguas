@@ -10,3 +10,7 @@
     <%= render partial: "maps/stretch", collection: stretches(@journey), locals: { journey: @journey, selected: @place } %>
   </div>
 <% end %>
+<%# Fora do frame: trocar de cidade não fecha o plano aberto. %>
+<% if (weeks = @journey.world.weeks).any? %>
+  <%= render "maps/plan", weeks: weeks %>
+<% end %>
