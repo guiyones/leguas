@@ -1,0 +1,8 @@
+# Revisão guiada: achados da parte 1 do Rumo (d3da845..628abeb)
+Lista de achados, sem hash. Técnicos vão no resumo, depois destes.
+atualizado: 2026-12-28
+
+1. [pendente] O perfil pinta como andado o treino que não foi andado
+2. [pendente] "Faltam 21 km" para Paraisópolis antes de a viagem começar
+3. [pendente] Ensaio não cumprido aparece durante a viagem
+4. [pendente] Três ajustes pequenos: símbolo do ensaio, frase de Andradas, "1º de maio"
