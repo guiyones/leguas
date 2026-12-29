@@ -3,7 +3,8 @@ class World
 
   ROOT = Rails.root.join("config/world")
 
-  attr_reader :regions
+  # Nil num mundo sem peregrinação, como os montados nos testes.
+  attr_reader :regions, :pilgrimage
 
   class << self
     attr_writer :current
@@ -13,15 +14,29 @@ class World
     end
 
     def load(path)
-      new(Dir[File.join(path, "*.yml")].sort.map { YAML.load_file(it, permitted_classes: [ Date ]) })
+      pilgrimage_file = File.join(path, "pilgrimage.yml")
+      region_files = Dir[File.join(path, "*.yml")].sort - [ pilgrimage_file ]
+
+      new(region_files.map { load_yaml(it) }, pilgrimage: load_pilgrimage(pilgrimage_file, File.join(path, "altitude.json")))
     end
+
+    private
+      def load_pilgrimage(file, altitude_file)
+        if File.exist?(file)
+          altitudes = JSON.parse(File.read(altitude_file)) if File.exist?(altitude_file)
+          load_yaml(file).merge("altitudes" => altitudes)
+        end
+      end
+
+      def load_yaml(file) = YAML.load_file(file, permitted_classes: [ Date ])
   end
 
-  def initialize(regions_data)
+  def initialize(regions_data, pilgrimage: nil)
     @regions = build_regions(regions_data)
     validate_unique_keys
     validate_calendar_order
     validate_weeks_fit
+    @pilgrimage = pilgrimage && Pilgrimage.new(pilgrimage, world: self)
   end
 
   def phases = regions.flat_map(&:phases)
