@@ -115,7 +115,7 @@ class CredentialsControllerTest < ActionDispatch::IntegrationTest
       assert_select "p", text: "De Marco A2 a Marco B2"
       assert_equal [ "Carimbo de Marco A1, em 9 jan 2030", "Marco A2, sem carimbo", "Carimbo de Marco B2, em 4 fev 2030" ],
         css_select("[data-pilgrimage] li [role=img]").map { it["aria-label"] }
-      assert_select "a[data-testid=certificate-box][href=?]", credential_certificate_path, text: /Certificado da chegada\s+Marco B2\s+6 de fevereiro de 2030/
+      assert_select "a[data-testid=certificate-box][href=?]", credential_certificate_path(pilgrimage: "world"), text: /Certificado da chegada\s+Marco B2\s+6 de fevereiro de 2030/
       assert_equal [ "na viagem, em 2 dias 72,5 km", "no treino 24 km", "semanas com carimbo 0 de 4", "ensaios cumpridos 1 de 3" ],
         css_select("[data-pilgrimage] dl div").map { it.text.squish }
       assert_select "a[href=?]", walks_path(pilgrimage: "world"), text: "Ver as caminhadas"
@@ -129,7 +129,7 @@ class CredentialsControllerTest < ActionDispatch::IntegrationTest
     get credential_url
 
     assert_equal "Certificado da chegada", css_select("div[data-testid=certificate-box]").text.squish
-    assert_select "a[href=?]", credential_certificate_path, 0
+    assert_select "a[data-testid=certificate-box]", 0
     assert_select "[data-pilgrimage] dl div:first-child", text: /na viagem, em 1 dia\s+65,5 km/
   end
 
@@ -167,7 +167,7 @@ class CredentialsControllerTest < ActionDispatch::IntegrationTest
     get credential_url
 
     assert_equal %w[ world_next world ], css_select("[data-pilgrimage]").map { it["data-pilgrimage"] }
-    assert_equal [ credential_certificate_path, credential_certificate_path(pilgrimage: "world") ], css_select("a[data-testid=certificate-box]").map { it["href"] }
+    assert_equal %w[ world_next world ].map { credential_certificate_path(pilgrimage: it) }, css_select("a[data-testid=certificate-box]").map { it["href"] }
     assert_select "[data-testid=cover]", 0
     ids = css_select("[id]").map { it["id"] }
     assert_equal ids.uniq, ids

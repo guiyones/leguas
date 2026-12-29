@@ -472,7 +472,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".stamp", 15
     assert_select ".credential__blank[aria-label=?]", "Aparecida, sem carimbo", 1
     assert_equal [ "122 km", "520 km", "0 de 17", "3 de 4" ], css_select("[data-pilgrimage=caminho_da_fe] dd").map(&:text)
-    assert_select "a[href=?]", credential_certificate_path, 0
+    assert_select "a[data-testid=certificate-box]", 0
     assert_plain_words "Credencial terminada"
 
     get walks_url(pilgrimage: "caminho_da_fe")
