@@ -52,6 +52,9 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
 4. Controle: passar por Semana, Caminho e Credencial.
    Esperado: iguais, sem nenhuma tela escura.
 
+### Caminhada atrasada com a próxima já montada (origem: construção da parte 5 do Rumo, 2026-12-29)
+Com outra peregrinação já montada, a do momento passa a ser ela no dia seguinte ao fim da anterior. Uma caminhada dos dias da anterior que chegue depois (do Strava ou à mão) conta nela, mas não faz festa, e a busca automática não recarrega a tela: a festa e a busca olham só a do momento. Hoje não acontece, porque só existe o Caminho da Fé. Resolver antes de montar a segunda.
+
 ### Conteúdo
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
 - Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km na comemoração (o certificado já para no dia da chegada). Até a tarefa 5.2 do plano do Rumo, quem completar a viagem depois do dia 7 também terá as datas do certificado e dos carimbos depois do dia 7.
