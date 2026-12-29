@@ -11,6 +11,7 @@
 - `Strava::Client.test_double || Strava::Client.new` se repete em 4 controllers. Juntar num método só.
 - A busca automática não é cancelada se você sair da página antes de ela terminar.
 - O código OAuth (`code`) aparece no log de desenvolvimento. Dá para filtrar em `filter_parameters`.
+- Uma atividade do Strava recusada (mais de 100 km no dia ou mais de 10.000 m de subida) some sem registro no log (origem: revisão da parte 5 do Rumo, 2026-12-29).
 - Teste que falta: o caso em que ligar falha e a atividade entra como nova.
 
 ### Da revisão de 12/12 (achados 2 e 3)
@@ -52,12 +53,31 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
 4. Controle: passar por Semana, Caminho e Credencial.
    Esperado: iguais, sem nenhuma tela escura.
 
+### Teste da parte 5 do Rumo, para fazer depois (origem: construção, 2026-12-29)
+A limpeza e as "Peregrinações feitas" estão construídas e revisadas, mas o usuário ainda não testou. O teste é em outra cópia do banco, em 8/5/2027, o dia seguinte ao fim da viagem, com o treino e a viagem completos (666 km), as 3 caminhadas antigas dele e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-5/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela. Só uma cópia fica ligada por vez.
+
+Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 3001 -- ~/Projects/leguas/.superpowers/teste-rumo-parte-5/ligar.sh`. Desligar: `~/Projects/metodo/bin/servidor-teste parar --sessao rumo-3001`. Para recomeçar, com ela desligada, copiar `copia-pronta.sqlite3` por cima de `copia.sqlite3`.
+
+1. Abrir http://localhost:3001, na Semana.
+   Esperado: "Peregrinação terminada" no topo e no título, 127 km na viagem, 539 km de treino, 17 de 17 semanas, 4 de 4 ensaios e os seis dias da viagem.
+2. Clicar em "Ver na Credencial" e, lá, no quadro "Certificado da chegada".
+   Esperado: "Peregrinações feitas", com os 16 carimbos do Caminho da Fé; o certificado abre, de 2 a 7 de maio de 2027.
+3. Voltar à Credencial e clicar em "Ver as caminhadas".
+   Esperado: só as do Caminho da Fé, com a viagem em cima e as semanas 17 a 1 embaixo.
+4. Registrar uma caminhada de 5 km com a data de hoje (8/5/2027) e abrir "Outras caminhadas".
+   Esperado: ela está lá, e os 666 km do Caminho da Fé não mudam.
+5. Controle: na mesma lista, olhar as caminhadas antigas.
+   Esperado: as de 22, 23 e 24/10/2026 continuam lá, e nenhuma tela fala em XP, nível, missão ou léguas.
+
 ### Caminhada atrasada com a próxima já montada (origem: construção da parte 5 do Rumo, 2026-12-29)
 Com outra peregrinação já montada, a do momento passa a ser ela no dia seguinte ao fim da anterior. Uma caminhada dos dias da anterior que chegue depois (do Strava ou à mão) conta nela, mas não faz festa, e a busca automática não recarrega a tela: a festa e a busca olham só a do momento. Hoje não acontece, porque só existe o Caminho da Fé. Resolver antes de montar a segunda.
 
+### Antes de montar a segunda peregrinação (origem: revisão da parte 5 do Rumo, 2026-12-29)
+- Uma peregrinação sem viagem carrega sem erro e quebra a Semana e a Credencial no dia seguinte ao fim. Recusar ao carregar, em `World.load_all`.
+- "Um carimbo em cada parada, do treino até o Santuário." é fixo na Credencial e só vale para o Caminho da Fé.
+
 ### Conteúdo
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
-- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km na comemoração (o certificado já para no dia da chegada). Até a tarefa 5.2 do plano do Rumo, quem completar a viagem depois do dia 7 também terá as datas do certificado e dos carimbos depois do dia 7.
 - Etapa 7 (origem: km oficiais, 2026-12-28): a Planilha 21 da AACF dá 25, 21 e 14 km nos três primeiros dias da viagem; o jogo usa 24, 20 e 14, o menor da faixa. Decidir na spec da viagem se segue a planilha ou o menor da faixa.
 
 ### Viagem, para o Guilherme confirmar antes de reservar
