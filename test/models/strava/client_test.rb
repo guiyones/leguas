@@ -77,4 +77,10 @@ class Strava::ClientTest < ActiveSupport::TestCase
     assert_includes url, "state=abc"
     assert_includes url, "response_type=code"
   end
+
+  test "falha de rede vira erro do Strava" do
+    assert_raises Strava::Error, match: /falha de rede: Errno::ECONNREFUSED/ do
+      Strava::Client::NetTransport.new.call(:get, "https://127.0.0.1:1/", params: {}, token: nil)
+    end
+  end
 end
