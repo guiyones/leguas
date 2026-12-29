@@ -3,7 +3,7 @@
 class User::Journey::Certificate
   attr_reader :journey
 
-  delegate :user, :world, to: :journey
+  delegate :user, :world, :training_km, to: :journey
   delegate :departure, :landmarks, to: :trip
 
   def initialize(journey)
@@ -18,7 +18,6 @@ class User::Journey::Certificate
   def trip_km = trip_dates.sum { user.training_log.km_on(it) }
   def trip_days = trip_dates.size
 
-  def training_km = world.regions.reject(&:trip?).sum { journey.walked_km(it) }
   def training_weeks = world.weeks.size
 
   private
