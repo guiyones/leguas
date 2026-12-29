@@ -21,10 +21,10 @@ module WeeksHelper
     [ week.starts_on, week.ends_on ].map { day_and_month(it) }.join(" a ")
   end
 
-  # "15 a 21 de fevereiro" ou "29 de março a 4 de abril"
+  # "15 a 21 de fevereiro", "29 de março a 4 de abril" ou "26 de abril a 1º de maio"
   def long_span(first, last)
     same_month = first.beginning_of_month == last.beginning_of_month
-    [ same_month ? first.day : l(first, format: "%-d de %B"), l(last, format: "%-d de %B") ].join(" a ")
+    [ same_month ? ordinal_day(first) : long_day(first), long_day(last) ].join(" a ")
   end
 
   # Por que a longa ficou abaixo da do plano.
@@ -34,4 +34,9 @@ module WeeksHelper
   end
 
   def day_and_month(date) = "#{date.day}/#{date.month}"
+
+  private
+    # "1º de maio" ou "4 de abril"
+    def long_day(date) = "#{ordinal_day(date)} de #{l(date, format: "%B")}"
+    def ordinal_day(date) = date.day == 1 ? "1º" : date.day.to_s
 end

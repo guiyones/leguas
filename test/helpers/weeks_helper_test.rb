@@ -13,6 +13,12 @@ class WeeksHelperTest < ActionView::TestCase
     assert_equal "29 de março a 4 de abril", long_span(Date.new(2027, 3, 29), Date.new(2027, 4, 4))
   end
 
+  test "por extenso, o dia 1 é primeiro" do
+    assert_equal "26 de abril a 1º de maio", long_span(Date.new(2027, 4, 26), Date.new(2027, 5, 1))
+    assert_equal "1º a 7 de março", long_span(Date.new(2027, 3, 1), Date.new(2027, 3, 7))
+    assert_equal "1/5", day_and_month(Date.new(2027, 5, 1))
+  end
+
   test "cabeçalho com o número na região e as datas" do
     travel_to Date.new(2030, 1, 30)
     weeks = test_world.phase("a2").weeks
