@@ -168,7 +168,9 @@ class TopbarTest < ActionDispatch::IntegrationTest
     end
 
     def assert_brand_only
-      assert_response_has_brand
+      assert_select "header.topbar", 1
+      assert_select ".topbar__name", text: "Rumo"
+      assert_select ".topbar__pilgrimage", 0
       assert_select ".topbar nav", 0
       assert_select ".topbar a, .topbar button", 0
       assert_select "[data-testid=departure]", 0
@@ -179,12 +181,6 @@ class TopbarTest < ActionDispatch::IntegrationTest
     # No corpo inteiro, inclusive em title, aria-label e alt.
     def assert_old_name_gone
       assert_no_match(/léguas/i, response.body)
-    end
-
-    def assert_response_has_brand
-      assert_select "header.topbar", 1
-      assert_select ".topbar__name", text: "Rumo"
-      assert_select ".topbar__pilgrimage", 0
     end
 
     def assert_departure(text)

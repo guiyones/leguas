@@ -136,6 +136,16 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=next-stop]", text: /A viagem começa/, count: 0
   end
 
+  test "a Semana não usa palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
+    [ Date.new(2027, 1, 6), Date.new(2027, 2, 15), Date.new(2027, 5, 4) ].each do |date|
+      open_on date, root_url
+
+      assert_response :success
+      words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
+      assert_no_match(/\bchefe|\bfase|viajante|missão|\bXP\b|nível/i, words, date)
+    end
+  end
+
   test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
     sign_in @user
 
