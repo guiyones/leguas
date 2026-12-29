@@ -2,8 +2,6 @@
 # and the km walked in the region's dates move the traveler on its map.
 # Nothing before the world starts counts.
 class User::Journey
-  LEAGUE_KM = 6
-
   attr_reader :user, :world, :dates
 
   def initialize(user, world:)
@@ -19,8 +17,6 @@ class User::Journey
   def started? = Date.current >= world.starts_on
   def total_km = @total_km ||= km_on(dates)
   def climbed_m = dates.flat_map { @log.stair_sessions_on(it) }.sum(BigDecimal(0), &:climb_m)
-  def leagues = (total_km / LEAGUE_KM).floor
-  def accomplished_missions = user.missions.accomplished.where(date: world.starts_on..)
 
   def progress_km(region)
     @progress_km[region.key] ||= [ region.map_km(walked_km(region)), region.km ].min

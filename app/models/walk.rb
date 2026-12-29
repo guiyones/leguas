@@ -18,7 +18,6 @@ class Walk < ApplicationRecord
   validate :route_is_users_own
 
   before_validation :drop_invalid_trace
-  after_save :ensure_mission
   after_destroy :ignore_strava_activity, if: :strava?
   after_commit :forget_unreached_celebrations
 
@@ -76,10 +75,6 @@ class Walk < ApplicationRecord
 
     def km_already_walked_that_day
       user.walks.where(walked_on: walked_on).excluding(self).sum(:km)
-    end
-
-    def ensure_mission
-      user.missions.create_or_find_by!(date: walked_on) { it.goal_km = user.daily_goal_km }
     end
 
     def forget_unreached_celebrations

@@ -432,6 +432,22 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_plain_words "Caminhadas na viagem"
   end
 
+  test "abrir as telas não grava missão nem comemoração, nem com festa pendente" do
+    walk_until_february
+    travel_to Date.new(2027, 2, 10).noon
+    sign_in @user
+    assert @user.reload.pending_achievements.any?
+
+    assert_no_difference [ -> { Mission.count }, -> { Celebration.count } ] do
+      [ root_url, map_url, map_url(place: "barra"), credential_url, credential_certificate_url, walks_url, walks_url(others: 1),
+        celebration_url, new_walk_url, edit_walk_url(@user.walks.first), new_stair_session_url, routes_url ].each { get it }
+    end
+
+    celebrate_all @user
+    assert_no_difference([ -> { Mission.count }, -> { Celebration.count } ]) { get root_url }
+    assert_response :success
+  end
+
   private
     def open_on(date, url)
       travel_to date.noon

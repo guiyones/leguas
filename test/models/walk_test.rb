@@ -83,12 +83,11 @@ class WalkTest < ActiveSupport::TestCase
     end
   end
 
-  test "salvar cria a missão do dia com a meta atual" do
-    assert_difference -> { @user.missions.count }, 1 do
-      @user.walks.create!(km: 1, walked_on: Date.current)
+  test "salvar e mudar de dia não criam missão" do
+    assert_no_difference -> { Mission.count } do
+      walk = @user.walks.create!(km: 5, walked_on: Date.current)
+      walk.update!(walked_on: Date.current - 2)
     end
-
-    assert_equal 3, @user.missions.find_by(date: Date.current).goal_km
   end
 
   test "mochila opcional, com vírgula, até 40 kg" do

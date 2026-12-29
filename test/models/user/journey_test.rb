@@ -4,7 +4,7 @@ require "test_helper"
 # da fase A2), chefe A2 em 21/1. Beta a partir de 4/2, escala 1, sem semanas.
 class User::JourneyTest < ActiveSupport::TestCase
   setup do
-    @user = users(:viajante)   # meta diária 3 km, 50 degraus
+    @user = users(:viajante)   # 50 degraus
     @world = test_world
     @alpha, @beta = @world.regions
   end
@@ -478,15 +478,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 51, journey.climbed_m
   end
 
-  test "missões só contam do começo em diante" do
-    on "2030-02-06"
-    walk "2030-01-06", 5
-    walk "2030-02-05", 5
-
-    assert_equal 2, @user.missions.accomplished.count
-    assert_equal 1, journey.accomplished_missions.count
-  end
-
   test "o viajante está na fase atual mesmo com ela concluída, até o fim do mundo" do
     on "2030-01-23"
     walk "2030-01-22", 12
@@ -552,14 +543,6 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert_equal @world.milestones.map(&:key), keys
     assert_equal %w[ landmark phase region ], keys.map { it.split(":").first }.uniq
-  end
-
-  test "léguas: 6 km cada pelo total, arredondando pra baixo" do
-    on "2030-01-10"
-    walk "2030-01-06", 9
-    walk "2030-01-08", 40
-
-    assert_equal 6, journey.leagues
   end
 
   private

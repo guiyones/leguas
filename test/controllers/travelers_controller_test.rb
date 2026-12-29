@@ -43,7 +43,6 @@ class TravelersControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "Caminhada registrada.", flash[:notice]
     assert_equal [ 4 ], user.walks.map(&:km)
-    assert_equal [ 3 ], user.missions.map(&:goal_km)
   end
 
   test "sem nome volta com erro" do
