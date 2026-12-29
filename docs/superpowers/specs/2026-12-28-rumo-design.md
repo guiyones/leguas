@@ -47,11 +47,11 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 
 ## As recompensas
 
-- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Se uma caminhada render mais de um, é uma festa só, com todos. Somem os avisos de "o chefe apareceu" e de título novo, e a festa e o certificado do fim do treino: em Consolação sai o carimbo da cidade.
+- **Festa:** só quando sai o carimbo de uma cidade, o da semana, um ensaio cumprido ou o certificado. Se uma caminhada render mais de um, é uma festa só, com todos. Somem os avisos de "o chefe apareceu" e de título novo, e a festa e o certificado do fim do treino: em Consolação sai o carimbo da cidade. As telas aprovadas em 2026-12-29 estão em `festa-e-certificado.html`: uma conquista, com o carimbo grande e a história; várias, lado a lado, em mais linhas quando passam de três; e a chegada, com o certificado. Depois da festa, o quadro "Certificado da chegada" da Credencial abre o certificado grande.
 - **Ensaio:** cumpre com uma caminhada que chegue aos km dele. A longa da semana pode cumprir os dois; se ela foi reduzida pela regra dos 30 dias, o carimbo da semana pode sair e o ensaio espera. As distâncias mudam em `config/world/` na parte 1. Vale da semana dele em diante, sem prazo, então dá para cumprir atrasado.
 - **O que não foi alcançado** fica em branco, sem punição e sem cobrança. A semana seguinte abre do mesmo jeito.
 - **Carimbos das cidades:** os 16 desenhos, no estilo de linha do mockup, são feitos na parte 3. Com isso a etapa 4 do plano (arte nova) deixa de existir: as insígnias de fase, os troféus e a arte de chefe saem do app.
-- **Insígnia do ensaio:** cada um dos 4 ensaios (12, 16, 21 e 28 km) tem um desenho próprio, em vinho, no lugar do selo simples do mockup. Aparece na Credencial e na festa. Na fila das 17 semanas e na lateral da Semana, onde o espaço é pequeno, continua o símbolo com o número da semana. Os 4 desenhos entram no mesmo mockup dos 16 carimbos, que ele aprova antes da parte 3.
+- **Insígnia do ensaio:** cada um dos 4 ensaios (12, 16, 21 e 28 km) tem um desenho próprio, em vinho, no lugar do selo simples do mockup. Aparece na Credencial e na festa. Na fila das 17 semanas e na lateral da Semana, onde o espaço é pequeno, continua o símbolo com o número da semana. Os 4 desenhos entram no mesmo mockup dos 16 carimbos, que ele aprova antes da parte 3. Aprovados em 2026-12-29: `carimbos-e-insignias.html`. O ensaio de 16 km passa a se chamar "Bota Amaciada".
 
 ## Várias peregrinações
 
