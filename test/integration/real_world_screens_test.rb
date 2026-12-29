@@ -98,6 +98,20 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".celebration-profile a, .celebration-profile text", 0
   end
 
+  test "o título da chegada pede a crase do nome da cidade" do
+    walk_on @user, 230, on: Date.new(2027, 2, 6)
+    travel_to Date.new(2027, 2, 6).noon
+    sign_in @user
+
+    { "serra_dos_lima" => "Você chegou à Serra dos Lima", "barra" => "Você chegou à Barra", "crisolia" => "Você chegou a Crisólia" }.each do |key, title|
+      @user.celebrations.delete_all
+      celebrate_all @user, except: "landmark:#{key}"
+      get celebration_url
+
+      assert_select "h1", text: title
+    end
+  end
+
   test "o fim de semana da semana 7 dá uma festa só, com o ensaio, a semana e a cidade" do
     walk_on @user, 120, on: Date.new(2027, 2, 14)
     3.times { walk_on @user, 4, on: Date.new(2027, 2, 16) + it, minutes: 48 }

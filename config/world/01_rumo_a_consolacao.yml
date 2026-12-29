@@ -103,10 +103,12 @@ phases:
     landmarks:
       - key: serra_dos_lima
         name: Serra dos Lima
+        arrival: à Serra dos Lima
         at_km: 16
         story: Os últimos 4 km antes do bairro são de subida íngreme, conhecida como morro do Pinga-Fogo. No alto da serra há sítios de café, um deles a cerca de 1.400 m de altitude.
       - key: barra
         name: Barra
+        arrival: à Barra
         at_km: 22
         story: Do alto da serra já se vê o vilarejo, e a estrada desce até ele. É um bairro de lavouras de café e milho. Daqui até Crisólia são 14 km de mapa.
       - key: crisolia
