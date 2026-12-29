@@ -27,6 +27,8 @@ class Walk < ApplicationRecord
 
   def reaches?(target_km) = self.class.km_reach?(km, target_km)
 
+  def date = walked_on
+
   def strava?
     strava_activity_id.present?
   end

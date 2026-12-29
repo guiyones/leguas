@@ -2,7 +2,7 @@ module CredentialsHelper
   # "km 30" ou, na viagem, "dom, 2/5"
   def credential_town_note(landmark)
     if day = landmark.phase.trip_day
-      "#{l(day, format: "%a")}, #{day_and_month(day)}"
+      weekday_and_date(day)
     else
       "km #{format_number(landmark.world_km)}"
     end

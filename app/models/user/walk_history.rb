@@ -1,6 +1,6 @@
 # Everything walked and climbed, newest first: the pilgrimage in weeks and the trip, and apart
 # from it what its journey doesn't count. The groups follow the journey's dates, so that their
-# km always add up to its total.
+# km always add up to its total. The totals are the pilgrimage's alone.
 class User::WalkHistory
   # The week's stamp and the certificate belong to no single walk.
   FEAT_KINDS = %w[ phase landmark ].freeze
@@ -27,6 +27,22 @@ class User::WalkHistory
 
   def others
     @others ||= @log.entries_newest_first(@log.dates - journey.dates)
+  end
+
+  def walks = @walks ||= journey.dates.flat_map { @log.walks_on(it) }
+  def walked_s = walks.sum { it.duration_s.to_i }
+  def climbed_m = walks.sum { it.elevation_gain_m.to_i } + journey.climbed_m
+  def longest_km = walks.map(&:km).max
+
+  def trip_km = @world.trip ? journey.walked_km(@world.trip) : 0
+  def training_km = journey.total_km - trip_km
+  def training_planned_km = @world.regions.reject(&:trip?).sum { it.planned_km || it.km }
+
+  # Nil for a walk that did nothing for its week, or that belongs to none.
+  def role_of(walk)
+    if week = @world.week_on(walk.walked_on)
+      journey.week_progress(week).role_of(walk)
+    end
   end
 
   # What was achieved on a day goes to its last walk.

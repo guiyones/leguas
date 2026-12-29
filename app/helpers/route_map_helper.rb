@@ -3,6 +3,9 @@ module RouteMapHelper
   MAP_HEIGHT = 140
   MAP_PADDING = 14
 
+  # O quadro do traçado na lista de caminhadas, com a folga da bolinha do começo.
+  WALK_TRACE = { width: 76, height: 46, padding: 5 }.freeze
+
   def route_map(route)
     trace_map(route.trace, id: "route-map-#{route.id}", label: "Mapa da rota #{route.name}") ||
       art_tag(:routes, :placeholder, label: "Rota #{route.name}")
@@ -21,7 +24,29 @@ module RouteMapHelper
     end
   end
 
+  # Na lista de caminhadas, só a linha e onde ela começou. Quem usa diz por escrito aonde ela leva.
+  def walk_trace(trace)
+    if Route::Trace.valid?(trace)
+      points = walk_trace_points(trace)
+
+      tag.svg(class: "walk-trace", viewBox: "0 0 #{WALK_TRACE[:width]} #{WALK_TRACE[:height]}", "aria-hidden": true) do
+        safe_join [ tag.polyline(points: points.map { it.join(",") }.join(" ")), tag.circle(cx: points.first[0], cy: points.first[1], r: 4) ]
+      end
+    end
+  end
+
   private
+    # O traçado inteiro no quadro, sem deformar e centralizado.
+    def walk_trace_points(trace)
+      spans = trace.transpose.map(&:minmax)
+      sizes = WALK_TRACE.values_at(:width, :height)
+      scale = spans.zip(sizes).filter_map { |(min, max), size| (size - 2 * WALK_TRACE[:padding]) / (max - min).to_f if max > min }.min || 0
+
+      trace.map do |point|
+        point.zip(spans, sizes).map { |value, (min, max), size| (size / 2.0 + (value - (min + max) / 2.0) * scale).round(1) }
+      end
+    end
+
     def route_map_defs(id)
       tag.defs do
         safe_join [

@@ -15,6 +15,16 @@ module RehearsalsHelper
     end
   end
 
+  # O que o símbolo quer dizer, para quem não vê as cores. Nada na semana comum sem carimbo.
+  def week_symbol_text(week, symbol)
+    [
+      ("semana de ensaio" if week.boss?),
+      ("com carimbo" if week_stamped?(symbol)),
+      ("o ensaio espera" if symbol == :rehearsal_waiting),
+      ("ensaio cumprido" if symbol.in?(%i[ rehearsal_done rehearsal_only ]))
+    ].compact.join(", ").presence
+  end
+
   # O carimbo da semana saiu, com ou sem o ensaio.
   def week_stamped?(symbol) = symbol.in?(%i[ stamped rehearsal_waiting rehearsal_done ])
 

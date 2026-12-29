@@ -208,10 +208,10 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=strava-sync]", count: 0
   end
 
-  test "o Caminho e o Menu não buscam: quem busca é a Semana" do
+  test "o Caminho e Caminhadas não buscam: quem busca é a Semana" do
     connect
 
-    [ map_url, menu_url ].each do |url|
+    [ map_url, walks_url ].each do |url|
       get url
       assert_response :success
       assert_select "[data-controller=strava-sync]", count: 0

@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   end
 
   resource :traveler, only: %i[ new create ]
-  resource :profile, only: %i[ edit update ]
+  resource :profile, only: :update
 
   resources :walks do
     resource :separation, only: :create, module: :walks
@@ -21,7 +21,6 @@ Rails.application.routes.draw do
   end
   resource :dashboard, only: :show
   resource :map, only: :show
-  resource :menu, only: :show
 
   namespace :strava do
     resource :connection, only: %i[ new update destroy ]
@@ -33,6 +32,8 @@ Rails.application.routes.draw do
   get "phase", to: redirect("/map"), as: nil
   get "journal", to: redirect("/credential"), as: nil
   get "trophies", to: redirect("/credential"), as: nil
+  get "menu", to: redirect("/walks"), as: nil
+  get "profile/edit", to: redirect("/walks"), as: nil
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

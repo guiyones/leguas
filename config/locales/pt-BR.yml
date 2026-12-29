@@ -2,6 +2,7 @@ pt-BR:
   activerecord:
     attributes:
       user:
+        name: Nome
         stair_steps: Degraus
       walk:
         walked_on: Data

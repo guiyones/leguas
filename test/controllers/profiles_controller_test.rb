@@ -3,51 +3,39 @@ require "test_helper"
 class ProfilesControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in :viajante }
 
-  test "edita nome e meta" do
-    get edit_profile_url
-    assert_response :success
-    assert_select "input[name='user[name]']:not([autofocus])"
-    assert_select "img[alt=?][src*='art/avatar/portrait']", "Tião"
-    assert_select "input[name='user[avatar]']", 0
+  test "muda o nome e volta a Caminhadas" do
+    patch profile_url, params: { user: { name: "Bento" } }
 
-    patch profile_url, params: { user: { name: "Tião", daily_goal_km: "8" } }
-
-    assert_redirected_to root_url
-    assert_equal 8, users(:viajante).reload.daily_goal_km
+    assert_redirected_to walks_url
+    assert_equal "Nome atualizado.", flash[:notice]
+    assert_equal "Bento", users(:viajante).reload.name
   end
 
-  test "salva os degraus da escada" do
-    patch profile_url, params: { user: { name: "Tião", daily_goal_km: "3", stair_steps: "62" } }
+  test "nome recusado volta na mesma tela, com o campo aberto, o erro e o nome antigo no texto" do
+    [ "", "A" * 21 ].each do |name|
+      patch profile_url, params: { user: { name: name } }
 
-    assert_equal 62, users(:viajante).reload.stair_steps
+      assert_response :unprocessable_entity
+      assert_select "h1", text: "Caminhadas"
+      assert_select ".topbar a[aria-current=true]", text: "Caminhadas"
+      assert_select "[data-testid=account]" do
+        assert_select "p", text: "Tião"
+        assert_select "details[open] input[name='user[name]'][value=?]", name
+        assert_select "details[open] .field-error", { count: 1, text: /\ANome / }
+      end
+      assert_equal "Tião", users(:viajante).reload.name
+    end
   end
 
-  test "não aceita meta fora das opções" do
-    patch profile_url, params: { user: { name: "Tião", daily_goal_km: "50" } }
-
-    assert_response :unprocessable_entity
+  test "só o nome muda: a meta diária, os degraus e o email ficam" do
+    assert_no_changes -> { users(:viajante).reload.attributes.slice("daily_goal_km", "stair_steps", "email_address") } do
+      patch profile_url, params: { user: { name: "Bento", daily_goal_km: "8", stair_steps: "9", email_address: "x@leguas.test" } }
+    end
   end
 
-  test "mais degraus que derrubam um chefe de escada levam à celebração" do
-    play_test_world on: "2030-02-06"
-    sign_in :viajante
-    user = users(:viajante)
-    climb_on user, 1, 11                          # 11 × 50 × 0,17 = 93,5 m; o Chefe B1 pede 100
-    celebrate_all user
+  test "o endereço antigo do Perfil leva a Caminhadas" do
+    get "/profile/edit"
 
-    patch profile_url, params: { user: { name: "Tião", daily_goal_km: "3", stair_steps: "60" } }
-
-    assert_redirected_to celebration_url
-    assert_equal %w[ phase:b1 ], user.reload.pending_achievements.map(&:key)
-  end
-
-  test "não apaga os degraus de quem já registrou escada" do
-    climb_on users(:viajante), 1, 5
-
-    patch profile_url, params: { user: { name: "Tião", daily_goal_km: "3", stair_steps: "" } }
-
-    assert_response :unprocessable_entity
-    assert_select ".field-error", text: /Degraus/
-    assert_equal 50, users(:viajante).reload.stair_steps
+    assert_redirected_to "/walks"
   end
 end

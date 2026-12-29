@@ -14,7 +14,6 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", "Semana · Rumo"
     assert_select "[data-testid=dashboard]"
     assert_select "h1", 1
-    assert_select "body.legacy", 0
   end
 
   test "a tela não fala em XP, nível, missão, fase nem chefe" do

@@ -21,11 +21,6 @@ class User::TrainingLog
   end
 
   def entries_newest_first(dates = self.dates)
-    dates.flat_map { walks_on(it) + stair_sessions_on(it) }.sort_by { [ entry_date(it), it.created_at, it.id ] }.reverse
+    dates.flat_map { walks_on(it) + stair_sessions_on(it) }.sort_by { [ it.date, it.created_at, it.id ] }.reverse
   end
-
-  private
-    def entry_date(entry)
-      entry.is_a?(Walk) ? entry.walked_on : entry.climbed_on
-    end
 end

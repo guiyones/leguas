@@ -1,0 +1,19 @@
+<% @page_title = "Outras caminhadas" %>
+<% @wide = :week %>
+
+<div class="walks">
+  <div>
+    <header class="walks__header">
+      <h1>Outras caminhadas</h1>
+      <%= link_to "Voltar a Caminhadas", walks_path, class: "text-link" %>
+    </header>
+
+    <% if @history.others.any? %>
+      <ul class="walks__others">
+        <%= render partial: "walks/entry", collection: @history.others, locals: { history: @history, year: true } %>
+      </ul>
+    <% else %>
+      <p>Nenhuma caminhada fora da peregrinação.</p>
+    <% end %>
+  </div>
+</div>

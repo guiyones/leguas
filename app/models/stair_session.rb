@@ -15,6 +15,8 @@ class StairSession < ApplicationRecord
 
   after_commit :forget_unreached_celebrations
 
+  def date = climbed_on
+
   def load_kg=(value)
     super(value.is_a?(String) ? value.tr(",", ".") : value)
   end

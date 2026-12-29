@@ -6,7 +6,7 @@ class Strava::ConnectionsController < ApplicationController
 
   def update
     Current.user.strava_connection&.update(params.expect(strava_connection: [ :write_back ]))
-    redirect_to menu_path
+    redirect_to walks_path
   end
 
   def destroy

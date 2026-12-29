@@ -4,13 +4,11 @@ require "test_helper"
 class TopbarTest < ActionDispatch::IntegrationTest
   MENU = { "Semana" => "/", "Caminho" => "/map", "Credencial" => "/credential", "Caminhadas" => "/walks" }.freeze
 
-  # Cada tela, o item do menu que ela marca, e se ela ainda usa a paleta antiga.
+  # Cada tela e o item do menu que ela marca.
   EXACT = { "/" => "Semana", "/map" => "Caminho", "/credential" => "Credencial", "/walks" => "Caminhadas" }.freeze
   GROUPED = {
-    "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
     "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
   }.freeze
-  LEGACY = %w[ /walks /menu /profile/edit ].freeze
 
   setup do
     travel_to Date.new(2027, 1, 6).noon
@@ -26,8 +24,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
       assert_equal [ [ section, current ] ], css_select(".topbar a[aria-current]").map { [ it.text, it["aria-current"] ] }
       assert_select "title", /\A.+ · Rumo\z/
       assert_no_match(/léguas/i, css_select("title, header.topbar, h1").text)
-      assert_select "body.legacy", LEGACY.include?(path) ? 1 : 0
-      assert_old_name_gone unless LEGACY.include?(path)
+      assert_old_name_gone
     end
   end
 
@@ -41,7 +38,6 @@ class TopbarTest < ActionDispatch::IntegrationTest
 
       assert_topbar
       assert_select "nav a[aria-current=true]", { text: "Caminhadas", count: 1 }, path
-      assert_select "body.legacy", 0
       assert_old_name_gone
     end
   end
@@ -69,7 +65,6 @@ class TopbarTest < ActionDispatch::IntegrationTest
     assert_select ".topbar__name", text: "Rumo"
     assert_select ".topbar__pilgrimage", text: "Caminho da Fé, 2027"
     assert_select ".topbar nav, .topbar a, .topbar button, [data-testid=departure]", 0
-    assert_select "body.legacy", 0
     assert_old_name_gone
   end
 
@@ -88,7 +83,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
     get new_traveler_url
     assert_brand_only
 
-    post traveler_url, params: { user: { name: "Zé", daily_goal_km: "4" } }
+    post traveler_url, params: { user: { name: "A" * 21 } }
     assert_response :unprocessable_entity
     assert_brand_only
   end
@@ -139,11 +134,19 @@ class TopbarTest < ActionDispatch::IntegrationTest
   end
 
   test "as telas fora do menu continuam alcançáveis" do
-    { walks_path => { "Menu" => menu_path, "Perfil" => edit_profile_path,
-        "Registrar caminhada" => new_walk_path, "Registrar escada" => new_stair_session_path } }.each do |screen, links|
-      open_signed_in screen
+    open_signed_in walks_path
 
-      links.each { |name, path| assert_select "main a[href=?]", path, { text: name, count: 1 }, "#{name} em #{screen}" }
+    { "Registrar caminhada" => new_walk_path, "Registrar escada" => new_stair_session_path, "Rotas salvas" => routes_path }.each do |name, path|
+      assert_select "main a[href=?]", path, text: name, count: 1
+    end
+  end
+
+  test "os endereços do Menu e do Perfil levam a Caminhadas" do
+    sign_in @user
+
+    %w[ /menu /profile/edit ].each do |path|
+      get path
+      assert_redirected_to "/walks"
     end
   end
 
@@ -175,7 +178,6 @@ class TopbarTest < ActionDispatch::IntegrationTest
       assert_select ".topbar nav", 0
       assert_select ".topbar a, .topbar button", 0
       assert_select "[data-testid=departure]", 0
-      assert_select "body.legacy", 0
       assert_old_name_gone
     end
 

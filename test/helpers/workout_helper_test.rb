@@ -5,6 +5,11 @@ class WorkoutHelperTest < ActionView::TestCase
     assert_equal "10'57\"/km", pace(3.55, 2331)
   end
 
+  test "ritmo por extenso, na lista de caminhadas" do
+    assert_equal "12:26 por km", pace_per_km(14, 174 * 60)
+    assert_nil pace_per_km(14, nil)
+  end
+
   test "velocidade com vírgula" do
     assert_equal "5,5 km/h", speed(3.55, 2331)
   end

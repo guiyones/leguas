@@ -70,7 +70,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "histórico lista, edita e exclui" do
+  test "a lista mostra, edita e exclui" do
     walk = users(:viajante).walks.create!(km: 1, walked_on: Date.current, note: "Parque")
 
     get walks_url
@@ -97,16 +97,135 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_stair_session_path, text: /Registrar escada/
   end
 
-  test "histórico mistura caminhadas e escada" do
+  test "caminhadas e escadas na mesma lista, cada uma com os seus links" do
     walk = users(:viajante).walks.create!(km: 1, walked_on: Date.current - 1, note: "Parque")
-    stair = users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current, note: "Prédio")
+    stair = users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current, note: "Prédio", load_kg: "2,5")
 
     get walks_url
 
-    assert_select "section li", 2
-    assert_select "section li:first-child", text: /Prédio/
-    assert_select "section li:first-child a[href=?]", edit_stair_session_path(stair), text: "Editar"
-    assert_select "section li:last-child a[href=?]", edit_walk_path(walk), text: "Editar"
+    assert_equal [ "qui, 10/1", "qua, 9/1" ], css_select(".walk__day").map(&:text)
+    assert_select ".walk:first-child" do
+      assert_select "strong", text: "3 subidas"
+      assert_equal [ "26 m de subida", "2,5 kg na mochila" ], css_select(".walk:first-child .walk__fact").map { it.text.squish }.compact_blank
+      assert_select ".walk__notes", text: "Prédio"
+      assert_no_match(/km/, css_select(".walk:first-child").text)
+      assert_select "a[href=?][aria-label=?]", edit_stair_session_path(stair), "Editar a escada de qui, 10/1", text: "Editar"
+      assert_select "form[action=?][data-turbo-confirm^='Excluir essa subida de escada'] button[aria-label=?]", stair_session_path(stair), "Excluir a escada de qui, 10/1", text: "Excluir"
+    end
+    assert_select ".walk:last-child" do
+      assert_select "a[href=?][aria-label=?]", edit_walk_path(walk), "Editar a caminhada de 1 km de qua, 9/1", text: "Editar"
+      assert_select "form[action=?][data-turbo-confirm^='Excluir essa caminhada'] button", walk_path(walk), text: "Excluir"
+    end
+  end
+
+  test "a lista diz o papel de cada caminhada na semana, com a longa em destaque" do
+    walk_on users(:viajante), 3, 3, minutes: 40
+    walk_on users(:viajante), 2, 2, minutes: 40
+
+    get walks_url
+
+    assert_equal [ "Caminhada de 40 min", "Longa da semana" ], css_select(".walk__feats").map { it.text.squish }
+    assert_equal [ "3 km" ], css_select(".walk--long .walk__km").map(&:text)
+  end
+
+  test "sem tempo, subida, traçado nem mochila a linha aparece sem os campos" do
+    walk_on users(:viajante), 1, 2
+    users(:viajante).walks.create!(km: 2, walked_on: Date.current, elevation_gain_m: 0)
+
+    get walks_url
+
+    assert_equal [ "2 km", "2 km" ], css_select(".walk__km").map(&:text)
+    assert_equal [ "" ], css_select(".walk__fact").map { it.text.squish }.uniq
+    assert_select ".walk svg, .walk__notes, .walk a[target=_blank]", 0
+  end
+
+  test "sem nada registrado diz isso, e os totais só têm o que existe" do
+    get walks_url
+
+    assert_select "p", text: "Nenhuma caminhada ainda."
+    assert_equal [ "Caminhadas 0" ], css_select("[data-testid=totals] dl div").map { it.text.squish }
+    assert_no_match "Outras caminhadas", response.body
+  end
+
+  test "antes do começo diz quando as caminhadas passam a contar, e as de agora ficam nas outras" do
+    travel_to Date.new(2030, 1, 5).noon
+    walk = walk_on(users(:viajante), 1, 5, minutes: 60)
+
+    get walks_url
+    assert_select "p", text: "As caminhadas começam a contar em 7 de janeiro."
+    assert_select ".walk", 0
+    assert_select "[data-testid=others] a[href=?]", walks_path(others: 1), text: "Antes de 7 de janeiro"
+
+    get walks_url(others: 1)
+    assert_select "title", "Outras caminhadas · Rumo"
+    assert_select "h1", text: "Outras caminhadas"
+    assert_select "a[href=?]", walks_path, text: "Voltar a Caminhadas"
+    assert_equal [ "sex, 4/1/2030" ], css_select(".walk__day").map(&:text)
+    assert_select ".walk a[href=?]", edit_walk_path(walk)
+    assert_equal [ "" ], css_select(".walk__feats").map { it.text.squish }
+    assert_select "[data-week], .week-symbol", 0
+  end
+
+  test "as outras, sem nenhuma, dizem isso" do
+    get walks_url(others: 1)
+
+    assert_response :success
+    assert_select "p", text: "Nenhuma caminhada fora da peregrinação."
+  end
+
+  test "a escada sozinha também fica na semana dela, com 0 km" do
+    climb_on users(:viajante), 0, 5
+
+    get walks_url
+
+    assert_select "[data-week='1'] .walk-group__km", text: "0 km"
+    assert_select "p", text: "Nenhuma caminhada ainda.", count: 0
+  end
+
+  test "o Strava desconectado oferece conectar" do
+    get walks_url
+
+    assert_select "[data-testid=strava]" do
+      assert_select "a[href=?]", new_strava_connection_path, text: "Conectar com Strava"
+      assert_select "button, input", 0
+    end
+  end
+
+  test "o Strava conectado diz a última busca, escreve ou não, e desconecta" do
+    connection = users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r",
+      expires_at: 1.hour.from_now, scopes: "read,activity:read_all,activity:write")
+
+    get walks_url
+    assert_select "[data-testid=strava] p", text: "Conectado. Nenhuma busca ainda."
+
+    connection.update!(synced_at: 20.minutes.ago)
+    get walks_url
+    assert_select "[data-testid=strava]" do
+      assert_select "p", text: "Conectado. Última busca hoje, às 11h40."
+      assert_select "form[action=?] input[type=checkbox][name='strava_connection[write_back]'][checked]", strava_connection_path
+      assert_select "label", text: "Escrever no Strava"
+      assert_select "form[data-turbo-confirm='Desconectar o Strava? As caminhadas que já vieram ficam.'] button", text: "Desconectar"
+      assert_select "a", 0
+    end
+  end
+
+  test "a conta mostra o nome, o campo fechado para mudar, e sair" do
+    get walks_url
+
+    assert_select "[data-testid=account]" do
+      assert_select "p", text: "Tião"
+      assert_select "details:not([open]) summary", text: "Mudar o nome"
+      assert_select "form[action=?] input[name='user[name]'][value='Tião']:not([autofocus])", profile_path
+      assert_select "form[action=?] button", session_path, text: "Sair"
+    end
+  end
+
+  test "Registrar e Rotas salvas ficam ao lado do título" do
+    get walks_url
+
+    { "Registrar caminhada" => new_walk_path, "Registrar escada" => new_stair_session_path, "Rotas salvas" => routes_path }.each do |name, path|
+      assert_select ".walks__header a[href=?]", path, text: name
+    end
   end
 
   test "não mexe na caminhada de outro viajante" do
@@ -117,17 +236,15 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "registrar guarda tempo, passos e subida e o histórico mostra" do
+  test "registrar guarda tempo, passos e subida e a lista mostra" do
     post walks_url, params: { walk: { km: "3,55", walked_on: Date.current.iso8601, duration_hours: "", duration_minutes: "38", duration_seconds: "51", steps: "4.507", elevation_gain_m: 32 } }
 
     walk = users(:viajante).walks.order(:id).last
     assert_equal [ 2331, 4507, 32 ], [ walk.duration_s, walk.steps, walk.elevation_gain_m ]
 
     get walks_url
-    assert_match "38:51", response.body
-    assert_match "10&#39;57&quot;/km", response.body
-    assert_match "4.507 passos", response.body
-    assert_match "32 m de subida", response.body
+    assert_equal [ "38 min 10:57 por km", "32 m de subida", "" ], css_select(".walk__fact").map { it.text.squish }
+    assert_select ".walk__notes", text: "4.507 passos"
   end
 
   test "formulário sem rotas não mostra o select, mas convida a salvar uma" do
@@ -177,13 +294,25 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "histórico marca a caminhada do Strava e mostra o traçado" do
+  test "o traçado da caminhada do Strava leva a ela" do
     walk = strava_walk
 
     get walks_url
 
-    assert_select "a[href=?]", walk.strava_url, text: "via Strava"
-    assert_select "svg.route-map"
+    assert_select ".walk a[href=?][target=_blank][rel=noopener]", walk.strava_url do
+      assert_select "svg.walk-trace[aria-hidden=true]"
+      assert_select ".sr-only", text: "Ver no Strava"
+    end
+  end
+
+  test "sem traçado, a do Strava tem o link escrito" do
+    walk = strava_walk
+    walk.update!(trace: nil)
+
+    get walks_url
+
+    assert_select ".walk a[href=?]", walk.strava_url, text: "Ver no Strava"
+    assert_select ".walk a .sr-only, .walk svg", 0
   end
 
   test "editar caminhada do Strava trava km, data e tempo" do

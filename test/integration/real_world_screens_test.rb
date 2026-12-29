@@ -4,7 +4,7 @@ require "test_helper"
 # treino, na viagem e depois dela.
 class RealWorldScreensTest < ActionDispatch::IntegrationTest
   DATES = [ "2026-12-28", "2027-01-20", "2027-05-01", "2027-05-02", "2027-05-05", "2027-06-01" ].freeze
-  SCREENS = %i[ dashboard map credential menu walks ].freeze
+  SCREENS = %i[ dashboard map credential walks ].freeze
 
   setup { @user = users(:viajante) }
 
@@ -20,7 +20,8 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
       open_all_screens on: date
 
-      assert_select ".history-list li", 2
+      get walks_url(others: 1)
+      assert_equal [ "dom, 20/12/2026", "seg, 2/11/2026" ], css_select(".walk__day").map(&:text)
       assert @user.celebrations.exists?(key: "phase:primeiros_passos")
     end
   end
@@ -332,9 +333,9 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=next-stop]", text: /A viagem começa/, count: 0
   end
 
-  test "a Semana, o Caminho e a Credencial não usam palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
+  test "a Semana, o Caminho, a Credencial e Caminhadas não usam palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
     [ Date.new(2027, 1, 6), Date.new(2027, 2, 15), Date.new(2027, 5, 4) ].each do |date|
-      [ root_url, map_url, map_url(place: "luminosa"), credential_url ].each do |url|
+      [ root_url, map_url, map_url(place: "luminosa"), credential_url, walks_url ].each do |url|
         open_on date, url
 
         assert_response :success
@@ -359,7 +360,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_days "Os dias desta semana", "2027-05-03".."2027-05-09", on: "2027-05-08"
   end
 
-  test "antes de 4/1 a Semana mostra a semana 1, e a caminhada de hoje só entra no histórico" do
+  test "antes de 4/1 a Semana mostra a semana 1, e a caminhada de hoje fica nas outras" do
     travel_to Date.new(2026, 12, 28).noon
     sign_in @user
     post walks_url, params: { walk: { km: "5", walked_on: "2026-12-28" } }
@@ -375,7 +376,49 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     end
 
     get walks_url
-    assert_select ".history-list li", 1
+    assert_select "p", text: "As caminhadas começam a contar em 4 de janeiro."
+    assert_select "[data-testid=others] a", text: "Antes de 4 de janeiro"
+    assert_equal [ "0 km", "de 520 km de treino" ], css_select("[data-testid=totals] p").map(&:text).drop(1)
+
+    get walks_url(others: 1)
+    assert_equal [ "seg, 28/12/2026" ], css_select(".walk__day").map(&:text)
+  end
+
+  test "Caminhadas em fevereiro: as semanas, o que cada caminhada cumpriu e os totais" do
+    walk_until_february
+    open_on Date.new(2027, 2, 10), walks_url
+
+    assert_equal [ "6", "5", "4", "3", "2", "1" ], css_select("[data-week]").map { it["data-week"] }
+    assert_equal [ "Semana 6 8 a 14 de fevereiro, em andamento 14,5 km", "Semana 5 1º a 7 de fevereiro, com carimbo 26 km",
+      "Semana 4 25 a 31 de janeiro, com carimbo 18,2 km", "Semana 3 18 a 24 de janeiro, semana de ensaio, com carimbo, ensaio cumprido 20,7 km",
+      "Semana 2 11 a 17 de janeiro, com carimbo 19,8 km", "Semana 1 4 a 10 de janeiro, com carimbo 18,6 km" ], css_select(".walk-group__header").map { it.css("h2, p, strong").map(&:text).join(" ").squish }
+
+    assert_equal [ "sáb, 6/2", "14 km", "2h54 12:26 por km", "280 m de subida", "4 kg na mochila", "Longa da semana Carimbo de Andradas" ], row_texts("sáb, 6/2")
+    assert_equal [ "sáb, 23/1", "12,5 km", "2h35 12:24 por km", "", "", "Longa da semana Ensaio de 12 km" ], row_texts("sáb, 23/1")
+    assert_equal [ "ter, 5/1", "4,1 km", "49 min 11:57 por km", "", "", "Caminhada de 45 min" ], row_texts("ter, 5/1")
+    assert_select ".walk--long", 6
+    assert_select ".walk__stamp", text: "Carimbo de Andradas", count: 1
+    assert_select ".walk__rehearsal", text: "Ensaio de 12 km", count: 1
+
+    assert_equal [ "No Caminho da Fé", "117,8 km", "de 520 km de treino" ], css_select("[data-testid=totals] p").map(&:text)
+    assert_equal [ "Caminhadas 17", "Tempo andando 24h07", "Subida 1.535 m", "A mais longa 14,5 km" ], css_select("[data-testid=totals] dl div").map { it.text.squish }
+    assert_plain_words "Caminhadas"
+  end
+
+  test "na viagem Caminhadas junta os dias dela num grupo, e o quadro separa os km" do
+    walk_on @user, 430, on: Date.new(2027, 4, 10)
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    walk_on @user, 24, on: Date.new(2027, 5, 3)
+    open_on Date.new(2027, 5, 3), walks_url
+
+    assert_select "[data-trip=o_caminho]" do
+      assert_select "h2", text: "A viagem"
+      assert_select "p", text: "2 a 7 de maio"
+      assert_select ".walk-group__km", text: "45 km"
+      assert_equal [ "Carimbo de Luminosa", "Carimbo de Paraisópolis" ], css_select("[data-trip] .walk__feats").map { it.text.squish }
+    end
+    assert_equal [ "475 km", "430 de 520 km de treino", "45 de 127 km de viagem" ], css_select("[data-testid=totals] p").map(&:text).drop(1)
+    assert_plain_words "Caminhadas na viagem"
   end
 
   private
@@ -384,6 +427,24 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       sign_in @user
       celebrate_all @user
       get url
+    end
+
+    # As caminhadas do desenho aprovado: as datas, os km e os minutos são os do contrato do progresso.
+    def walk_until_february
+      [ [ "01-05", 4.1, 49 ], [ "01-07", 4.1, 50 ], [ "01-09", 10.4, 128 ], [ "01-12", 4.1, 48 ], [ "01-14", 4.1, 49 ], [ "01-16", 11.6, 142 ],
+        [ "01-19", 4.1, 50 ], [ "01-21", 4.1, 48 ], [ "01-23", 12.5, 155 ], [ "01-26", 4.1, 49 ], [ "01-28", 4.1, 49 ], [ "01-30", 10, 122 ],
+        [ "02-02", 4.1, 48 ], [ "02-04", 4.1, 50 ], [ "02-05", 3.8, 46 ] ].each do |day, km, minutes|
+        walk_on @user, km, on: Date.parse("2027-#{day}"), minutes: minutes
+      end
+
+      walk_on(@user, 14, on: Date.new(2027, 2, 6), minutes: 174, load_kg: 4).update_column(:elevation_gain_m, 280)
+      walk_on(@user, 14.5, on: Date.new(2027, 2, 10), minutes: 190).update_column(:elevation_gain_m, 1255)
+    end
+
+    # A linha do dia, campo por campo, sem o traçado nem os links.
+    def row_texts(day)
+      row = css_select(".walk").find { it.at_css(".walk__day").text == day }
+      row.css(".walk__day, .walk__km, .walk__fact, .walk__feats").map { it.text.squish }
     end
 
     def assert_days(title, dates, on:)

@@ -16,10 +16,7 @@
       <% current = region == journey.current_region %>
       <%= tag.li data: { trip: region.key }, aria: { current: ("step" if current) } do %>
         <span class="sr-only"><%= [ "Viagem", trip_span(region), format_km(region.km), ("você está aqui" if current) ].compact.join(", ") %></span>
-        <svg class="week-symbol week-symbol--trip" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-          <circle class="week-symbol__shape" cx="26" cy="26" r="22"/>
-          <%= arrow_path transform: "translate(11.6 15.8) scale(.6)" %>
-        </svg>
+        <%= render "shared/trip_symbol" %>
         <span class="week-row__km" aria-hidden="true">viagem, <br><%= format_km region.km %></span>
       <% end %>
     <% end %>

@@ -4,7 +4,11 @@ class WalksController < ApplicationController
   before_action :set_walk, only: %i[ edit update destroy ]
 
   def index
-    @entries = Current.user.training_log.entries_newest_first
+    @history = Current.user.walk_history
+
+    if params[:others]
+      render :others
+    end
   end
 
   def new

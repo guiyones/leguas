@@ -4,7 +4,7 @@ module TopbarHelper
     root_path: [ "Semana", %w[ dashboards ] ],
     map_path: [ "Caminho", %w[ maps ] ],
     credential_path: [ "Credencial", %w[ credentials certificates ] ],
-    walks_path: [ "Caminhadas", %w[ walks stair_sessions routes menus profiles ] ]
+    walks_path: [ "Caminhadas", %w[ walks stair_sessions routes profiles ] ]
   }.freeze
 
   def topbar_links

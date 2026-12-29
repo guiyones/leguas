@@ -29,6 +29,8 @@ class User < ApplicationRecord
     end
   end
 
+  def walk_history = WalkHistory.new(self, world: World.current)
+
   def training_log
     @training_log ||= TrainingLog.new(self)
   end

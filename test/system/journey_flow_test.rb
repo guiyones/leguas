@@ -12,10 +12,8 @@ class JourneyFlowTest < ApplicationSystemTestCase
     fill_in "Código de 6 dígitos", with: User.find_by(email_address: "estreante@leguas.test").auth_tokens.last.code
     click_on "Entrar"
 
-    assert_text "Qual o seu nome, viajante?"
-    fill_in "Seu nome de viajante", with: "Nina"
-    click_on "Próximo"
-    find("label", text: "5 km").click
+    assert_text "Qual é o seu nome?"
+    fill_in "Seu nome", with: "Nina"
     click_on "Começar jornada"
 
     assert_text "Boa jornada, Nina!"

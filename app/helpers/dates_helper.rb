@@ -8,6 +8,9 @@ module DatesHelper
   # "seg 3/5"
   def short_day(date) = "#{l(date, format: "%a")} #{day_and_month(date)}"
 
+  # "sáb, 6/2"
+  def weekday_and_date(date) = "#{l(date, format: "%a")}, #{day_and_month(date)}"
+
   # "segunda, 3 de maio"
   def weekday_and_day(date) = "#{weekday(date)}, #{long_day(date)}"
 

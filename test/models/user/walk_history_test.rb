@@ -107,6 +107,34 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     assert_equal [ true, false ], history.groups.map(&:trip?)
   end
 
+  test "o papel de cada caminhada na semana dela" do
+    long, short = walk("2030-01-07", 3), walk("2030-01-08", 2, minutes: 40)
+    trip, old = walk("2030-02-05", 20), walk("2030-01-02", 20)
+
+    assert_equal [ :long_walk, :walks, nil, nil ], [ long, short, trip, old ].map { history.role_of(it) }
+  end
+
+  test "os totais são só da peregrinação, e a subida soma a das escadas" do
+    walk "2029-12-28", 40, minutes: 400
+    walk("2030-01-08", 5, minutes: 60).update_column(:elevation_gain_m, 30)
+    walk("2030-02-05", BigDecimal("12.5"), minutes: 150).update_column(:elevation_gain_m, 100)
+    walk "2030-02-06", 3
+    climb "2030-01-06", 10
+    climb "2030-01-09", 10                               # 10 × 50 × 0,17 = 85 m
+
+    assert_equal 3, history.walks.size
+    assert_equal 210 * 60, history.walked_s
+    assert_equal 215, history.climbed_m
+    assert_equal BigDecimal("12.5"), history.longest_km
+    assert_equal [ 5, BigDecimal("15.5") ], [ history.training_km, history.trip_km ]
+    assert_equal 60, history.training_planned_km
+  end
+
+  test "sem nada registrado os totais são zero, e não há a mais longa" do
+    assert_equal [ 0, 0, 0, nil ], [ history.walks.size, history.walked_s, history.climbed_m, history.longest_km ]
+    assert_equal [ 0, 0 ], [ history.training_km, history.trip_km ]
+  end
+
   # Sem isto, haveria um grupo que não é semana nem viagem.
   test "no mundo de verdade, todo dia do treino cai numa semana" do
     world = World.load(World::ROOT)

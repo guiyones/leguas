@@ -1,0 +1,16 @@
+<%# O nome no texto é o salvo: o recusado fica só no campo. %>
+<% refused = user.errors.any? %>
+<%= tag.section class: "walks__box", data: { testid: "account", controller: ("reveal" if refused) } do %>
+  <h2>Sua conta</h2>
+  <p><%= user.name_in_database %></p>
+  <div class="walks__account">
+    <%= tag.details open: refused do %>
+      <summary class="text-link">Mudar o nome</summary>
+      <%= form_with model: user, url: profile_path, method: :patch do |form| %>
+        <%= render "travelers/fields", form: form, user: user, autofocus: refused %>
+        <%= form.submit "Salvar", class: "btn-game" %>
+      <% end %>
+    <% end %>
+    <%= button_to "Sair", session_path, method: :delete, class: "text-link" %>
+  </div>
+<% end %>

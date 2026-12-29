@@ -1,43 +1,31 @@
-<% @page_title = "Histórico" %>
-<% @legacy = true %>
+<% @page_title = "Caminhadas" %>
+<% @wide = :week %>
 
-<section class="panel flex flex-col gap-4">
-  <header class="flex items-baseline gap-4">
-    <h1 class="text-gold flex-1">Histórico</h1>
-    <%= link_to "Menu", menu_path, class: "caption underline" %>
-    <%= link_to "Perfil", edit_profile_path, class: "caption underline" %>
-  </header>
+<div class="walks">
+  <div>
+    <header class="walks__header">
+      <h1>Caminhadas</h1>
+      <%= link_to "Rotas salvas", routes_path, class: "text-link" %>
+      <%= link_to "Registrar escada", new_stair_session_path, class: "text-link" %>
+      <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game" %>
+    </header>
 
-  <div class="grid grid-cols-2 gap-2">
-    <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game text-sm" %>
-    <%= link_to "Registrar escada", new_stair_session_path, class: "btn-game btn-game--secondary text-sm" %>
+    <% if @history.groups.any? %>
+      <%= render partial: "walks/group", collection: @history.groups, locals: { history: @history } %>
+    <% else %>
+      <p><%= no_walks_text @history.journey.world %></p>
+    <% end %>
   </div>
 
-  <% if @entries.any? %>
-    <ul class="history-list flex flex-col gap-3">
-      <% @entries.each do |entry| %>
-        <% stair = entry.is_a?(StairSession) %>
-        <li class="flex items-center justify-between gap-3 border-b border-gold/20 pb-3">
-          <div>
-            <% if stair %>
-              <%= stat entry.climb_m.round, unit: "m de escada" %>
-              <p class="caption"><%= l entry.climbed_on, format: :long %> · <%= entry.climbs %> subidas<%= " · mochila #{entry.load_kg.to_s("F")} kg" if entry.load_kg %><%= " · #{entry.note}" if entry.note.present? %></p>
-            <% else %>
-              <%= trace_map(entry.trace, id: "walk-map-#{entry.id}", label: "Traçado da caminhada") %>
-              <%= stat entry.km, unit: "km" %>
-              <p class="caption"><%= l entry.walked_on, format: :long %><%= " · #{entry.duration}" if entry.duration_s %><%= " · #{pace(entry.km, entry.duration_s)}" if entry.duration_s %><%= " · #{number_with_delimiter(entry.steps, delimiter: ".")} passos" if entry.steps %><%= " · #{entry.elevation_gain_m} m de subida" if entry.elevation_gain_m %><%= " · mochila #{entry.load_kg.to_s("F")} kg" if entry.load_kg %><%= " · #{entry.note}" if entry.note.present? %><% if entry.strava? %> · <%= link_to "via Strava", entry.strava_url, class: "underline", target: "_blank", rel: "noopener" %><% end %></p>
-            <% end %>
-          </div>
-          <div class="flex gap-2">
-            <%= link_to "Editar", (stair ? edit_stair_session_path(entry) : edit_walk_path(entry)), class: "btn-game btn-game--secondary text-sm min-h-0 py-2 px-3" %>
-            <%= button_to "Excluir", (stair ? stair_session_path(entry) : walk_path(entry)), method: :delete,
-                  class: "btn-game btn-game--secondary text-sm min-h-0 py-2 px-3",
-                  form: { data: { turbo_confirm: stair ? "Excluir essa subida de escada? Seu progresso vai ser recalculado." : "Excluir essa caminhada? Seu progresso vai ser recalculado." } } %>
-          </div>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>Nenhuma caminhada ainda. A estrada tá esperando, viajante.</p>
-  <% end %>
-</section>
+  <aside>
+    <%= render "walks/totals", history: @history %>
+    <% if @history.others.any? %>
+      <section class="walks__box" data-testid="others">
+        <h2>Outras caminhadas</h2>
+        <%= link_to other_walks_label(@history.others, @history.journey.world), walks_path(others: 1), class: "text-link" %>
+      </section>
+    <% end %>
+    <%= render "walks/strava", connection: Current.user.strava_connection %>
+    <%= render "walks/account", user: Current.user %>
+  </aside>
+</div>

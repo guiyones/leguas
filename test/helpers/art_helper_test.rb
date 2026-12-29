@@ -10,7 +10,7 @@ class ArtHelperTest < ActionView::TestCase
   end
 
   test "rótulo vazio é decorativo" do
-    img = Nokogiri::HTML(art_tag(:scenes, :menu, label: "")).at("img")
+    img = Nokogiri::HTML(art_tag(:rehearsals, :ate_andradas, label: "")).at("img")
 
     assert_equal "", img["alt"]
     assert_nil img["role"]
@@ -43,7 +43,7 @@ class ArtHelperTest < ActionView::TestCase
   end
 
   test "toda arte base existe" do
-    [ [ :avatar, :portrait ], [ :avatar, :traveler ], [ :scenes, :menu ] ].each do |kind, key|
+    [ [ :avatar, :portrait ], [ :avatar, :traveler ] ].each do |kind, key|
       assert art_path_for(kind, key).exist?, "falta art/#{kind}/#{key}.svg"
     end
   end

@@ -1,0 +1,14 @@
+<section class="walks__box" data-testid="strava">
+  <h2>Strava</h2>
+  <% if connection %>
+    <p>Conectado. <%= strava_search_line connection.synced_at %></p>
+    <%= form_with model: connection, url: strava_connection_path, method: :patch do |form| %>
+      <%= form.check_box :write_back, onchange: "this.form.requestSubmit()" %>
+      <%= form.label :write_back, "Escrever no Strava" %>
+    <% end %>
+    <%= button_to "Desconectar", strava_connection_path, method: :delete, class: "text-link",
+          form: { data: { turbo_confirm: "Desconectar o Strava? As caminhadas que já vieram ficam." } } %>
+  <% else %>
+    <%= link_to "Conectar com Strava", new_strava_connection_path, class: "text-link" %>
+  <% end %>
+</section>
