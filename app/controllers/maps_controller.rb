@@ -1,6 +1,6 @@
 class MapsController < ApplicationController
   def show
     @journey = Current.user.journey
-    @landmark = @journey.world.landmark(params[:place])
+    @place = @journey.world.place(params[:place]) || @journey.next_stop
   end
 end

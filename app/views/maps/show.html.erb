@@ -1,26 +1,14 @@
-<% @page_title = "Mapa" %>
-<% @legacy = true %>
-<% @wide = :full %>
-<% region = @journey.current_region %>
-<% status = @journey.region_status(region) %>
+<% @page_title = "Caminho" %>
+<% @wide = :bleed %>
+<%# O Turbo guarda a página de uma cidade no endereço de outra quando só o frame troca. Sem a cópia, voltar busca a certa. %>
+<% turbo_exempts_page_from_cache %>
+<%# O perfil e a lista ficam no frame junto com o quadro: o destaque da cidade muda nos três. %>
+<%= turbo_frame_tag "place", data: { turbo_action: "advance" } do %>
+  <%= route_profile @journey, selected: @place %>
+  <%= render "maps/place", journey: @journey, place: @place if @place %>
+  <div class="stretches">
+    <%= render partial: "maps/stretch", collection: stretches(@journey), locals: { journey: @journey, selected: @place } %>
+  </div>
+<% end %>
 
-<header class="flex flex-col items-center gap-1 text-center" data-region="<%= region.key %>" data-status="<%= status %>">
-  <h1 class="text-gold">Mapa da trilha</h1>
-  <p class="eyebrow">Região <%= region.number %> · <%= region.name %> · <%= region.km.to_i %> km no mapa ·
-    <%= { completed: "Concluída", current: "Em andamento", locked: "Bloqueada" }.fetch(status) %></p>
-  <%= link_to "Fase", phase_path, class: "caption underline" %>
-</header>
-
-<div class="world-map-page" data-controller="world-map">
-  <%= render "maps/world", region: region, journey: @journey, layout: :tall %>
-  <%= render "maps/world", region: region, journey: @journey, layout: :wide %>
-
-  <% region.phases.each do |phase| %>
-    <dialog id="fase-<%= phase.key %>" class="phase-dialog" aria-labelledby="fase-<%= phase.key %>-nome"
-      data-action="click->world-map#closeOnBackdrop">
-      <%= render "maps/phase", phase: phase, journey: @journey %>
-    </dialog>
-  <% end %>
-</div>
-
-<%= render "maps/map", journey: @journey, opened: @landmark&.key %>
+<p class="mx-auto w-full max-w-[83.125rem] px-5 pb-6"><%= link_to "Fase", phase_path, class: "caption underline" %></p>

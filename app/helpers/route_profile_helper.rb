@@ -17,9 +17,7 @@ module RouteProfileHelper
 
   # Em negrito, a cidade escolhida ou, sem escolha, a próxima parada e o fim de cada parte.
   def profile_stop_strong?(stop, journey, selected:)
-    if stop.landmark.nil?
-      false
-    elsif selected
+    if selected
       stop.landmark == selected
     else
       stop.landmark == journey.next_stop || journey.world.regions.any? { it.landmarks.last == stop.landmark }

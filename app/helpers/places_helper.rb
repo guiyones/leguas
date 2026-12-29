@@ -1,42 +1,99 @@
 module PlacesHelper
-  Place = Data.define(:key, :name, :region, :notes, :here, :reached, :goal, :story, :recommended, :tips, :next_stop)
+  Stretch = Data.define(:name, :period, :focus, :state, :landmarks, :rehearsal, :trip)
 
-  # A lista do mapa: a partida, quando a região a nomeia, e os marcos.
-  def map_places(journey)
-    current = journey.current_landmark
+  # "Segunda, 3 de maio, 24 km", "km 46 no mapa" ou "A partida"
+  def place_when(journey, place)
+    if place == journey.world.start
+      "A partida"
+    elsif place.phase.region.trip?
+      "#{weekday_and_day(place.phase.trip_day).upcase_first}, #{format_km(place.phase.km)}"
+    else
+      "km #{format_number(place.world_km)} no mapa"
+    end
+  end
 
+  # Só na cidade para onde ele anda ou, no fim da rota, na última.
+  def place_situation(journey, place)
+    if place == journey.next_stop
+      journey.landmark_reached?(place) ? "Você chegou." : "Próxima parada. #{next_stop_line(journey)}."
+    end
+  end
+
+  # As dicas da cidade, com o título de cada uma. As que faltam ficam de fora.
+  def place_tips(place)
+    {
+      "Onde dormir" => place_beds(place),
+      "Apoio no trecho" => [ place.support ].compact_blank,
+      "Relevo do dia" => [ place.altitude ].compact_blank
+    }.compact_blank
+  end
+
+  # Os trechos do treino, um por um, e a viagem, inteira num só.
+  def stretches(journey)
     journey.world.regions.flat_map do |region|
-      [ starting_place(journey, region, here: current.nil?), *region.landmarks.map { landmark_place(journey, it, here: it == current, goal: it == region.landmarks.last) } ].compact
+      region.trip? ? [ trip_stretch(journey, region) ] : region.phases.map { training_stretch(journey, it) }
+    end
+  end
+
+  # "carimbada", "km 46" ou "seg 3/5, 24 km"
+  def town_note(journey, landmark)
+    if journey.landmark_reached?(landmark)
+      "carimbada"
+    elsif landmark.phase.region.trip?
+      "#{short_day(landmark.phase.trip_day)}, #{format_km(landmark.phase.km)}"
+    else
+      "km #{format_number(landmark.world_km)}"
     end
   end
 
   private
-    def starting_place(journey, region, here:)
-      if region.start_name
-        Place.new(key: nil, name: region.start_name, region: region, notes: ("você está aqui" if here), here: here, reached: true, goal: false,
-          story: region.start_story, recommended: nil, tips: {}, next_stop: false)
+    # A indicada por quem fez o caminho vem primeiro. Sem ela, as outras dispensam o rótulo.
+    def place_beds(place)
+      if place.recommended.present?
+        beds = { "A indicada:" => place.recommended, "Outras opções:" => place.sleep }.compact_blank
+        beds.map { |label, text| safe_join([ tag.strong(label), text ], " ") }
+      else
+        [ place.sleep ].compact_blank
       end
     end
 
-    def landmark_place(journey, landmark, here:, goal:)
-      region = landmark.phase.region
-      next_stop = region == journey.current_region && landmark == journey.next_milestone&.subject
-      notes = [
-        ("você está aqui" if here),
-        ("próximo marco, faltam #{format_km(journey.km_to_next)}" if next_stop),
-        ("chegada na semana #{region.weeks.size}, largada em #{day_and_month(region.next.starts_on)}" if goal && region.next&.trip?),
-        ("#{short_day(landmark.phase.trip_day)}, #{format_km(landmark.phase.km)}" if region.trip?)
-      ].compact.join(" · ")
+    def training_stretch(journey, phase)
+      here = journey.traveler_in?(phase)
 
-      Place.new(key: landmark.key, name: landmark.name, region: region, notes: notes, here: here, reached: journey.landmark_reached?(landmark), goal: goal,
-        story: landmark.story, recommended: landmark.recommended, tips: landmark_tips(landmark), next_stop: next_stop)
+      Stretch.new(name: phase.name, period: stretch_period(stretch_weeks(phase), here: here), focus: phase.focus,
+        state: stretch_state(journey, phase.landmarks, here: here), landmarks: phase.landmarks, rehearsal: (phase if phase.boss?), trip: false)
     end
 
-    def landmark_tips(landmark)
-      {
-        (landmark.recommended.present? ? "Outras opções para dormir" : "Onde dormir") => landmark.sleep,
-        "Apoio no trecho" => landmark.support,
-        "Altitude e relevo" => landmark.altitude
-      }.compact_blank
+    def trip_stretch(journey, region)
+      here = region == journey.current_region && !journey.finished?
+
+      Stretch.new(name: [ "A viagem", ("até #{region.landmarks.last.name}" if region.landmarks.any?) ].compact.join(", "),
+        period: stretch_period("De #{long_span(*region.trip_days.minmax)}, #{format_km(region.km)} a pé", here: here),
+        focus: ("Cada km caminhado é um km no mapa" unless region.planned_km),
+        state: here ? :current : :trip, landmarks: region.landmarks, rehearsal: nil, trip: true)
+    end
+
+    # "Semanas 5 a 8"
+    def stretch_weeks(phase)
+      first, last = phase.weeks.map(&:region_number).minmax
+
+      if first
+        first == last ? "Semana #{first}" : "Semanas #{first} a #{last}"
+      end
+    end
+
+    def stretch_period(period, here:)
+      [ period, ("você está aqui" if here) ].compact.join(", ").upcase_first
+    end
+
+    # Andado é o trecho com todas as cidades alcançadas, e não o que o calendário já passou.
+    def stretch_state(journey, landmarks, here:)
+      if here
+        :current
+      elsif landmarks.any? && landmarks.all? { journey.landmark_reached?(it) }
+        :walked
+      else
+        :ahead
+      end
     end
 end

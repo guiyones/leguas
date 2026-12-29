@@ -14,6 +14,7 @@ class RouteProfileHelperTest < ActionView::TestCase
 
   test "com uma cidade escolhida, só ela fica em negrito" do
     assert_equal [ "Luminosa" ], strong_stops(selected: luminosa)
+    assert_equal [ "Águas da Prata" ], strong_stops(selected: World.current.place("start"))
   end
 
   test "a cidade escolhida ganha o anel e é a atual da lista" do
@@ -34,7 +35,6 @@ class RouteProfileHelperTest < ActionView::TestCase
   private
     def luminosa = World.current.landmark("luminosa")
 
-    # A partida entra na conta: ela nunca fica em negrito.
     def strong_stops(selected:)
       User::Journey::Profile.new(@journey).stops.select { profile_stop_strong?(it, @journey, selected: selected) }.map(&:name)
     end

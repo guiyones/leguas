@@ -38,10 +38,22 @@ module RehearsalsHelper
     end
   end
 
+  # No Caminho, onde cada ensaio já vem com o nome da semana dele.
+  def stretch_rehearsal_line(journey, phase)
+    if journey.boss_defeated_on(phase)
+      "#{rehearsal_feat(phase)}. #{rehearsal_line(journey, phase)}"
+    elsif journey.boss_status(phase) == :hidden
+      "#{rehearsal_feat(phase)}, a partir de #{day_and_month(phase.boss.appears_on)}."
+    else
+      rehearsal_line(journey, phase)
+    end
+  end
+
   # O que o ensaio pede e se dá para fazer agora. Acima do sugerido da semana, ele só espera.
+  # Na viagem ele não é mais pedido: a linha só diz o que ele era.
   def rehearsal_line(journey, phase)
     boss = phase.boss
-    feat = boss.description.delete_suffix(".")
+    feat = rehearsal_feat(phase)
 
     if journey.boss_defeated_on(phase)
       "Cumprido em #{day_and_month(journey.boss_defeated_on(phase))}."
@@ -49,10 +61,14 @@ module RehearsalsHelper
       "Semana #{boss.week}, a partir de #{day_and_month(boss.appears_on)}: #{feat}."
     elsif journey.boss_out_of_reach?(phase)
       "#{feat}. O sugerido para você é #{format_km(journey.long_walk_suggestion.km_for(boss))}. Ele espera."
-    elsif journey.bosses_left_behind.include?(phase)
+    elsif !journey.current_region.trip? && journey.bosses_left_behind.include?(phase)
       "#{feat}. Ainda dá para cumprir, sem prazo."
     else
       "#{feat}."
     end
   end
+
+  private
+    # "12 km numa caminhada"
+    def rehearsal_feat(phase) = phase.boss.description.delete_suffix(".")
 end

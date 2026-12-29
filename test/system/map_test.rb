@@ -1,58 +1,103 @@
 require "application_system_test_case"
 
 class MapTest < ApplicationSystemTestCase
+  SCREENS = [ [ 1366, 768 ], [ 1920, 1080 ] ].freeze
+
+  setup do
+    travel_to Date.new(2027, 2, 10).noon
+    walk_on users(:viajante), 97, on: Date.new(2027, 1, 9)   # Andradas carimbada
+    sign_in_as users(:viajante)
+  end
+
   teardown { reset_viewport }
 
-  test "tocar na bolinha da fase abre a janela com os detalhes e fecha no X" do
-    play_test_world on: "2030-01-10"
-    user = users(:viajante)
-    sign_in_as user
-    visit map_url
+  SCREENS.each do |width, height|
+    test "em #{width}x#{height} o perfil encosta no topo, o quadro vem embaixo e os trechos ficam lado a lado, sem rolagem horizontal" do
+      open_map width, height, place: "luminosa"
 
-    find("[data-world-phase=a2]").click
-
-    within "dialog#fase-a2[open]" do
-      assert_text "Fase A2"
-      assert_text /Semana \d+/
-      click_on "Fechar"
+      assert_equal rect_of(".topbar")["bottom"], rect_of(".route-band")["top"]
+      assert_equal rect_of(".route-band")["bottom"], rect_of(".place")["top"]
+      assert_equal page.evaluate_script("document.documentElement.clientWidth"), rect_of(".place")["width"]
+      assert_operator rect_of(".place")["bottom"], :<, height
+      assert_equal 5, all(".stretch").size
+      assert_equal 1, page.evaluate_script("new Set([ ...document.querySelectorAll('.stretch') ].map(it => it.getBoundingClientRect().top)).size")
+      assert_no_horizontal_scroll
     end
-    assert_no_selector "dialog[open]"
-  end
 
-  [ [ 1366, 768 ], [ 1920, 1080 ] ].each do |width, height|
-    test "em #{width}x#{height} a cidade abre a história e as dicas, uma por vez, sem rolagem horizontal" do
-      open_real_map width, height
-      assert_no_text "Onde dormir"
+    test "em #{width}x#{height} nenhuma cidade da lista quebra linha, no treino nem na viagem" do
+      [ Date.new(2027, 2, 10), Date.new(2027, 5, 4) ].each do |date|
+        travel_to date.noon
+        open_map width, height
 
-      place("Luminosa").find("summary").click
-      within(place("Luminosa")) { assert_text "Indicação de quem fez o caminho" }
-      assert_no_horizontal_scroll
-
-      place("Campista").find("summary").click
-      within(place("Campista")) { assert_text "Onde dormir" }
-      within(place("Luminosa")) { assert_no_text "Indicação de quem fez o caminho" }
-      assert_no_horizontal_scroll
+        heights = page.evaluate_script("[ ...document.querySelectorAll('.stretch li a') ].map(it => it.getBoundingClientRect().height)")
+        assert_equal 16, heights.size
+        assert_equal 1, heights.uniq.size, "#{date}: #{heights}"
+      end
     end
   end
 
-  test "a primeira frase do próximo marco some quando a história abre, também pelo teclado" do
-    open_real_map 1366, 768
+  test "clicar no perfil e na lista troca a cidade em tudo, sem recarregar nem sair do lugar" do
+    open_map 1366, 768
+    assert_place_open "Serra dos Lima"
+    mark_page
+    page.execute_script "window.scrollTo(0, 120)"
 
-    within place("Andradas") do
-      assert_selector ".place__teaser"
-      find("summary").send_keys :enter
-      assert_selector ".place__story", text: "parapentes"
-      assert_no_selector ".place__teaser"
-    end
+    find("[data-testid=profile] a", text: "Luminosa").find("text").click
+    assert_place_open "Luminosa", path: map_path(place: "luminosa")
+
+    find(".stretch a", text: "Campista").click
+    assert_place_open "Campista", path: map_path(place: "campista")
+
+    assert_same_page
+    assert_equal 120, page.evaluate_script("Math.round(window.scrollY)")
+  end
+
+  test "voltar no navegador volta à cidade anterior, e avançar vai de novo" do
+    open_map 1366, 768
+    find(".stretch a", text: "Campista").click
+    assert_place_open "Campista"
+    find("[data-testid=profile] a", text: "Luminosa").find("text").click
+    assert_place_open "Luminosa"
+    find(".stretch a", text: "Luminosa").click     # a mesma cidade não entra de novo no histórico
+    assert_place_open "Luminosa"
+
+    page.go_back
+    assert_place_open "Campista", path: map_path(place: "campista")
+    page.go_back
+    assert_place_open "Serra dos Lima", path: map_path
+    page.go_forward
+    assert_place_open "Campista", path: map_path(place: "campista")
+  end
+
+  test "pelo teclado, a cidade do perfil abre e o foco vai para o nome dela" do
+    open_map 1366, 768
+    mark_page
+
+    page.execute_script "document.querySelector('[data-testid=profile] a[href*=luminosa]').focus()"
+    page.driver.browser.action.send_keys(:enter).perform
+
+    assert_place_open "Luminosa"
+    assert_selector ".place h1:focus", text: "Luminosa"
+    assert_same_page
   end
 
   private
-    def place(name) = find("[data-place='#{name}']")
-
-    def open_real_map(width, height)
-      travel_to Date.new(2027, 1, 6).noon
-      sign_in_as users(:viajante)
+    def open_map(width, height, **params)
       resize_viewport width, height
-      visit map_url
+      visit map_url(params)
+      assert_selector ".place h1"
     end
+
+    def assert_place_open(name, path: nil)
+      assert_selector ".place h1", text: name
+      assert_selector "[data-testid=profile] a[aria-current=true]", text: name, count: 1
+      assert_selector ".stretch a[aria-current=true]", text: name, count: 1
+      assert_current_path path if path
+    end
+
+    # Some se a página recarregar.
+    def mark_page = page.execute_script("window.samePage = true")
+    def assert_same_page = assert(page.evaluate_script("window.samePage"), "a página recarregou")
+
+    def rect_of(selector) = page.evaluate_script("document.querySelector('#{selector}').getBoundingClientRect().toJSON()")
 end

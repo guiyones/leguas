@@ -53,6 +53,10 @@ class World
   def total_km = regions.last.end_km
   def starts_on = regions.first.starts_on
 
+  def start = regions.first.start
+  def places = [ start, *landmarks ].compact
+  def place(key) = places.find { it.key == key }
+
   def trip = regions.find(&:trip?)
   def region(key) = regions.find { it.key == key }
   def phase(key) = phases.find { it.key == key }

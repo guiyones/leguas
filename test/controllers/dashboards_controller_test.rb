@@ -288,11 +288,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=next-stop]", text: /Próxima parada\s+Marco A2\s+Faltam 20 km\s+História do marco A2\./
   end
 
-  test "o perfil tem um link para cada cidade no Mapa, e a partida leva ao Mapa sem cidade" do
+  test "o perfil tem um link para cada cidade no Caminho, a começar pela partida" do
     open_dashboard
 
     assert_select "[data-testid=profile] svg" do
-      assert_equal [ [ "Partida Alfa", map_path ], [ "Marco A1", map_path(place: "a1_mark") ], [ "Marco A2", map_path(place: "a2_mark") ], [ "Marco B2", map_path(place: "b2_mark") ] ],
+      assert_equal [ [ "Partida Alfa", map_path(place: "start") ], [ "Marco A1", map_path(place: "a1_mark") ], [ "Marco A2", map_path(place: "a2_mark") ], [ "Marco B2", map_path(place: "b2_mark") ] ],
         css_select("[data-testid=profile] a").map { [ it.text.strip, it["href"] ] }
       assert_select "text", text: "Você está aqui"
       assert_select "text", text: "O treino, até Marco A2"

@@ -1,0 +1,36 @@
+<%= tag.section class: [ "stretch", "stretch--#{stretch.state}", ("stretch--wide" if stretch.trip) ],
+      data: { state: stretch.state }, aria: { labelledby: "stretch-#{stretch_counter}" } do %>
+  <h2 id="stretch-<%= stretch_counter %>"><%= stretch.name %></h2>
+  <% if stretch.period.present? %>
+    <p class="stretch__period"><%= stretch.period %></p>
+  <% end %>
+  <% if stretch.focus.present? %>
+    <p class="stretch__focus"><%= stretch.focus %></p>
+  <% end %>
+
+  <% if stretch.landmarks.any? %>
+    <ul>
+      <% stretch.landmarks.each do |landmark| %>
+        <% chosen = landmark == selected %>
+        <li data-reached="<%= journey.landmark_reached?(landmark) %>">
+          <%= link_to map_path(place: landmark.key), class: "stretch__town", aria: { current: ("true" if chosen) }, data: { turbo_action: ("replace" if chosen) } do %>
+            <strong><%= landmark.name %></strong>
+            <span><%= town_note journey, landmark %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if phase = stretch.rehearsal %>
+    <div class="stretch__rehearsal">
+      <% if week = phase.weeks.find(&:boss?) %>
+        <%= render "shared/week_symbol", number: week.region_number, symbol: week_symbol(journey, week), current: false %>
+      <% end %>
+      <div>
+        <h3><%= [ "Ensaio", ("da semana #{week.region_number}" if week) ].compact.join(" ") %></h3>
+        <p><%= stretch_rehearsal_line journey, phase %></p>
+      </div>
+    </div>
+  <% end %>
+<% end %>

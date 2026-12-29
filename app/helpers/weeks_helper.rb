@@ -36,6 +36,12 @@ module WeeksHelper
   # "seg 3/5"
   def short_day(date) = "#{l(date, format: "%a")} #{day_and_month(date)}"
 
+  # "segunda, 3 de maio"
+  def weekday_and_day(date) = "#{weekday(date)}, #{long_day(date)}"
+
+  # "segunda"
+  def weekday(date) = l(date, format: "%A").delete_suffix("-feira")
+
   def day_and_month(date) = "#{date.day}/#{date.month}"
 
   private

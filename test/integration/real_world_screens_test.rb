@@ -45,19 +45,76 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_equal %w[ landmark phase region title week ], open_all_celebrations
   end
 
-  test "o Mapa conta a história e as dicas de cada cidade do Caminho" do
+  test "o Caminho abre na próxima parada, com a história dela inteira" do
     open_on Date.new(2027, 1, 6), map_url
 
-    assert_select "[data-testid=map] details[name=place]", World.current.landmarks.size + 1
-    assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
-    assert_select "[data-place=Andradas] .place__teaser", text: "Andradas já é Minas Gerais."
-    assert_select "[data-place=Luminosa] dd", text: /Casa da Família/
-    assert_select "[data-place=Paraisópolis] dd", text: /Verissimu's/
-    assert_select "[data-place=Consolação] dd", text: /Noite de sábado/
-    assert_select "[data-testid=map] dl", 7
-    assert_select "[data-place=Consolação] .place__notes", text: "chegada na semana 17, largada em 2/5"
-    assert_select "[data-place=Paraisópolis] .place__notes", text: "dom 2/5, 21 km"
-    assert_select "[data-place=Luminosa] .place__notes", text: "seg 3/5, 24 km"
+    assert_select ".place h1", text: "Andradas"
+    assert_select ".place", text: /km 30 no mapa\s+Andradas\s+Próxima parada\. Faltam 96,9 km\.\s+Andradas já é Minas Gerais\..*decolam parapentes\./m
+    assert_select ".place section", 0
+    assert_select "[data-testid=profile] a", 17
+    assert_equal World.current.landmarks.map { map_path(place: it.key) }, css_select(".stretch li a").map { it["href"] }
+  end
+
+  test "o Caminho em Luminosa conta onde dormir, com a indicada primeiro, o apoio e o relevo" do
+    open_on Date.new(2027, 1, 6), map_url(place: "luminosa")
+
+    assert_select ".place", text: /Segunda, 3 de maio, 24 km\s+Luminosa\s+Distrito de Brazópolis/
+    assert_equal [ "Onde dormir", "Apoio no trecho", "Relevo do dia" ], css_select(".place section h2").map(&:text)
+    assert_select ".place section:first-of-type p:first-of-type", text: /\AA indicada: Pousada Panorâmica/
+    assert_select ".place section:first-of-type p:last-of-type", text: /\AOutras opções: Casa da Família/
+    assert_select ".place section", text: /Dona Garapa/
+    assert_select ".place section", text: /659 m de subida/
+  end
+
+  test "o Caminho em Barra conta só a história, em Consolação também onde dormir, e na partida a dela" do
+    open_on Date.new(2027, 1, 6), map_url(place: "barra")
+    assert_select ".place", text: /km 52 no mapa\s+Barra\s+Do alto da serra/
+    assert_select ".place section", 0
+
+    get map_url(place: "consolacao")
+    assert_equal [ "Onde dormir" ], css_select(".place section h2").map(&:text)
+    assert_select ".place section p", text: /\ANoite de sábado/
+
+    get map_url(place: "start")
+    assert_select ".place", text: /A partida\s+Águas da Prata\s+Em 1876.*inaugurado aqui, em 2003/m
+    assert_select ".place section", 0
+  end
+
+  test "o Caminho mostra os quatro trechos do treino e os seis dias da viagem" do
+    walk_on @user, 97, on: Date.new(2027, 1, 23)
+    open_on Date.new(2027, 2, 10), map_url
+
+    assert_equal [ "Até Andradas", "Até Ouro Fino", "Até Tocos do Moji", "Até Consolação", "A viagem, até Aparecida" ], css_select(".stretch h2").map(&:text)
+    assert_equal %w[ walked current ahead ahead trip ], css_select(".stretch").map { it["data-state"] }
+    assert_equal [ "Semanas 1 a 4", "Semanas 5 a 8, você está aqui", "Semanas 9 a 12", "Semanas 13 a 17", "De 2 a 7 de maio, 127 km a pé" ],
+      css_select(".stretch__period").map { it.text.strip }
+    assert_select ".stretch", text: /Descidas e os primeiros dias seguidos/
+    assert_select ".stretch li", text: /Andradas\s+carimbada/
+    assert_select ".stretch li", text: /Consolação\s+km 161/
+    assert_equal [ "Paraisópolis dom 2/5, 21 km", "Luminosa seg 3/5, 24 km", "Campista ter 4/5, 20 km",
+      "Campos do Jordão qua 5/5, 14 km", "Pedrinhas qui 6/5, 28 km", "Aparecida sex 7/5, 20 km" ], css_select(".stretch[data-state=trip] li").map { it.text.squish }
+    assert_equal [ "Ensaio da semana 3 12 km numa caminhada. Cumprido em 23/1.", "Ensaio da semana 7 16 km numa caminhada, a partir de 15/2.",
+      "Ensaio da semana 11 21 km numa caminhada, a partir de 15/3.", "Ensaio da semana 15 28 km numa caminhada, a partir de 12/4." ],
+      css_select(".stretch__rehearsal div").map { it.text.squish }
+  end
+
+  test "com a rota inteira andada o Caminho abre em Aparecida" do
+    travel_whole_world @user
+    open_on Date.current, map_url
+
+    assert_select ".place h1", text: "Aparecida"
+    assert_select ".stretch li[data-reached=true]", 16
+  end
+
+  test "na viagem o Caminho não pede ensaio que faltou nem carimba a cidade pulada" do
+    walk_on @user, 21, on: Date.new(2027, 5, 2)
+    walk_on @user, 24, on: Date.new(2027, 5, 3)
+    open_on Date.new(2027, 5, 4), map_url
+
+    assert_select ".place", text: /Terça, 4 de maio, 20 km\s+Campista\s+Próxima parada\. Faltam 20 km\./
+    assert_equal [ "Paraisópolis carimbada", "Luminosa carimbada" ], css_select(".stretch li[data-reached=true]").map { it.text.squish }
+    assert_equal [ *[ 12, 16, 21 ].map { "#{it} km numa caminhada. Cumprido em 2/5." }, "28 km numa caminhada." ],
+      css_select(".stretch__rehearsal p").map { it.text.strip }
   end
 
   test "a Semana conta para a largada em Consolação e mostra a viagem de seis dias" do
@@ -131,18 +188,25 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=next-stop]", text: /Próxima parada\s+Paraisópolis\s+A viagem começa em 2\/5/
     assert_select "[data-testid=next-stop]", text: /Falta/, count: 0
 
+    get map_url
+    assert_select ".place", text: /Domingo, 2 de maio, 21 km\s+Paraisópolis\s+Próxima parada\. A viagem começa em 2\/5\./
+    assert_select ".place", text: /Falta/, count: 0
+
     open_on Date.new(2027, 5, 2), root_url
     assert_select "[data-testid=next-stop]", text: /Paraisópolis\s+Faltam 21 km/
     assert_select "[data-testid=next-stop]", text: /A viagem começa/, count: 0
   end
 
-  test "a Semana não usa palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
+  test "a Semana e o Caminho não usam palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
     [ Date.new(2027, 1, 6), Date.new(2027, 2, 15), Date.new(2027, 5, 4) ].each do |date|
-      open_on date, root_url
+      [ root_url, map_url, map_url(place: "luminosa") ].each do |url|
+        open_on date, url
 
-      assert_response :success
-      words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
-      assert_no_match(/\bchefe|\bfase|viajante|missão|\bXP\b|nível/i, words, date)
+        assert_response :success
+        css_select("a[href='#{phase_path}']").each(&:remove)   # o link da Fase sai junto com ela
+        words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
+        assert_no_match(/\bchefe|\bfase|viajante|missão|região|\bXP\b|nível/i, words, "#{url} em #{date}")
+      end
     end
   end
 

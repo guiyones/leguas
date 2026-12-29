@@ -57,7 +57,7 @@ module DashboardsHelper
     date = suggested_date(week, challenge, progress)
 
     if date && week.covers?(date) && !date.past?
-      "#{l(date, format: "%A").delete_suffix("-feira")}, #{day_and_month(date)}"
+      "#{weekday(date)}, #{day_and_month(date)}"
     else
       "por fazer"
     end
@@ -81,6 +81,17 @@ module DashboardsHelper
       "Os dias da semana #{week.region_number}"
     else
       "Os dias desta semana"
+    end
+  end
+
+  # "Faltam 11,9 km", "A viagem começa em 2/5" quando o treino acabou antes dela, ou nada no fim da rota.
+  def next_stop_line(journey)
+    region = journey.next_stop.phase.region
+
+    if region != journey.current_region
+      "A viagem começa em #{day_and_month(region.starts_on)}"
+    elsif journey.km_to_next
+      km_left(journey.km_to_next)
     end
   end
 

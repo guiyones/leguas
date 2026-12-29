@@ -1,31 +1,24 @@
-<% open = place.key.present? && place.key == opened %>
-<%= tag.li class: [ "place", ("place--trip" if place.region.trip?), ("place--goal" if place.goal), ("place--reached" if place.reached), ("place--here" if place.here) ],
-      data: { place: place.name, reached: place.reached, controller: ("reveal" if open) }, aria: { current: ("location" if place.here) } do %>
-  <% if place.story.present? %>
-    <%= tag.details name: "place", open: open do %>
-      <summary class="place__line">
-        <%= render "maps/place_line", place: place %>
-        <% if place.next_stop %>
-          <span class="place__teaser"><%= first_sentence place.story %></span>
-        <% end %>
-      </summary>
-      <div class="place__details">
+<div class="place" data-testid="place">
+  <div class="place__columns">
+    <div>
+      <p class="place__when"><%= place_when journey, place %></p>
+      <%# Trocada a cidade, o foco vai para o nome dela: o link clicado saiu com o frame antigo. %>
+      <%= tag.h1 place.name, tabindex: -1, autofocus: turbo_frame_request? %>
+      <% if situation = place_situation(journey, place) %>
+        <p class="place__situation"><%= situation %></p>
+      <% end %>
+      <% if place.story.present? %>
         <p class="place__story"><%= place.story %></p>
-        <% if place.recommended.present? || place.tips.any? %>
-          <dl>
-            <% if place.recommended.present? %>
-              <dt class="place__recommended">Indicação de quem fez o caminho</dt>
-              <dd><%= place.recommended %></dd>
-            <% end %>
-            <% place.tips.each do |label, tip| %>
-              <dt><%= label %></dt>
-              <dd><%= tip %></dd>
-            <% end %>
-          </dl>
+      <% end %>
+    </div>
+
+    <% place_tips(place).each do |title, lines| %>
+      <section>
+        <h2><%= title %></h2>
+        <% lines.each do |line| %>
+          <p><%= line %></p>
         <% end %>
-      </div>
+      </section>
     <% end %>
-  <% else %>
-    <div class="place__line"><%= render "maps/place_line", place: place %></div>
-  <% end %>
-<% end %>
+  </div>
+</div>

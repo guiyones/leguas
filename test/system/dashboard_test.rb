@@ -43,13 +43,13 @@ class DashboardTest < ApplicationSystemTestCase
     assert_equal rect_of("week")["left"], rect_of("next-stop")["left"]
   end
 
-  test "clicar numa cidade do perfil abre a história dela no Mapa, já na tela" do
+  test "clicar numa cidade do perfil abre a tela Caminho nela" do
     resize_viewport 1366, 768
     visit root_url
 
     find("[data-testid=profile] a[href*=luminosa] text").click
 
-    assert_luminosa_in_view
+    assert_luminosa_open
   end
 
   test "as cidades do perfil também abrem pelo teclado" do
@@ -61,7 +61,7 @@ class DashboardTest < ApplicationSystemTestCase
     assert_equal "Luminosa", page.evaluate_script("document.activeElement.textContent.trim()")
     page.driver.browser.action.send_keys(:enter).perform
 
-    assert_luminosa_in_view
+    assert_luminosa_open
   end
 
   private
@@ -69,17 +69,10 @@ class DashboardTest < ApplicationSystemTestCase
       page.evaluate_script("document.querySelector('[data-testid=#{block}]').getBoundingClientRect().toJSON()")
     end
 
-    def assert_luminosa_in_view
+    def assert_luminosa_open
       assert_current_path map_path(place: "luminosa")
-      within("[data-place=Luminosa]") { assert_selector ".place__story", text: "banana" }
-      assert_equal 1, all("[data-testid=map] details[open]").size
-      assert_selector "[data-place=Luminosa] summary:focus"
-      assert page.evaluate_script(<<~JS), "a Luminosa ficou fora da tela"
-        (() => {
-          const { top, bottom } = document.querySelector("[data-place=Luminosa] summary").getBoundingClientRect()
-          return top >= 0 && bottom <= window.innerHeight
-        })()
-      JS
+      assert_selector ".place h1", text: "Luminosa"
+      assert_equal 0, page.evaluate_script("window.scrollY")
     end
 
     def names_outside_the_band

@@ -10,7 +10,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
     "/phase" => "Caminho", "/trophies" => "Credencial", "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
     "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
   }.freeze
-  LEGACY = %w[ /map /phase /journal /trophies /walks /menu /profile/edit ].freeze
+  LEGACY = %w[ /phase /journal /trophies /walks /menu /profile/edit ].freeze
 
   setup do
     travel_to Date.new(2027, 1, 6).noon
@@ -23,7 +23,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
 
       assert_topbar
       current = EXACT.key?(path) ? "page" : "true"
-      assert_equal [ [ section, current ] ], css_select("a[aria-current]").map { [ it.text, it["aria-current"] ] }
+      assert_equal [ [ section, current ] ], css_select(".topbar a[aria-current]").map { [ it.text, it["aria-current"] ] }
       assert_select "title", /\A.+ · Rumo\z/
       assert_no_match(/léguas/i, css_select("title, header.topbar, h1").text)
       assert_select "body.legacy", LEGACY.include?(path) ? 1 : 0

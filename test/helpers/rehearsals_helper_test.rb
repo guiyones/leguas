@@ -105,6 +105,14 @@ class RehearsalsHelperTest < ActionView::TestCase
     assert_equal :rehearsal_only, symbol_of(15)
   end
 
+  test "na viagem a linha do ensaio que faltou só diz o que ele era" do
+    travel_to Date.new(2027, 5, 2).noon
+    assert_equal "12 km numa caminhada.", line_of("ate_andradas")
+
+    walk_on @user, 28, on: Date.new(2027, 5, 2)
+    assert_equal "Cumprido em 2/5.", line_of("ate_andradas")
+  end
+
   private
     def journey = User::Journey.new(@user.reload, world: World.current)
     def symbol_of(number) = week_symbol(journey, World.current.weeks[number - 1])

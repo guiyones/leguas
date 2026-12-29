@@ -2,10 +2,8 @@
   <section class="signpost" data-testid="next-stop" aria-labelledby="next-stop-name">
     <p><%= journey.finished? ? "Você chegou" : "Próxima parada" %></p>
     <h2 id="next-stop-name"><%= stop.name %></h2>
-    <% if stop.phase.region != journey.current_region %>
-      <p class="signpost__km">A viagem começa em <%= day_and_month stop.phase.region.starts_on %></p>
-    <% elsif journey.km_to_next %>
-      <p class="signpost__km"><%= km_left journey.km_to_next %></p>
+    <% if line = next_stop_line(journey) %>
+      <p class="signpost__km"><%= line %></p>
     <% end %>
     <% if stop.story.present? %>
       <p><%= first_sentence stop.story %></p>

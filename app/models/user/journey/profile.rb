@@ -74,12 +74,7 @@ class User::Journey::Profile
   end
 
   # A partida, quando o mundo a nomeia, e as cidades.
-  def stops
-    first = @world.regions.first
-    start = stop(first.start_name, nil, 0) if first.start_name
-
-    [ start, *@world.landmarks.map { stop(it.name, it, it.world_km) } ].compact
-  end
+  def stops = @world.places.map { stop(it) }
 
   # Em cima da seta, um pouco mais alto quando o morro ao lado pede. Se não couber ali, vai
   # para o lado mais baixo do morro; acima de todos eles, para a esquerda, longe do botão do topo.
@@ -111,9 +106,9 @@ class User::Journey::Profile
       end
     end
 
-    def stop(name, landmark, km)
-      x, y = point_at(km)
-      Stop.new(name: name, landmark: landmark, x: x, y: y, passed: landmark.nil? || @journey.landmark_reached?(landmark))
+    def stop(landmark)
+      x, y = point_at(landmark.world_km)
+      Stop.new(name: landmark.name, landmark: landmark, x: x, y: y, passed: @journey.landmark_reached?(landmark))
     end
 
     def line(from_km, to_km) = path(points_between(from_km, to_km))

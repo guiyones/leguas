@@ -19,6 +19,12 @@ class World::Region
 
   def end_km = phases.last.end_km
   def km = end_km - start_km
+
+  # A cidade de onde se parte, quando a região a nomeia: fica no km 0 e não é um marco.
+  def start
+    @start ||= start_name && World::Landmark.new({ "key" => "start", "name" => start_name, "story" => start_story, "at_km" => 0 }, phase: phases.first)
+  end
+
   def next = @world.regions[number]
   def weeks = phases.flat_map(&:weeks)
   def landmarks = phases.flat_map(&:landmarks)

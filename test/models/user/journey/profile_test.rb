@@ -79,7 +79,7 @@ class User::Journey::ProfileTest < ActiveSupport::TestCase
     stops = walked_profile.stops
 
     assert_equal 17, stops.size
-    assert_equal [ "Águas da Prata", nil ], [ stops.first.name, stops.first.landmark ]
+    assert_equal [ "Águas da Prata", "start" ], [ stops.first.name, stops.first.landmark.key ]
     assert_equal [ "Águas da Prata", "Andradas" ], stops.select(&:passed).map(&:name)
   end
 
