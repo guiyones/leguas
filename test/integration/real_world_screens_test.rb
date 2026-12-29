@@ -115,6 +115,16 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "o carimbo da Barra e o da Serra dos Lima levam o artigo, na lista e para quem ouve a tela" do
+    walk_on @user, 180, on: Date.new(2027, 2, 6)
+    open_on Date.new(2027, 2, 8), walks_url
+    assert_equal [ "Carimbo da Serra dos Lima", "Carimbo da Barra" ], css_select(".walk__stamp").map(&:text).grep(/Lima|Barra/)
+
+    get credential_url
+    assert_select ".stamp[aria-label^='Carimbo da Serra dos Lima, em ']", 1
+    assert_select ".stamp[aria-label^='Carimbo da Barra, em ']", 1
+  end
+
   test "o fim de semana da semana 7 dá uma festa só, com o ensaio, a semana e a cidade" do
     walk_on @user, 120, on: Date.new(2027, 2, 14)
     3.times { walk_on @user, 4, on: Date.new(2027, 2, 16) + it, minutes: 48 }

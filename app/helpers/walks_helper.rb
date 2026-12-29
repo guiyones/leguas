@@ -14,7 +14,7 @@ module WalksHelper
 
     case achievement.kind
     when "phase" then tag.strong(subject.boss.name, class: "walk__rehearsal")
-    when "landmark" then tag.strong("Carimbo de #{subject.name}", class: "walk__stamp")
+    when "landmark" then tag.strong("Carimbo #{subject.of_name}", class: "walk__stamp")
     end
   end
 
