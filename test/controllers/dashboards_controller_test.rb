@@ -256,6 +256,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
   test "ensaio que ainda vem: a semana e o dia dele" do
     open_dashboard
 
+    assert_select "section[aria-labelledby=rehearsals-title] h2#rehearsals-title.sr-only", text: "Ensaios"
     assert_select "[data-testid=rehearsals] li", 1
     assert_select "[data-testid=rehearsals] li", text: /Próximo ensaio\s+Semana 3, a partir de 21\/1: 12 km numa caminhada\./
   end
@@ -274,7 +275,7 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
     open_dashboard
 
-    assert_select "[data-testid=rehearsals]", 0
+    assert_select "[data-testid=rehearsals], #rehearsals-title", 0
     assert_select "aside > *", 1   # a placa, sem caixa vazia embaixo
     assert_select "[data-week='3'][data-symbol=rehearsal]", text: /semana de ensaio/
   end
