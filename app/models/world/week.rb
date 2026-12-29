@@ -29,7 +29,6 @@ class World::Week
 
   def light? = @light
   def boss? = phase.boss&.week == region_number
-  def stairs? = stairs.present? && stairs != "não"
 
   private
     def parse_weekday(value, region_number)

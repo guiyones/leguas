@@ -7,10 +7,10 @@ class TopbarTest < ActionDispatch::IntegrationTest
   # Cada tela, o item do menu que ela marca, e se ela ainda usa a paleta antiga.
   EXACT = { "/" => "Semana", "/map" => "Caminho", "/journal" => "Credencial", "/walks" => "Caminhadas" }.freeze
   GROUPED = {
-    "/phase" => "Caminho", "/trophies" => "Credencial", "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
+    "/trophies" => "Credencial", "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
     "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
   }.freeze
-  LEGACY = %w[ /phase /journal /trophies /walks /menu /profile/edit ].freeze
+  LEGACY = %w[ /journal /trophies /walks /menu /profile/edit ].freeze
 
   setup do
     travel_to Date.new(2027, 1, 6).noon
@@ -136,8 +136,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
   end
 
   test "as telas fora do menu continuam alcançáveis" do
-    { map_path => { "Fase" => phase_path },
-      journal_path => { "Troféus" => trophies_path },
+    { journal_path => { "Troféus" => trophies_path },
       walks_path => { "Menu" => menu_path, "Perfil" => edit_profile_path,
         "Registrar caminhada" => new_walk_path, "Registrar escada" => new_stair_session_path } }.each do |screen, links|
       open_signed_in screen

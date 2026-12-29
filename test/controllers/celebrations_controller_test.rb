@@ -7,42 +7,32 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     @user = users(:viajante)
   end
 
-  test "sem pendência volta pro início" do
+  test "sem pendência volta à Semana" do
     travel_to Date.new(2030, 1, 10).noon
 
     get celebration_url
 
-    assert_redirected_to phase_url
+    assert_redirected_to root_url
   end
 
-  test "comemoração aberta pelo painel volta ao painel, e a aberta pela Fase volta à Fase" do
+  test "comemoração aberta pela Semana volta à Semana" do
     get root_url
     assert_redirected_to celebration_url
     celebrate_all @user
     get celebration_url
     assert_redirected_to root_url
-
-    @user.celebrations.destroy_all
-    get phase_url
-    assert_redirected_to celebration_url
-    celebrate_all @user
-    get celebration_url
-    assert_redirected_to phase_url
   end
 
-  test "depois de salvar uma caminhada a comemoração leva à Fase, mesmo com um painel aberto antes" do
-    get root_url
-    assert_redirected_to celebration_url
-
+  test "depois de salvar uma caminhada a comemoração leva à Semana" do
     post walks_url, params: { walk: { km: "2", walked_on: Date.current.iso8601 } }
     assert_redirected_to celebration_url
     celebrate_all @user
 
     get celebration_url
-    assert_redirected_to phase_url
+    assert_redirected_to root_url
   end
 
-  test "sequência: carimbo e depois início" do
+  test "sequência: carimbo e depois a Semana" do
     walk_on @user, 1, 4
     celebrate_all @user
     post walks_url, params: { walk: { km: "4", walked_on: Date.current.iso8601 } }   # 8 km: o 4 do mapa
@@ -56,7 +46,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to celebration_url
 
     get celebration_url
-    assert_redirected_to phase_url
+    assert_redirected_to root_url
   end
 
   test "fase vencida mostra a insígnia" do
@@ -92,7 +82,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Continuar", count: 0
     post celebration_url, params: { key: "boss:a2" }
     get celebration_url
-    assert_redirected_to phase_url
+    assert_redirected_to root_url
   end
 
   test "região completa apresenta a próxima" do

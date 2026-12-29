@@ -18,13 +18,13 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @fake.calls
   end
 
-  test "busca nova com caminhada manda visitar a fase com aviso de XP" do
+  test "busca nova com caminhada manda visitar a tela de onde veio, com aviso de XP" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
-    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => phase_url }
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
-    assert_equal phase_url, response.parsed_body["visit"]
+    assert_equal walks_url, response.parsed_body["visit"]
     assert_match(/\A\+/, flash[:notice])
   end
 
@@ -42,7 +42,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     walk_on @user, 1, 5
     @fake.activities_list = [ activity(id: 1, km: 3) ]   # 8 km, 4 no mapa: Marco A1
 
-    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => phase_url }
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
     assert_equal celebration_path, response.parsed_body["visit"]
     assert_match(/\A\+/, flash[:notice])
@@ -53,7 +53,7 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     @user.walks.create!(km: 3, walked_on: Date.current)
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
-    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => phase_url }
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
     assert_equal({ "visit" => nil }, response.parsed_body)
     assert_equal "Caminhada ligada ao Strava.", flash[:notice]
@@ -179,10 +179,10 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=strava-sync]", count: 0
   end
 
-  test "Fase e Menu não buscam: quem busca é a Semana" do
+  test "o Caminho e o Menu não buscam: quem busca é a Semana" do
     connect
 
-    [ phase_url, menu_url ].each do |url|
+    [ map_url, menu_url ].each do |url|
       get url
       assert_response :success
       assert_select "[data-controller=strava-sync]", count: 0

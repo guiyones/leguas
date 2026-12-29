@@ -101,16 +101,6 @@ class User::Journey
     (position_km - current_phase.start_km).clamp(0, current_phase.km)
   end
 
-  def phase_progress
-    km_in_phase / current_phase.km
-  end
-
-  # The last landmark up to the position on the map. Who changed regions is at the beginning
-  # of the new one, even without having reached the landmarks skipped.
-  def current_landmark
-    world.landmarks.reverse.find { it.world_km <= position_km }
-  end
-
   def next_milestone
     world.landmarks.find { it.world_km > position_km }&.milestone
   end
@@ -134,32 +124,6 @@ class User::Journey
   def region_completed?(region) = walked_to?(region.end_km, region)
 
   def region_begun_on(region) = dates_in(region).first
-
-  def region_status(region)
-    if region_completed?(region)
-      :completed
-    elsif region == current_region
-      :current
-    elsif region.number < current_region.number
-      :passed
-    else
-      :locked
-    end
-  end
-
-  def phase_status(phase)
-    if phase_completed?(phase)
-      :completed
-    elsif boss_status(phase) == :waiting
-      :boss
-    elsif phase == current_phase
-      :current
-    elsif phase.start_km < current_phase.start_km
-      :passed
-    else
-      :upcoming
-    end
-  end
 
   def landmark_reached?(landmark)
     walked_to?(landmark.world_km, landmark.phase.region)

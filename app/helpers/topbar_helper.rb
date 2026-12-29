@@ -2,7 +2,7 @@ module TopbarHelper
   # As telas de cada item do menu, pelo controller que as mostra.
   TOPBAR_SECTIONS = {
     root_path: [ "Semana", %w[ dashboards ] ],
-    map_path: [ "Caminho", %w[ maps phases ] ],
+    map_path: [ "Caminho", %w[ maps ] ],
     journal_path: [ "Credencial", %w[ journals trophies ] ],
     walks_path: [ "Caminhadas", %w[ walks stair_sessions routes menus profiles ] ]
   }.freeze

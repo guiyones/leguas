@@ -1,5 +1,5 @@
 # A comemoração pendente vem antes da página, e no fim delas a pessoa volta para back_to.
-# Sem back_to, volta para a Fase.
+# Sem back_to, volta para a Semana.
 module CelebrationRedirect
   extend ActiveSupport::Concern
 
@@ -28,6 +28,6 @@ module CelebrationRedirect
     end
 
     def post_celebrating_path
-      session.delete(:return_to_after_celebrating) || phase_path
+      session.delete(:return_to_after_celebrating) || root_path
     end
 end

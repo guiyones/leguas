@@ -25,8 +25,6 @@ class World::Boss
     end
   end
 
-  def climb? = kind.start_with?("climb")
-
   def appears_on = phase.region.week_starts_on(week || 1)
 
   # Quem chama é a fase, depois de montar as semanas dela.

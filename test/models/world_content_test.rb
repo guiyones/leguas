@@ -163,8 +163,8 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "nenhum desafio nem chefe de escada" do
     assert_empty @training.weeks.flat_map(&:challenges).map(&:kind) - %i[ long_walk next_day_walk walks ]
-    assert @training.weeks.none?(&:stairs?)
-    assert @training.phases.map(&:boss).none?(&:climb?)
+    assert_empty @training.weeks.filter_map(&:stairs)
+    assert_empty @training.phases.map { it.boss.kind } & %w[ climb climb_with_load ]
   end
 
   test "toda fase tem insígnia nomeada e foco, toda região tem troféu nomeado" do

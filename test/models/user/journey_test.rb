@@ -23,8 +23,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 1, journey.current_week.region_number
     assert_equal "a2", journey.current_phase.key
     assert_equal "alpha", journey.current_region.key
-    assert_equal :current, journey.region_status(@alpha)
-    assert_equal :locked, journey.region_status(@beta)
     assert_not journey.started?
   end
 
@@ -45,7 +43,7 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert journey.started?
     assert_equal 0, journey.position_km
-    assert_equal 0, journey.phase_progress
+    assert_equal 0, journey.km_in_phase
     assert_equal "landmark:a1_mark", journey.next_milestone.key
     assert_equal 8, journey.km_to_next               # 4 km no mapa, 8 de verdade
     assert_equal :hidden, journey.boss_status(phase("a2"))
@@ -116,20 +114,13 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal "landmark:b2_mark", journey.next_milestone.key
   end
 
-  test "marco atual: nenhum antes do primeiro, depois o último alcançado" do
+  test "marco alcançado no km exato dele, e não antes" do
     on "2030-01-10"
     walk "2030-01-08", 7.9
-    assert_nil journey.current_landmark
+    assert_not journey.landmark_reached?(@world.landmark("a1_mark"))
 
     walk "2030-01-09", 0.1                           # km 4 no mapa: Marco A1
-    assert_equal @world.landmark("a1_mark"), journey.current_landmark
-  end
-
-  test "na virada para a viagem o marco atual é o último do treino, mesmo sem alcançar os pulados" do
-    on "2030-02-04"
-
-    assert_equal @world.landmark("a2_mark"), journey.current_landmark
-    assert_not journey.landmark_reached?(@world.landmark("a2_mark"))
+    assert journey.landmark_reached?(@world.landmark("a1_mark"))
   end
 
   test "fase sem chefe é vencida pelo km no mapa" do
@@ -148,13 +139,11 @@ class User::JourneyTest < ActiveSupport::TestCase
     on "2030-01-20"
     assert_nil journey.boss_appeared_on(phase("a2"))
     assert_equal :hidden, journey.boss_status(phase("a2"))
-    assert_equal :current, journey.phase_status(phase("a2"))
     assert_not_includes journey.achievement_keys, "boss:a2"
 
     on "2030-01-21"
     assert_equal Date.new(2030, 1, 21), journey.boss_appeared_on(phase("a2"))
     assert_equal :waiting, journey.boss_status(phase("a2"))
-    assert_equal :boss, journey.phase_status(phase("a2"))
     assert_includes journey.achievement_keys, "boss:a2"
     assert_not_includes journey.achievement_keys, "phase:a2"
   end
@@ -168,7 +157,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal :waiting, journey.boss_status(phase("b1"))
     assert_equal :defeated, journey.boss_status(phase("b2"))
     assert_equal 40, journey.position_km
-    assert_equal :boss, journey.phase_status(phase("a2"))
   end
 
   test "o mesmo dia pode derrubar mais de um chefe" do
@@ -256,7 +244,7 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 5, journey.km_in_phase
     assert_equal [ "landmark:p2_end", 15 ], [ journey.next_milestone.key, journey.km_to_next ]
     assert_equal "p2_end", journey.next_stop.key
-    assert_equal %i[ completed current upcoming ], @world.phases.map { journey.phase_status(it) }
+    assert_equal %w[ p1 ], @world.phases.select { journey.phase_completed?(it) }.map(&:key)
     assert_equal %w[ landmark:p1_end phase:p1 ], journey.reached_milestones.map(&:key)
 
     walk "2030-01-09", 40
@@ -413,29 +401,11 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal 50 + Mission::XP, journey.xp
   end
 
-  test "status de região e fase: o que já passou nunca parece trancado" do
-    on "2030-02-06"
-
-    assert_equal :passed, journey.region_status(@alpha)
-    assert_equal :current, journey.region_status(@beta)
-    assert_equal :passed, journey.phase_status(phase("a1"))
-    assert_equal :boss, journey.phase_status(phase("a2"))
-    assert_equal :boss, journey.phase_status(phase("b1"))
-  end
-
-  test "fase futura fica por vir até a data dela" do
-    on "2030-01-10"
-
-    assert_equal :passed, journey.phase_status(phase("a1"))
-    assert_equal :current, journey.phase_status(phase("a2"))
-    assert_equal %i[ upcoming upcoming ], @beta.phases.map { journey.phase_status(it) }
-  end
-
   test "o viajante está na fase atual mesmo com ela concluída, até o fim do mundo" do
     on "2030-01-23"
     walk "2030-01-22", 12
 
-    assert_equal :completed, journey.phase_status(phase("a2"))
+    assert journey.phase_completed?(phase("a2"))
     assert journey.traveler_in?(phase("a2"))
     assert_not journey.traveler_in?(phase("a1"))
   end
@@ -445,7 +415,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     walk "2030-01-08", 60
 
     assert journey.region_completed?(@alpha)
-    assert_equal :completed, journey.region_status(@alpha)
     assert_equal :waiting, journey.boss_status(phase("a2"))
     assert_includes journey.achievement_keys, "region:alpha"
     assert_not_includes journey.achievement_keys, "phase:a2"
@@ -458,7 +427,6 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert @alpha.phases.all? { journey.phase_completed?(it) }
     assert_not journey.region_completed?(@alpha)
-    assert_equal :current, journey.region_status(@alpha)
     assert_not_includes journey.achievement_keys, "region:alpha"
   end
 
@@ -480,13 +448,13 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert journey.finished?
     assert_equal "b2", journey.current_phase.key
-    assert_equal 1, journey.phase_progress
+    assert_equal phase("b2").km, journey.km_in_phase
     assert_equal 100, journey.position_km
     assert_equal 60 + 12 + 70 + 10, journey.total_km
     assert_nil journey.next_milestone
     assert_nil journey.km_to_next
-    assert_equal [ :completed ], @world.phases.map { journey.phase_status(it) }.uniq
-    assert_equal [ :completed ], @world.regions.map { journey.region_status(it) }.uniq
+    assert @world.phases.all? { journey.phase_completed?(it) }
+    assert @world.regions.all? { journey.region_completed?(it) }
     assert_equal [ :defeated ], @world.phases.map { journey.boss_status(it) }.uniq
     assert_not journey.traveler_in?(phase("b2"))
     assert_equal @world.milestones, journey.reached_milestones

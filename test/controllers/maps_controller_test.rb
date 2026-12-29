@@ -100,8 +100,6 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-testid=place]", 1
       assert_select ".stretch a[aria-current=true]", { text: /Marco A2/, count: 1 }
     end
-    assert_select "turbo-frame a", text: "Fase", count: 0
-    assert_select "main a[href=?]", phase_path, text: "Fase"
   end
 
   test "o nome da cidade só recebe o foco quando ela é trocada na própria tela" do
@@ -187,10 +185,14 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=place], .stretch ul", 0
   end
 
-  test "o mapa é o Caminho do topo" do
-    get phase_url
+  test "o endereço antigo da Fase leva ao Caminho, e sem login pede para entrar" do
+    get "/phase"
+    assert_redirected_to map_url
 
-    assert_select "nav a[href=?]", map_path, text: "Caminho"
+    delete session_url
+    get "/phase"
+    follow_redirect!
+    assert_redirected_to new_session_url
   end
 
   private

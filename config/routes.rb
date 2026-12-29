@@ -20,7 +20,6 @@ Rails.application.routes.draw do
   resource :journal, only: :show
   resource :map, only: :show
   resource :menu, only: :show
-  resource :phase, only: :show
   resource :trophies, only: :show
 
   namespace :strava do
@@ -28,6 +27,9 @@ Rails.application.routes.draw do
     resource :authorization, only: :show
     resource :sync, only: :create
   end
+
+  # A tela Fase saiu: quem guardou o endereço dela cai no Caminho, que pede o login. Sem helper.
+  get "phase", to: redirect("/map"), as: nil
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

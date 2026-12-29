@@ -10,7 +10,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     get menu_url
 
     assert_response :success
-    assert_select "a[href=?]", phase_path, text: "Começar jornada"
+    assert_select "main a[href=?]", root_path, text: "Começar jornada"
     assert_select "a[href=?]", routes_path, text: "Rotas"
     assert_select "a[href=?]", walks_path, text: "Histórico"
     assert_select "nav a", text: "Perfil", count: 0
@@ -22,7 +22,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
 
     get menu_url
 
-    assert_select "a[href=?]", phase_path, text: "Continuar jornada"
+    assert_select "main a[href=?]", root_path, text: "Continuar jornada"
   end
 
   test "o que foi registrado antes do começo do jogo não é jornada" do
@@ -32,7 +32,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     get menu_url
 
     assert_response :success
-    assert_select "a[href=?]", phase_path, text: "Começar jornada"
+    assert_select "main a[href=?]", root_path, text: "Começar jornada"
   end
 
   test "o cartão do jogador abre o perfil" do

@@ -18,7 +18,7 @@
     <%= render "layouts/topbar", user: (Current.user if Current.user&.traveler?) %>
     <%= yield :profile %>
 
-    <main class="mx-auto w-full flex-1 <%= { true => "max-w-md lg:max-w-6xl", full: "max-w-md lg:max-w-none lg:px-8", week: "max-w-[83.125rem] lg:px-5 lg:pt-5", bleed: "gap-0! p-0!" }.fetch(@wide, "max-w-md") %> px-4 pt-4 pb-6 flex flex-col gap-4">
+    <main class="mx-auto w-full flex-1 <%= { week: "max-w-[83.125rem] lg:px-5 lg:pt-5", bleed: "gap-0! p-0!" }.fetch(@wide, "max-w-md") %> px-4 pt-4 pb-6 flex flex-col gap-4">
       <% flash.each do |type, message| %>
         <% next if type == "otp_code" %>
         <p class="panel flash flash--<%= type %>" role="status"><%= message %></p>

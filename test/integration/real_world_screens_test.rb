@@ -4,7 +4,7 @@ require "test_helper"
 # treino, na viagem e depois dela.
 class RealWorldScreensTest < ActionDispatch::IntegrationTest
   DATES = [ "2026-12-28", "2027-01-20", "2027-05-01", "2027-05-02", "2027-05-05", "2027-06-01" ].freeze
-  SCREENS = %i[ dashboard phase map journal trophies menu walks ].freeze
+  SCREENS = %i[ dashboard map journal trophies menu walks ].freeze
 
   setup { @user = users(:viajante) }
 
@@ -203,7 +203,6 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
         open_on date, url
 
         assert_response :success
-        css_select("a[href='#{phase_path}']").each(&:remove)   # o link da Fase sai junto com ela
         words = [ css_select("body").text, *css_select("[aria-label]").map { it["aria-label"] }, *css_select("[title]").map { it["title"] } ].join(" ")
         assert_no_match(/\bchefe|\bfase|viajante|missão|região|\bXP\b|nível/i, words, "#{url} em #{date}")
       end
@@ -226,19 +225,19 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_days "Os dias desta semana", "2027-05-03".."2027-05-09", on: "2027-05-08"
   end
 
-  test "antes de 4/1 a Fase mostra a semana 1, e a caminhada de hoje só entra no histórico" do
+  test "antes de 4/1 a Semana mostra a semana 1, e a caminhada de hoje só entra no histórico" do
     travel_to Date.new(2026, 12, 28).noon
     sign_in @user
     post walks_url, params: { walk: { km: "5", walked_on: "2026-12-28" } }
 
-    get phase_url
-    assert_select "[data-testid=hud]", text: /\b0 XP/
-    assert_select "[data-testid=phase]", text: %r{0 / 30 km no mapa}
-    assert_select "[data-testid=challenges]" do
-      assert_select ".eyebrow", text: "Semana 1 de 17 · 4/1 a 10/1 · começa em 4/1"
-      assert_select "li", text: /Longa de 10 km/
-      assert_select "li", text: /2 caminhadas de 45 min/
-      assert_select ".caption", text: "Mochila: 2–3 kg"
+    get root_url
+    assert_select ".flash--notice", text: "+0 XP"
+    assert_select "[data-testid=profile] svg[aria-label*='Você está no km 0 de']"
+    assert_select "[data-testid=week]" do
+      assert_select "h1", text: "Semana 1 de 17"
+      assert_select "li[data-done=false]", text: /Caminhada longa de 10 km/
+      assert_select "li[data-done=false]", text: /2 caminhadas de 45 min/
+      assert_select ".week-notes", text: /Mochila\s+2–3 kg/
     end
 
     get walks_url

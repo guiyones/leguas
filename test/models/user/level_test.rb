@@ -25,13 +25,6 @@ class User::LevelTest < ActiveSupport::TestCase
     assert_equal %w[ andarilho aventureiro ], User::Level.new(User::Level.xp_for(10)).reached_titles.map(&:key)
   end
 
-  test "progresso dentro do nível" do
-    level = User::Level.new(100)   # nível 2: 40..160
-
-    assert_in_delta 0.5, level.progress
-    assert_equal 60, level.xp_to_next
-  end
-
   test "busca título pela chave" do
     assert_equal "Peregrino", User::Level.title("peregrino").name
   end

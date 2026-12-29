@@ -17,8 +17,6 @@ class World::Challenge < Data.define(:kind, :count, :min_minutes, :km)
 
   def needs_km? = kind.in?(%i[ long_walk next_day_walk ])
 
-  def max_xp = User::WeekProgress.xp_per(self) * (count || 1)
-
   private
     def format_number(km)
       ActiveSupport::NumberHelper.number_to_rounded(km, precision: 1, strip_insignificant_zeros: true)

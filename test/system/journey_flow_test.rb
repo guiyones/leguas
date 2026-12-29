@@ -21,10 +21,10 @@ class JourneyFlowTest < ApplicationSystemTestCase
     assert_text "Boa jornada, Nina!"
     assert_selector "[data-testid=dashboard]", text: /Semana 1 de 4/i
     click_on "Caminho"
-    click_on "Fase", exact: true
-    assert_selector "[data-testid=phase]", text: %r{Fase A2.*0\s*/ 20 km}m
+    assert_selector ".place", text: /Marco A1.*Próxima parada\. Faltam 8 km/m
 
-    click_on "Registrar caminhada", match: :first
+    click_on "Caminhadas"
+    click_on "Registrar caminhada"
     fill_in "Quantos km?", with: "24"
     click_on "Registrar caminhada"
 
@@ -35,8 +35,8 @@ class JourneyFlowTest < ApplicationSystemTestCase
     assert_text "Fase 1 vencida: Fase A1"
     click_on "Continuar"
 
-    assert_selector "[data-testid=phase]", text: %r{Fase A2.*2\s*/ 20 km}m
-    assert_selector "[data-testid=daily-bonus].text-gold", text: "Hoje: 24 km · ✓ bônus do dia +20 XP"
+    assert_selector "[data-testid=dashboard]"
+    assert_selector "[data-testid=next-stop]", text: /Marco A2.*Faltam 6 km/m
   end
 
   test "o chefe da fase aparece e cai" do
@@ -68,6 +68,7 @@ class JourneyFlowTest < ApplicationSystemTestCase
     assert_text "Novo título!"   # o XP do chefe leva ao nível 5
     click_on "Continuar"
 
-    assert_selector "[data-testid=boss]", text: "Chefe vencido em 22/1"
+    assert_selector "[data-testid=dashboard]"
+    assert_selector "[data-testid=rehearsals]", text: "Cumprido em 22/1."
   end
 end

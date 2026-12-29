@@ -35,13 +35,4 @@ class User::Level
   def reached_titles
     TITLES.select { it.from_level <= number }.drop(1)
   end
-
-  def progress
-    floor = self.class.xp_for(number)
-    (xp - floor).fdiv(self.class.xp_for(number + 1) - floor)
-  end
-
-  def xp_to_next
-    self.class.xp_for(number + 1) - xp
-  end
 end
