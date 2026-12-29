@@ -6,10 +6,10 @@
   <% if @achievements.any?(&:certificate?) %>
     <%= render "arrival", certificate: @journey.certificate, others: @achievements.reject(&:on_certificate?) %>
   <% elsif @achievements.one? %>
-    <% achievement = @achievements.first %>
+    <% achievement, date = @achievements.first, @journey.achieved_on(@achievements.first) %>
     <div class="celebration__single">
-      <div class="celebration__paper"><%= render "art", achievement: achievement %></div>
-      <div><%= render "celebrations/singles/#{achievement.kind}", subject: achievement.subject, date: @journey.achieved_on(achievement) %><%= render "continue" %></div>
+      <div class="celebration__paper"><%= render "art", achievement: achievement, date: date %></div>
+      <div><%= render "celebrations/singles/#{achievement.kind}", subject: achievement.subject, date: date %><%= render "continue" %></div>
     </div>
   <% else %>
     <div class="celebration__several">

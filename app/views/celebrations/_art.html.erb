@@ -4,5 +4,5 @@
 <% when "week" %>
   <%= render "celebrations/week_stamp", number: achievement.subject.region_number %>
 <% when "landmark" %>
-  <%= render "shared/stamp", landmark: achievement.subject, date: @journey.achieved_on(achievement) %>
+  <%= render "shared/stamp", landmark: achievement.subject, date: date %>
 <% end %>

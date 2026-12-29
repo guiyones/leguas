@@ -1,9 +1,10 @@
 <%# As conquistas lado a lado no papel, até três por linha. %>
 <ul class="achievements celebration__paper">
   <% achievements.each do |achievement| %>
+    <% date = @journey.achieved_on(achievement) %>
     <li>
-      <%= render "art", achievement: achievement %>
-      <%= render "celebrations/items/#{achievement.kind}", subject: achievement.subject, date: @journey.achieved_on(achievement), heading: heading %>
+      <%= render "art", achievement: achievement, date: date %>
+      <%= render "celebrations/items/#{achievement.kind}", subject: achievement.subject, date: date, heading: heading %>
     </li>
   <% end %>
 </ul>
