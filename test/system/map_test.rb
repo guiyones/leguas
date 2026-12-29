@@ -133,11 +133,12 @@ class MapTest < ApplicationSystemTestCase
 
     find(".stretch a", text: "Campista").click
 
+    # Primeiro o endereço: ler um texto enquanto a página é trocada derruba o chromedriver.
+    assert_current_path new_session_path
     assert_selector "h1", text: "Entrar"
     assert_selector "header.topbar", count: 1
     assert_no_selector "turbo-frame, .place"
     assert_no_text "Content missing"
-    assert_current_path new_session_path
 
     enter_code_for users(:viajante)
     assert_place_open "Campista", path: map_path(place: "campista")
