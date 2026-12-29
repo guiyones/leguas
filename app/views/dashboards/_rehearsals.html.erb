@@ -1,0 +1,18 @@
+<% if (phases = journey.rehearsals).any? %>
+  <section data-testid="rehearsals" aria-labelledby="rehearsals-title">
+    <h2 id="rehearsals-title" class="sr-only">Ensaios</h2>
+    <ul class="rehearsals">
+      <% phases.each do |phase| %>
+        <li>
+          <% if week = phase.weeks.find(&:boss?) %>
+            <%= render "shared/week_symbol", number: week.region_number, symbol: week_symbol(journey, week), current: false %>
+          <% end %>
+          <div>
+            <h3><%= rehearsal_title journey, phase %></h3>
+            <p class="text-faded"><%= rehearsal_line journey, phase %></p>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

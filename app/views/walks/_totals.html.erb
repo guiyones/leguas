@@ -1,0 +1,21 @@
+<%# Os totais da peregrinação. A linha sem dado não aparece. %>
+<% pilgrimage = history.journey.world.pilgrimage %>
+<section class="walk-totals" data-testid="totals" aria-labelledby="totals-title">
+  <p id="totals-title"><%= pilgrimage ? "No #{pilgrimage.name}" : "Na peregrinação" %></p>
+  <p class="walk-totals__km"><%= format_km history.journey.total_km %></p>
+  <% pilgrimage_km_lines(history).each do |line| %>
+    <p><%= line %></p>
+  <% end %>
+
+  <dl>
+    <% { "Caminhadas" => history.walks.size,
+         "Tempo andando" => (short_duration(history.walked_s) if history.walked_s.positive?),
+         "Subida" => ("#{number_with_delimiter(history.climbed_m.round)} m" if history.climbed_m.positive?),
+         "A mais longa" => (format_km(history.longest_km) if history.longest_km) }.compact.each do |name, value| %>
+      <div>
+        <dt><%= name %></dt>
+        <dd><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>

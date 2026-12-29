@@ -5,7 +5,6 @@ module Authentication
 
   included do
     before_action :require_authentication
-    helper_method :authenticated?
   end
 
   class_methods do
@@ -28,10 +27,6 @@ module Authentication
   end
 
   private
-    def authenticated?
-      Current.session.present?
-    end
-
     def require_authentication
       restore_authentication || request_authentication
     end
@@ -50,7 +45,8 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      # Só dá para voltar a uma página: o endereço de um botão, aberto depois, não existe.
+      session[:return_to_after_authenticating] = request.url if request.get? || request.head?
       redirect_to new_session_path
     end
 

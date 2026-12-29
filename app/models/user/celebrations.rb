@@ -5,19 +5,20 @@ module User::Celebrations
     has_many :celebrations, dependent: :destroy
   end
 
-  def pending_celebration_keys
-    journey.achievement_keys - celebrations.pluck(:key)
+  def pending_achievements
+    keys = journey.achievement_keys - celebrations.pluck(:key)
+    achievements = keys.filter_map { Achievement.find(it) }.group_by(&:kind)
+    Achievement::KINDS.flat_map { achievements.fetch(it, []) }
   end
 
-  def next_celebration_key
-    pending_celebration_keys.first
+  # Only the pending ones: whatever was reached after the page opened still gets its own celebration.
+  def celebrate(keys)
+    pending_achievements.map(&:key).intersection(Array(keys)).each { celebrations.create_or_find_by!(key: it) }
   end
 
-  def celebrate(key)
-    celebrations.create_or_find_by!(key: key)
-  end
-
+  # Keys from another world, and the kinds no longer celebrated, stay.
   def forget_unreached_celebrations
-    celebrations.where.not(key: journey.achievement_keys).delete_all
+    unreached_keys = celebrations.pluck(:key) - journey.achievement_keys
+    celebrations.where(key: unreached_keys.select { Achievement.find(it) }).delete_all
   end
 end

@@ -1,0 +1,25 @@
+<details class="plan">
+  <summary>O plano, semana por semana</summary>
+  <table>
+    <thead>
+      <tr>
+        <% [ "Semana", "Começa em", "Longa", "No dia seguinte", "Curtas", "Mochila", "Nota" ].each do |title| %>
+          <th scope="col"><%= title %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% weeks.each do |week| %>
+        <%= tag.tr class: ("plan__rehearsal" if week.boss?) do %>
+          <th scope="row"><%= week.region_number %></th>
+          <td><%= day_and_month week.starts_on %></td>
+          <td class="font-bold"><%= format_km week.long_walk_km if week.long_walk_km %></td>
+          <td><%= format_km week.next_day_walk_km if week.next_day_walk_km %></td>
+          <td><%= week.short_walks %></td>
+          <td><%= week.load %></td>
+          <td class="plan__note"><%= week.note %></td>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</details>

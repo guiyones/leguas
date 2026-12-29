@@ -22,7 +22,7 @@
     <%= form.file_field :photo, accept: "image/*", class: "field",
           data: { route_trace_target: "file", action: "route-trace#load" } %>
     <%= form.hidden_field :trace, value: "", data: { route_trace_target: "field" } %>
-    <div class="overflow-hidden rounded border border-gold/30 empty:hidden [&>svg]:block [&>svg]:w-full"
+    <div class="overflow-hidden rounded border border-ink/30 empty:hidden [&>svg]:block [&>svg]:w-full"
          data-route-trace-target="preview"></div>
     <p class="text-sm" data-route-trace-target="retry" hidden></p>
     <canvas class="w-full rounded cursor-crosshair" hidden

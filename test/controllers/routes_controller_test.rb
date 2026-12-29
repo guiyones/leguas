@@ -16,6 +16,12 @@ class RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Curta", "Longa" ], css_select("[data-route-card] h2").map { it.text.strip }
   end
 
+  test "o link de volta leva a Caminhadas" do
+    get routes_url
+
+    assert_select "main a[href=?]", walks_path, text: "Voltar a Caminhadas"
+  end
+
   test "tempo da rota em horas, minutos e segundos" do
     get new_route_url
 
@@ -97,6 +103,14 @@ class RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("4.2"), route.km
   end
 
+  test "excluir confirma antes, dizendo que as caminhadas ficam" do
+    @user.routes.create!(name: "Volta", km: 3)
+
+    get routes_url
+
+    assert_select "form[data-turbo-confirm=?]", "Excluir essa rota? As caminhadas feitas nela continuam na lista."
+  end
+
   test "apaga e mantém as caminhadas" do
     route = @user.routes.create!(name: "Volta", km: 3)
     walk = @user.walks.create!(km: 3, walked_on: Date.current, route: route)
@@ -106,6 +120,7 @@ class RoutesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to routes_url
+    assert_equal "Rota removida. As caminhadas feitas nela continuam na lista.", flash[:notice]
     assert_nil walk.reload.route_id
   end
 

@@ -1,0 +1,19 @@
+<section data-testid="days" aria-labelledby="days-title">
+  <h2 id="days-title" class="sr-only"><%= dashboard_days_title journey.current_region, week %></h2>
+  <ol class="week-days">
+    <% dashboard_days(journey.current_region, week).each do |date| %>
+      <% walks = journey.user.training_log.walks_on(date) %>
+      <%= tag.li class: [ "week-day", ("week-day--today" if date.today?), ("week-day--walked" if walks.any?) ],
+            data: { day: date.iso8601 }, aria: { current: ("date" if date.today?) } do %>
+        <p><%= l(date, format: "%a").capitalize %> <%= date.day %><%= ", hoje" if date.today? %></p>
+        <% if walks.any? %>
+          <ul>
+            <% walks.each do |walk| %>
+              <li><strong><%= format_km walk.km %></strong> <%= short_duration walk.duration_s if walk.duration_s %></li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ol>
+</section>

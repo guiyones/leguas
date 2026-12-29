@@ -1,0 +1,8 @@
+<% case achievement.kind
+   when "phase" %>
+  <%= art_tag :rehearsals, achievement.subject.key, label: "Insígnia #{achievement.subject.insignia_name}" %>
+<% when "week" %>
+  <%= render "celebrations/week_stamp", number: achievement.subject.region_number %>
+<% when "landmark" %>
+  <%= render "shared/stamp", landmark: achievement.subject, date: date %>
+<% end %>

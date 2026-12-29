@@ -93,7 +93,7 @@ O registro à mão continua, de reserva, para quando ele caminhar sem o relógio
 - As atividades são processadas da mais antiga para a mais nova, e cada caminhada manual só pode ser ligada a uma atividade. Com duas atividades no mesmo dia e uma caminhada manual, a mais parecida liga e a outra entra como nova.
 - Isso vale para a primeira conexão (22, 23 e 24 se ligam, 25 entra como nova) e para sempre depois.
 - **Separar.** A tela de editar de uma caminhada ligada ao Strava tem o botão "Não é esta caminhada". Ele faz duas coisas:
-  - tira o `strava_activity_id` e o `trace` da caminhada manual;
+  - tira o `strava_activity_id` e o `trace` da caminhada manual, e também o tempo e a subida quando são iguais aos da atividade;
   - importa a atividade como caminhada nova, sem tentar juntar de novo.
 
   As duas coisas acontecem numa transação só. Se a importação falhar (por exemplo, a atividade já passou dos 7 dias), nada é separado e aparece o erro.

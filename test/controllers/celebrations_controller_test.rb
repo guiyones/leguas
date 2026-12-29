@@ -1,131 +1,149 @@
 require "test_helper"
 
 class CelebrationsControllerTest < ActionDispatch::IntegrationTest
-  setup { sign_in :viajante }
-
-  test "sem pendência volta pro início" do
-    get celebration_url
-
-    assert_redirected_to phase_url
+  setup do
+    play_test_world on: "2030-01-22"   # semana 3: o ensaio A2 já vale
+    sign_in :viajante
+    @user = users(:viajante)
   end
 
-  test "sequência: carimbo e depois início" do
-    user = users(:viajante)
-    walk_on user, 1, 14
-    user.pending_celebration_keys.each { user.celebrate(it) }
-    post walks_url, params: { walk: { km: "8", walked_on: Date.current.iso8601 } }   # km 22
-
+  test "sem pendência volta à Semana, mesmo com um ensaio à espera" do
     get celebration_url
-    assert_select "h1", text: /Carimbo conquistado/
-    assert_select "*", text: /Ponta das Areias/
-    assert_select "img[alt=?][src*='art/stamps/ponta_das_areias']", "Carimbo Ponta das Areias"
-    assert_select "img[alt^='Carimbo']"
-    assert_select "button", text: "Continuar"
-    post celebration_url, params: { key: "landmark:ponta_das_areias" }
+
+    assert_redirected_to root_url
+  end
+
+  test "a caminhada que rende cidade, semana e ensaio abre uma página com os três, e Continuar não volta a ela" do
+    2.times { walk_on @user, 1, 2, minutes: 40 }
+    post walks_url, params: { walk: { km: "12", walked_on: Date.current.iso8601 } }
     assert_redirected_to celebration_url
 
     get celebration_url
-    assert_redirected_to phase_url
+    assert_select "h1", text: "Três conquistas de uma vez"
+    assert_select "p", text: "Da caminhada de 22 de janeiro"
+    assert_equal [ "Insígnia A2", "Semana 3 completa", "Marco A1" ], css_select(".achievements h2").map(&:text)
+    assert_equal %w[ phase:a2 week:a2:3 landmark:a1_mark ], shown_keys
+
+    post celebration_url, params: { keys: shown_keys }
+    assert_redirected_to root_url
+    follow_redirect!
+    assert_response :success
+    assert_select "[data-testid=dashboard]"
+
+    get celebration_url
+    assert_redirected_to root_url
   end
 
-  test "fase vencida mostra a insígnia" do
-    walk_steady users(:viajante), 90, until_days_ago: 1
-    walk_on users(:viajante), 0, 12   # derruba O Primeiro Horizonte
-    user = users(:viajante)
-    user.pending_celebration_keys.excluding("phase:primeiros_passos").each { user.celebrate(it) }
+  test "dez pendentes ficam em uma página" do
+    with_world world_with_eight_more_towns do
+      walk_on @user, 1, 60
+      get celebration_url
 
-    get celebration_url
-
-    assert_select "h1", text: /Chefe derrotado!/
-    assert_select "*", text: /Primeiros Passos/
-    assert_select "img[alt=?][src*='art/insignias/primeiros_passos']", "Insígnia Primeiros Passos"
+      assert_select "h1", text: "Dez conquistas de uma vez"
+      assert_select ".achievements li", 10
+      assert_equal 10, shown_keys.size
+    end
   end
 
-  test "título novo mostra o retrato" do
-    walk_steady users(:viajante), 90, until_days_ago: 1
-    user = users(:viajante)
-    user.pending_celebration_keys.excluding("title:andarilho").each { user.celebrate(it) }
-
+  test "na lista a arte é decorativa: o texto ao lado já diz a conquista" do
+    walk_on @user, 0, 12
     get celebration_url
 
-    assert_select "h1", text: /Novo título!/
-    assert_select "img[alt=?][src*='art/avatar/portrait']", "Tião"
+    assert_operator css_select(".achievements li").size, :>, 1
+    css_select(".achievements li").each { assert_includes %w[ svg img ], it.at_css("div[aria-hidden=true]")&.first_element_child&.name }
   end
 
-  test "chefe apareceu antes da insígnia" do
-    user = users(:viajante)
-    walk_steady user, 90, until_days_ago: 1
-    user.pending_celebration_keys.excluding("boss:primeiros_passos").each { user.celebrate(it) }
-
+  test "uma cidade mostra o carimbo grande e a história" do
+    walk_on @user, 1, 8
     get celebration_url
 
-    assert_select "h1", text: /Um chefe apareceu!/
-    assert_select "*", text: /O Primeiro Horizonte/
-    assert_select "*", text: /Caminhar 12 km sem parar/
-    assert_select "*", text: /Ele espera o tempo que for preciso/
-    assert_select "img[alt=?][src*='art/bosses/primeiros_passos']", "O Primeiro Horizonte"
-    assert_select "button", text: "Aceitar o desafio"
-    assert_select "button", text: "Continuar", count: 0
-    post celebration_url, params: { key: "boss:primeiros_passos" }
-    get celebration_url
-    assert_redirected_to phase_url
-  end
-
-  test "chefe derrotado mostra a insígnia" do
-    user = users(:viajante)
-    walk_steady user, 90, until_days_ago: 1
-    user.pending_celebration_keys.each { user.celebrate(it) }
-    walk_on user, 0, 12
-
-    get celebration_url
-
-    assert_select "h1", text: /Chefe derrotado!/
-    assert_select "*", text: /Pegada do Viajante/
-  end
-
-  test "região completa é o fim do mundo conhecido" do
-    travel_whole_world users(:viajante)
-    user = users(:viajante)
-    user.pending_celebration_keys.excluding("region:vento_austral").each { user.celebrate(it) }
-
-    get celebration_url
-
-    assert_select "h1", text: /NÍVEL COMPLETO/
-    assert_select "*", text: /A Trilha do Vento Austral/
-    assert_select "*", text: /810 km/
-    assert_select "img[alt=?][src*='art/insignias/patagonia']", "Patagônia"
-    assert_select "*", text: /fim do mundo conhecido/
-    assert_select "*", text: /completou o mundo inteiro/, count: 0
-  end
-
-  test "trecho conquistado mostra o carimbo dourado do marco" do
-    user = users(:viajante)
-    4.downto(2) { walk_on user, it, 3, minutes: 40 }
-    walk_on user, 1, 8                            # longão do trecho 1
-    walk_on user, 0, 5                            # chega em Ponta das Areias, km 22
-    user.pending_celebration_keys.excluding("week:primeiros_passos:1").each { user.celebrate(it) }
-
-    get celebration_url
-
-    assert_select "h1", text: /Trecho conquistado!/
-    assert_select "*", text: /Primeiros Passos/
-    assert_select "*", text: /Trecho 1/
-    assert_select "h2", text: "Ponta das Areias"
-    assert_select "img.stamp--gold[alt=?][src*='art/stamps/ponta_das_areias']", "Carimbo dourado Ponta das Areias"
-    assert_select ".stat", text: /\+50\s+XP/
+    assert_select "h1", text: "Você chegou a Marco A1"
+    assert_select "p", text: "Carimbo novo, em 21 de janeiro"
+    assert_select "p", text: "História do marco A1."
+    assert_select "svg[role=img][aria-label=?]", "Carimbo de Marco A1, em 21 jan 2030"
     assert_select "button", text: "Continuar"
+    assert_select ".celebration-profile", 1
   end
 
-  test "clique duplo ou chave estranha não quebra" do
-    walk_on users(:viajante), 1, 14
-    post walks_url, params: { walk: { km: "8", walked_on: Date.current.iso8601 } }
+  test "um ensaio mostra a insígnia grande" do
+    walk_on @user, 0, 12
+    celebrate_all @user, except: "phase:a2"
+    get celebration_url
 
-    post celebration_url, params: { key: "landmark:ponta_das_areias" }
-    post celebration_url, params: { key: "landmark:ponta_das_areias" }
-    post celebration_url, params: { key: "phase:patagonia" }
-    post celebration_url, params: { key: "qualquer coisa" }
+    assert_select "h1", text: "Chefe A2 cumprido"
+    assert_select "p", text: "Insígnia A2, em 22 de janeiro"
+    assert_select "img[alt=?][src*='art/rehearsals/a2']", "Insígnia Insígnia A2"
+  end
 
+  test "uma semana mostra o carimbo dela e as datas" do
+    2.times { walk_on @user, 1, 2, minutes: 40 }
+    walk_on @user, 0, 3                # a longa da semana 3
+    celebrate_all @user, except: "week:a2:3"
+    get celebration_url
+
+    assert_select "h1", text: "Semana 3 completa"
+    assert_select "p", text: "De 21 a 27 de janeiro"
+    assert_select "p", text: "Todos os itens da semana feitos."
+    assert_select "svg[role=img][aria-label=?]", "Carimbo da semana 3"
+  end
+
+  test "a chegada mostra o certificado" do
+    travel_whole_world @user
+    celebrate_all @user, except: %w[ region:beta landmark:b2_mark ]
+    get celebration_url
+
+    assert_select "[data-testid=certificate]", 1
+    assert_select "h1", text: "Você chegou ao Beta"
+    assert_select ".achievements", 0
+    assert_equal %w[ region:beta landmark:b2_mark ], shown_keys
+  end
+
+  test "conquista que chegou entre a tela e o clique ainda festeja" do
+    walk_on @user, 1, 8
+    get celebration_url
+    keys = shown_keys
+    walk_on @user, 0, 12
+
+    post celebration_url, params: { keys: keys }
+    assert_equal %w[ landmark:a1_mark ], @user.celebrations.pluck(:key)
+
+    get root_url
     assert_redirected_to celebration_url
-    assert_equal [ "landmark:ponta_das_areias" ], users(:viajante).celebrations.pluck(:key)
+    follow_redirect!
+    assert_select "h1", text: "Chefe A2 cumprido"
   end
+
+  test "clique duplo, chave estranha ou nenhuma não quebra" do
+    walk_on @user, 1, 8
+
+    [ { keys: [ "phase:b2", "qualquer coisa", "phase:a1" ] }, { keys: { a: "1" } }, { keys: "phase:b2" }, {} ].each do |params|
+      post celebration_url, params: params
+      assert_redirected_to root_url
+      assert_empty @user.celebrations.reload
+    end
+
+    2.times { post celebration_url, params: { keys: [ "landmark:a1_mark" ] } }
+    assert_redirected_to root_url
+    assert_equal [ "landmark:a1_mark" ], @user.celebrations.reload.pluck(:key)
+  end
+
+  test "mundo sem peregrinação festeja sem o perfil" do
+    with_world World.new([ world_data("01_alpha") ]) do
+      walk_on @user, 1, 8
+      get celebration_url
+
+      assert_select "h1", text: "Você chegou a Marco A1"
+      assert_select ".celebration-profile", 0
+    end
+  end
+
+  private
+    def shown_keys = css_select("input[name='keys[]']").map { it["value"] }
+
+    # Com as chaves do mundo de verdade, que têm carimbo. Mais o ensaio e o Marco A2, são dez.
+    def world_with_eight_more_towns
+      data = world_data("01_alpha")
+      data["phases"].first["landmarks"] = World.load(World::ROOT).landmarks.first(8).map.with_index(1) { |town, km| { "key" => town.key, "name" => town.name, "at_km" => km, "story" => town.story } }
+      World.new([ data ])
+    end
 end

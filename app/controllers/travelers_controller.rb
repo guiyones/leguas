@@ -25,6 +25,6 @@ class TravelersController < ApplicationController
     end
 
     def traveler_params
-      params.expect(user: [ :name, :daily_goal_km ])
+      params.expect(user: [ :name ])
     end
 end

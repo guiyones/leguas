@@ -1,0 +1,46 @@
+<%# O perfil da rota na faixa amarela, colado ao topo. As medidas são do User::Journey::Profile. %>
+<div class="route-band" data-testid="profile">
+  <%= tag.svg class: "route-profile", viewBox: "0 0 #{User::Journey::Profile::WIDTH} #{User::Journey::Profile::HEIGHT}", role: "group", data: { controller: "svg-link" },
+        aria: { label: "Perfil de altitude do #{journey.world.pilgrimage.name}. #{profile_position_text(journey)} de #{format_number(journey.world.total_km)}" } do %>
+    <g aria-hidden="true">
+      <path class="route-profile__backdrop" d="<%= profile.backdrop %>"/>
+      <% profile.sections.each do |section| %>
+        <path class="route-profile__section <%= "route-profile__section--trip" if section.trip %>" d="<%= section.area %>"/>
+      <% end %>
+      <% profile.walked.each do |stretch| %>
+        <path class="route-profile__walked <%= "route-profile__walked--trip" if stretch.trip %>" d="<%= stretch.area %>"/>
+        <path class="route-profile__line" d="<%= stretch.line %>"/>
+      <% end %>
+    </g>
+
+    <% profile.sections.each do |section| %>
+      <text class="route-profile__caption" x="<%= section.label.x.round(1) %>" y="<%= section.label.y %>" text-anchor="<%= section.label.anchor %>"><%= profile_section_name section %></text>
+    <% end %>
+
+    <% profile.stops.each do |stop| %>
+      <% x, y = stop.x.round(1), stop.y.round(1)
+         chosen = stop.landmark == selected %>
+      <%= tag.a href: map_path(place: stop.landmark.key), class: [ "route-profile__stop", ("route-profile__stop--passed" if stop.passed), ("route-profile__stop--strong" if profile_stop_strong?(stop, journey, selected: selected)) ],
+            data: { action: "svg-link#visit", turbo_action: ("replace" if chosen) },
+            aria: { current: ("true" if chosen), label: ("#{stop.name}, já alcançada" if stop.passed && stop.landmark != journey.world.start) } do %>
+        <line x1="<%= x %>" x2="<%= x %>" y1="<%= y %>" y2="220"/>
+        <% if chosen %>
+          <circle class="route-profile__ring" cx="<%= x %>" cy="<%= y %>" r="11"/>
+        <% end %>
+        <circle class="route-profile__target" cx="<%= x %>" cy="<%= y %>" r="12"/>
+        <circle class="route-profile__dot" cx="<%= x %>" cy="<%= y %>" r="<%= stop.passed ? 6 : 5 %>"/>
+        <text x="<%= (x + 5).round(1) %>" y="234" transform="rotate(-38 <%= (x + 5).round(1) %> 234)" text-anchor="end"><%= stop.name %></text>
+      <% end %>
+    <% end %>
+
+    <% x, y = profile.here
+       label = profile.here_label %>
+    <g class="route-profile__here">
+      <g transform="translate(<%= x.round(1) %> <%= (y - 8).round(1) %>)" aria-hidden="true">
+        <path class="route-profile__pin" d="M0 0 L-9 -14 A15 15 0 1 1 9 -14Z"/>
+        <%= arrow_path class: "route-profile__arrow", transform: "translate(-9 -33) scale(.4)" %>
+      </g>
+      <text class="route-profile__caption" x="<%= label.x.round(1) %>" y="<%= label.y.round(1) %>" text-anchor="<%= label.anchor %>"><%= profile.here_text %></text>
+    </g>
+  <% end %>
+</div>

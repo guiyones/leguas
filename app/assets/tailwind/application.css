@@ -4,29 +4,26 @@
 @source "../../frontend/controllers";
 
 @theme {
-  --color-deep: #0D1726;
-  --color-panel: #16263B;
-  --color-ridge: #1C2E44;
-  --color-ridge-2: #132235;
-  --color-ridge-3: #0E1A2A;
-  --color-sky: #29435E;
-  --color-horizon: #E2A05A;
-  --color-ice: #CFE3EE;
-  --color-lake: #5F9BB8;
-  --color-text: #E8EEF2;
-  --color-muted: #9FB8C9;
-  --color-gold: #F2C46D;
-  --color-ember: #E98A3C;
-  --color-glow: #FFE6B0;
-  --color-legend: #B98CFF;
-  --color-cream: #FFF3DC;
-  --color-ember-light: #FFB27A;
-  --color-ember-dark: #8A4418;
-  --color-rust: #B4451E;
-  --color-ink-warm: #3A1A08;
-  --color-abyss: #070D17;
-  --font-display: "Cinzel", Georgia, serif;
-  --font-body: "Nunito", system-ui, sans-serif;
+  --color-arrow: #F7C52D;
+  --color-forest: #1F5A41;
+  --color-stamp: #1D4F91;
+  --color-wine: #8E2447;
+  --color-ink: #12241B;
+  --color-faded: #4C5F55;
+  --color-line: #CBD5CC;
+  --color-paper: #F4F8F2;
+  --color-notice: #FFF5D1;
+  --color-arrow-dark: #E9AE17;
+  --color-forest-dark: #123B2A;
+  --color-stamp-dark: #143B69;
+  --color-wine-light: #F3DDE4;
+  --color-outline: #8FA095;
+  --font-title: "Alegreya", Georgia, serif;
+  --font-text: "Alegreya Sans", system-ui, sans-serif;
 }
 
 @import "./components.css";
+@import "./rumo.css";
+@import "./credential.css";
+@import "./celebration.css";
+@import "./walks.css";

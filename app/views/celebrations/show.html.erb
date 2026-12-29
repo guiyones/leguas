@@ -1,9 +1,24 @@
+<%# Tudo o que ficou por comemorar, numa tela só. O botão leva as chaves mostradas, e mais nenhuma. %>
 <% @page_title = "Conquista" %>
-<% @hide_nav = true %>
+<% @festive = true %>
 
-<section class="celebration celebration--<%= @achievement.kind %>">
-  <%= render @achievement.kind, achievement: @achievement %>
-
-  <%= button_to @achievement.kind == "boss" ? "Aceitar o desafio" : "Continuar", celebration_path,
-        params: { key: @achievement.key }, class: "btn-game w-full", form_class: "celebration__action" %>
+<section class="celebration">
+  <% if @achievements.any?(&:certificate?) %>
+    <%= render "arrival", certificate: @journey.certificate, others: @achievements.reject(&:on_certificate?) %>
+  <% elsif @achievements.one? %>
+    <% achievement, date = @achievements.first, @journey.achieved_on(@achievements.first) %>
+    <div class="celebration__single">
+      <div class="celebration__paper"><%= render "art", achievement: achievement, date: date %></div>
+      <div><%= render "celebrations/singles/#{achievement.kind}", subject: achievement.subject, date: date %><%= render "continue" %></div>
+    </div>
+  <% else %>
+    <div class="celebration__several">
+      <h1><%= celebration_title @achievements.size %></h1>
+      <p class="celebration__when"><%= celebration_dates @achievements.map { @journey.achieved_on(it) } %></p>
+      <%= render "achievements", achievements: @achievements, heading: :h2 %>
+      <%= render "continue" %>
+    </div>
+  <% end %>
 </section>
+
+<%= celebration_profile @journey %>

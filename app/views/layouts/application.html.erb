@@ -1,31 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
-    <title><%= [ @page_title, "Léguas" ].compact.join(" · ") %></title>
+    <title><%= [ @page_title, "Rumo" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#0D1726">
+    <meta name="theme-color" content="#F7C52D">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= yield :head %>
   </head>
 
-  <body class="min-h-dvh">
-    <% show_nav = authenticated? && !@hide_nav %>
-    <main class="mx-auto <%= { true => "max-w-md lg:max-w-6xl", full: "max-w-md lg:max-w-none lg:px-8" }.fetch(@wide, "max-w-md") %> px-4 pt-4 <%= show_nav ? "pb-28" : "pb-6" %> flex flex-col gap-4">
+  <body class="min-h-dvh flex flex-col <%= "festive" if @festive %>">
+    <%= render "layouts/topbar", user: (Current.user if Current.user&.traveler?) %>
+    <%= yield :profile %>
+
+    <main class="mx-auto w-full flex-1 <%= { week: "max-w-[83.125rem] lg:px-5 lg:pt-5", bleed: "gap-0! p-0!" }.fetch(@festive ? :bleed : @wide, "max-w-md") %> px-4 pt-4 pb-6 flex flex-col gap-4">
       <% flash.each do |type, message| %>
-        <% next if type == "otp_code" %>
-        <p class="panel flash flash--<%= type %>" role="status"><%= message %></p>
+        <% next if type == "otp_code" || @festive %>
+        <p class="panel flash flash--<%= type %>" role="status" data-turbo-temporary><%= message %></p>
       <% end %>
 
       <%= yield %>
     </main>
-
-    <% if show_nav %>
-      <%= render "layouts/nav" %>
-    <% end %>
   </body>
 </html>

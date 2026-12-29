@@ -1,0 +1,93 @@
+# A viagem: de 2 a 7/5/2027, um dia por fase, cada km caminhado é um km no mapa.
+# Os chefes entram na etapa da viagem. Fontes das histórias e das dicas em docs/fontes-do-mundo.md.
+key: o_caminho
+trophy_name: Santuário de Aparecida
+starts_on: 2027-05-02
+phases:
+  - key: dia_paraisopolis
+    name: Dia de Paraisópolis
+    focus: Domingo, 2/5, o primeiro dia, por estrada rural
+    km: 21
+    insignia_name: Primeiro Dia a Pé
+    landmarks:
+      - key: paraisopolis
+        name: Paraisópolis
+        at_km: 21
+        story: A “terra do vento” é a cidade natal do escultor Amílcar de Castro. Uma obra dele, de ferro dobrado, fica na praça Coronel José Vieira.
+        recommended: "Pousada Verissimu's: R$ 90 a R$ 120 por pessoa, em nov/2026."
+        sleep: "Pousada da Praça (R$ 150 a R$ 200, com café) ou Pousada da Fé (a partir de R$ 150), por pessoa, em nov/2026."
+        support: "Há pousadas rurais até uns 8 km da saída, um café no bairro Pedra Branca, a uns 10 km, e dois apoios no Machadão, a uns 16 km. É domingo: confirme antes se abrem."
+        altitude: 490 m de subida e 570 m de descida no dia.
+
+  - key: dia_luminosa
+    name: Dia de Luminosa
+    focus: Segunda, 3/5, sobe e desce por estrada de terra
+    km: 24
+    insignia_name: Ida e Volta a Minas
+    landmarks:
+      - key: luminosa
+        name: Luminosa
+        at_km: 24
+        story: Distrito de Brazópolis onde agricultores familiares plantam banana. O caminho até aqui entra em São Paulo, pelo Canta Galo, e volta a Minas. Logo depois começa a subida da serra.
+        recommended: "Pousada Panorâmica, 9 km adiante, na subida da serra: R$ 170 por pessoa, com jantar e café, em nov/2026. Dormir nela leva a segunda a uns 33 km, com parte da subida, e deixa a terça com uns 13."
+        sleep: "Casa da Família, Hospedaria Serra de Minas ou Dona Inês (4 km adiante): R$ 130 a R$ 200 por pessoa, com jantar e café, em nov/2026. São poucas camas: reserve o quanto antes."
+        support: "Não há trecho longo sem apoio: no bairro das Areias, a uns 10 km da saída, a Dona Garapa (o pesqueiro fecha na segunda); no Canta Galo, comida e pousadas. Em Luminosa há padaria."
+        altitude: 659 m de subida e 667 m de descida no dia.
+
+  - key: dia_campista
+    name: Dia da Serra
+    focus: Terça, 4/5, a subida da Serra da Luminosa
+    km: 20
+    insignia_name: Teto do Caminho
+    landmarks:
+      - key: campista
+        name: Campista
+        at_km: 20
+        story: "O ponto mais alto de todo o Caminho da Fé, a 1.820 m. Chega-se pela Serra da Luminosa: 13,5 km de subida, com 100 m a mais de 22%."
+        sleep: "Refúgio Campista, Pousada da Aline ou Refúgio São José: R$ 150 a R$ 200 por pessoa, em nov/2026. Só há 4 pousadas no bairro: reserve o quanto antes."
+        support: "O último apoio são as pousadas da subida, até a Panorâmica, a 9 km de Luminosa. Depois são uns 8 km sem nada, até a Pousada Montês. Leve de 1,5 a 2 litros de água e o almoço."
+        altitude: 1.820 m. Cerca de 1.100 m de subida no dia.
+
+  - key: dia_campos_do_jordao
+    name: Dia de Campos
+    focus: Quarta, 5/5, um dia curto entre a serra e a descida
+    km: 14
+    insignia_name: Alto da Mantiqueira
+    landmarks:
+      - key: campos_do_jordao
+        name: Campos do Jordão
+        at_km: 14
+        story: "A sede de município mais alta do Brasil, a 1.628 m. O brasão da cidade tem três pinheiros: são os que cercavam o túmulo de Inácio Caetano, antigo dono destas terras."
+        recommended: "Refúgio dos Peregrinos: R$ 170 por pessoa, com café, em nov/2026."
+        sleep: "Colônia SAA ou Recanto dos Peregrinos: R$ 95 a R$ 205 por pessoa, em nov/2026. O mais caro já inclui jantar e café."
+        support: "Dia curto: uns 7 km até a primeira pousada de Campos, e depois há apoio com frequência. Cerca de 9 km são de asfalto. Pergunte na pousada onde passa o circular para o Horto."
+        altitude: Pouco desnível no dia.
+
+  - key: dia_pedrinhas
+    name: A Grande Descida
+    focus: Quinta, 6/5, do Horto ao Vale do Paraíba
+    km: 28
+    insignia_name: Vale do Paraíba
+    landmarks:
+      - key: pedrinhas
+        name: Pedrinhas
+        at_km: 28
+        story: Bairro rural de Guaratinguetá, no pé da serra. A estrada que desce até aqui, a do Gomeral, já era passagem de tropeiros e romeiros a caminho de Aparecida. Nos restaurantes da serra, a especialidade é truta.
+        recommended: "Sítio Dona Palmira, 2 km antes de Pedrinhas, no Gomeral: R$ 150 por pessoa, em nov/2026. Reserva por WhatsApp; pergunte se há jantar e se o café está incluído."
+        sleep: "Pousada do Agenor, Leão de Judá ou Sabor Caipira: R$ 160 a R$ 200 por pessoa, em nov/2026. As duas primeiras já incluem jantar e café."
+        support: "Vá de circular até o Horto: os km do dia contam de lá. Do último apoio, perto do Horto, até o Gomeral são quase 16 km sem nada. Leve de 1,5 a 2 litros de água e o almoço."
+        altitude: Cerca de 540 m de subida e 1.430 m de descida no dia.
+
+  - key: dia_aparecida
+    name: Dia da Chegada
+    focus: Sexta, 7/5, quase plano até a Basílica
+    km: 20
+    insignia_name: Seis Dias a Pé
+    landmarks:
+      - key: aparecida
+        name: Aparecida
+        at_km: 20
+        story: Em 1717, três pescadores tiraram do rio Paraíba do Sul o corpo de uma imagem e, no lance seguinte da rede, a cabeça. Ela está no Santuário Nacional, onde terminam os seus seis dias a pé.
+        sleep: "Libertador Hotel, Pousada São Benedito ou Hostel Utopía: R$ 49 a R$ 160 por pessoa, em nov/2026. É fim de semana do Dia das Mães: reserve o quanto antes e confirme o preço de sexta."
+        support: "Não há trecho longo sem apoio: há bares e áreas de descanso entre Pedrinhas, Potim e Aparecida. Leve água, porque a sexta no vale é quente."
+        altitude: 580 m. Cerca de 80 m de subida e 180 m de descida no dia.

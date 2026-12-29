@@ -1,7 +1,10 @@
 require "application_system_test_case"
 
 class RoutesTest < ApplicationSystemTestCase
-  setup { @user = users(:viajante) }
+  setup do
+    travel_to Date.new(2027, 1, 6).noon
+    @user = users(:viajante)
+  end
 
   test "escolher a rota preenche os km e dá pra trocar antes de salvar" do
     @user.routes.create!(name: "Volta do Guanabara", km: "3,55")
@@ -21,7 +24,7 @@ class RoutesTest < ApplicationSystemTestCase
   end
 
   test "escolher a rota com tempo preenche horas e minutos, sem tempo limpa" do
-    @user.routes.create!(name: "Volta longa", km: 8, duration: "1:31:00")
+    @user.routes.create!(name: "Volta longa", km: 8, duration_s: 5460)
     @user.routes.create!(name: "Volta curta", km: 2)
     sign_in_as @user
 
@@ -146,16 +149,6 @@ class RoutesTest < ApplicationSystemTestCase
   end
 
   private
-    def sign_in_as(user)
-      visit root_url
-      fill_in "Email", with: user.email_address
-      click_on "Receber código"
-      assert_text "CÓDIGO"
-      fill_in "Código de 6 dígitos", with: user.auth_tokens.order(:created_at).last.code
-      click_on "Entrar"
-      assert_text "Começar jornada"
-    end
-
     def trace_field
       find("[data-route-trace-target='field']", visible: false)
     end

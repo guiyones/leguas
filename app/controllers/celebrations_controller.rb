@@ -1,17 +1,18 @@
 class CelebrationsController < ApplicationController
+  # O aviso da caminhada espera pela Semana, que vem depois da festa.
+  before_action -> { flash.keep }
+
   def show
-    if key = Current.user.next_celebration_key
-      @achievement = Achievement.find(key)
-    else
-      redirect_to phase_path
+    @achievements = Current.user.pending_achievements
+    @journey = Current.user.journey
+
+    if @achievements.empty?
+      redirect_to root_path
     end
   end
 
   def create
-    if Current.user.pending_celebration_keys.include?(params[:key])
-      Current.user.celebrate(params[:key])
-    end
-
-    redirect_to celebration_path
+    Current.user.celebrate(params[:keys])
+    redirect_to root_path
   end
 end

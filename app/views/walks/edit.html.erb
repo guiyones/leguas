@@ -1,6 +1,11 @@
 <% @page_title = "Editar caminhada" %>
 
 <section class="panel flex flex-col gap-4">
-  <h1 class="text-gold">Editar caminhada</h1>
+  <h1>Editar caminhada</h1>
   <%= render "form", walk: @walk %>
+  <% if @walk.strava_linked? %>
+    <%= button_to "Não é esta caminhada", walk_separation_path(@walk),
+          class: "btn-game btn-game--secondary w-full",
+          form: { data: { turbo_confirm: "Separar? A atividade do Strava vira uma caminhada nova e esta fica sem ela." } } %>
+  <% end %>
 </section>

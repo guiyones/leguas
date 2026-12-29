@@ -1,0 +1,16 @@
+<%# O símbolo de uma semana: o carimbo redondo ou, na de ensaio, a estrela. Quem usa diz por escrito o que ele quer dizer. %>
+<% filled = week_stamped?(symbol)
+   tilt = (number * 3 - 3) % 11 - 5 if filled %>
+<svg class="week-symbol week-symbol--<%= symbol.to_s.dasherize %> <%= "week-symbol--current" if current %>" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+  <%= tag.g transform: ("rotate(#{tilt} 26 26)" if tilt) do %>
+    <% if symbol.in?(%i[ plain stamped ]) %>
+      <circle class="week-symbol__shape" cx="26" cy="26" r="22"/>
+    <% else %>
+      <polygon class="week-symbol__shape" points="50,26 44.1,31.9 45.4,40.1 37.2,41.4 33.4,48.8 26,45 18.6,48.8 14.8,41.4 6.6,40.1 7.9,31.9 2,26 7.9,20.1 6.6,11.9 14.8,10.6 18.6,3.2 26,7 33.4,3.2 37.2,10.6 45.4,11.9 44.1,20.1"/>
+    <% end %>
+    <% if filled %>
+      <circle class="week-symbol__ring" cx="26" cy="26" r="17"/>
+    <% end %>
+    <text x="26" y="33" text-anchor="middle"><%= number %></text>
+  <% end %>
+</svg>

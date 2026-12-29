@@ -1,27 +1,22 @@
 module ProgressRedirect
   extend ActiveSupport::Concern
+  include CelebrationRedirect
 
   private
-    def redirect_after_progress(xp_before)
-      redirect_to_celebration_or phase_path, notice: progress_notice(xp_before, Current.user.journey.xp)
-    end
-
     def redirect_to_celebration_or(path, notice:)
-      if Current.user.next_celebration_key
-        redirect_to celebration_path, notice: notice
-      else
-        redirect_to path, notice: notice
-      end
+      redirect_to celebration_or(path), notice: notice
     end
 
-    def progress_notice(xp_before, xp_after)
-      level_before = User::Level.new(xp_before).number
-      level_after = User::Level.new(xp_after).number
+    # A lista em que o registro aparece: a do momento, a de uma peregrinação terminada ou a das outras.
+    def walks_path_for(entry)
+      world = World.on(entry.date)
 
-      if level_after > level_before
-        "+#{xp_after - xp_before} XP · Nível #{level_after}!"
+      if world.nil?
+        walks_path(others: 1)
+      elsif world == World.current
+        walks_path
       else
-        "+#{xp_after - xp_before} XP"
+        walks_path(pilgrimage: world.key)
       end
     end
 end

@@ -32,6 +32,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "a jornada do mundo atual é guardada até a próxima caminhada" do
+    play_test_world on: "2030-01-10"
     user = users(:viajante)
     journey = user.journey
 
@@ -40,7 +41,7 @@ class UserTest < ActiveSupport::TestCase
     user.walks.create!(km: 5, walked_on: Date.current)
 
     assert_not journey.equal?(user.journey)
-    assert_operator user.journey.xp, :>, journey.xp
+    assert_equal [ 0, 5 ], [ journey.total_km, user.journey.total_km ]
   end
 
   test "jornada num mundo escolhido não é guardada" do
@@ -54,23 +55,33 @@ class UserTest < ActiveSupport::TestCase
     user = users(:viajante)
     journey = user.journey
 
-    with_world(test_world) { assert_equal "a1", user.journey.current_phase.key }
+    with_world(test_world) { assert_equal "a2", user.journey.current_phase.key }
     assert World.current.equal?(user.journey.world)
-    assert_not_equal "a1", journey.current_phase.key
+    assert_not_equal "a2", journey.current_phase.key
+  end
+
+  test "à meia-noite em que a próxima começa, a jornada guardada passa a ser a dela" do
+    play_two_test_worlds on: "2030-04-08"
+    user = users(:viajante)
+    walk_on user, 5, on: Date.new(2030, 3, 31)
+    travel_to Time.zone.local(2030, 3, 31, 23, 59, 59)
+    assert_equal [ "world", 5 ], [ user.journey.world.key, user.journey.total_km ]
+
+    travel_to Time.zone.local(2030, 4, 1)
+    assert_equal [ "world_next", 0 ], [ user.journey.world.key, user.journey.total_km ]
   end
 
   test "mudar os degraus refaz a jornada guardada" do
+    play_test_world on: "2030-02-06"
     user = users(:viajante)
+    climb_on user, 1, 12                          # 102 m: derruba b1
+    b1 = World.current.phase("b1")
+    assert_equal :defeated, user.journey.boss_status(b1)
 
-    with_world test_world do
-      walk_steady user, 30, until_days_ago: 6
-      walk_on user, 5, 12
-      walk_steady user, 18, until_days_ago: 3
-      climb_on user, 1, 12                        # 102 m: derruba b1
-      assert_equal :defeated, user.journey.boss_status(test_world.phase("b1"))
+    user.update!(stair_steps: 40)                 # 81,6 m: volta a esperar
+    assert_equal :waiting, user.journey.boss_status(b1)
 
-      user.update!(stair_steps: 40)
-      assert_equal :waiting, user.journey.boss_status(World.current.phase("b1"))
-    end
+    user.update!(stair_steps: 50)
+    assert_equal :defeated, user.journey.boss_status(b1)
   end
 end

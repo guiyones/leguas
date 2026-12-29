@@ -19,6 +19,33 @@ class World::BossTest < ActiveSupport::TestCase
     assert_not boss.defeated_on?(today, log: log(today => [ walk(15, 4.9) ]), since: today)
   end
 
+  test "distance compara o km que a tela mostra: 11,96 aparece como 12" do
+    bosses = [ boss(kind: "distance", km: 12), boss(kind: "distance_with_load", km: 12, load_kg: 5) ]
+
+    bosses.each do |boss|
+      assert boss.defeated_on?(today, log: log(today => [ walk(11.96, 5) ]), since: today)
+      assert_not boss.defeated_on?(today, log: log(today => [ walk(11.94, 5) ]), since: today)
+    end
+  end
+
+  test "só o ensaio de distância é cumprido por uma caminhada sozinha" do
+    assert boss(kind: "distance", km: 12).met_by?(walk(12))
+    assert_not boss(kind: "distance", km: 12).met_by?(walk(11))
+    assert boss(kind: "distance_with_load", km: 12, load_kg: 5).met_by?(walk(12, 5))
+    assert_not boss(kind: "distance_with_load", km: 12, load_kg: 5).met_by?(walk(12))
+    assert_not boss(kind: "consecutive_days", days: 2, km: 10, load_kg: 5).met_by?(walk(20, 5))
+    assert_not boss(kind: "climb", climb_m: 100).met_by?(walk(20))
+  end
+
+  test "consecutive_days arredonda a soma dos dias, não cada caminhada" do
+    boss = boss(kind: "consecutive_days", days: 2, km: 24, load_kg: 0)
+    two_days = ->(first, second) { log(today - 1 => [ walk(first) ], today => [ walk(second) ]) }
+
+    assert boss.defeated_on?(today, log: two_days.(11.94, 12.02), since: today - 1)          # 23,96
+    assert_not boss.defeated_on?(today, log: two_days.(11.92, 12.02), since: today - 1)      # 23,94
+    assert_not boss.defeated_on?(today, log: two_days.(11.96, 11.96), since: today - 1)      # 23,92
+  end
+
   test "climb soma as sessões do dia; climb_with_load só as com carga" do
     # 50 degraus × 0,17 = 8,5 m por subida
     assert boss(kind: "climb", climb_m: 100).defeated_on?(today, log: log(today => [ climb(6), climb(6) ]), since: today)
@@ -38,6 +65,20 @@ class World::BossTest < ActiveSupport::TestCase
     assert_not boss.defeated_on?(today, log: log(entries), since: today)
     assert_not boss.defeated_on?(today, log: log(today - 2 => [ walk(5, 5) ], today => [ walk(5, 5) ]), since: today - 2)
     assert_not boss.defeated_on?(today, log: log(today - 1 => [ walk(5) ], today => [ walk(5, 5) ]), since: today - 1)
+  end
+
+  test "chefe aparece na segunda da semana dele" do
+    boss = test_world.phase("a2").boss
+
+    assert_equal 3, boss.week
+    assert_equal Date.new(2030, 1, 21), boss.appears_on
+  end
+
+  test "chefe sem semana aparece no começo da região" do
+    boss = test_world.phase("b2").boss
+
+    assert_nil boss.week
+    assert_equal Date.new(2030, 2, 4), boss.appears_on
   end
 
   private

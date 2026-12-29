@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { steps: Number, rise: { type: Number, default: 0.17 } }
+  static values = { rise: { type: Number, default: 0.17 } }
   static targets = [ "climbs", "output", "steps" ]
 
   connect() {
@@ -14,7 +14,7 @@ export default class extends Controller {
   }
 
   update() {
-    const steps = this.hasStepsTarget ? parseInt(this.stepsTarget.value, 10) : this.stepsValue
+    const steps = parseInt(this.stepsTarget.value, 10)
     const climbs = parseInt(this.climbsTarget.value, 10)
 
     if (steps > 0 && climbs > 0) {

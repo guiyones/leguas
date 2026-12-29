@@ -13,10 +13,38 @@ class StairSessionTest < ActiveSupport::TestCase
     assert_equal 0, session.climb_m
   end
 
-  test "sem degraus no perfil não registra" do
+  test "sem os degraus não registra" do
     session = users(:novato).stair_sessions.new(climbs: 3, climbed_on: Date.current)
     assert_not session.valid?
-    assert_equal [ "Informe os degraus da sua escada no perfil antes de registrar subidas." ], session.errors.full_messages
+    assert_equal [ "Informe os degraus da sua escada antes de registrar subidas." ], session.errors.full_messages
+  end
+
+  test "a subida e os degraus são salvos juntos, ou nenhum dos dois" do
+    user = users(:viajante)
+    session = user.stair_sessions.new(climbs: 3, climbed_on: Date.current)
+
+    user.stair_steps = 5000
+    assert_not session.save_with_user
+    assert_equal [ 50, true ], [ user.stair_steps_in_database, session.new_record? ]
+
+    user.stair_steps = 62
+    session.climbs = 0
+    assert_not session.save_with_user
+    assert_equal [ 50, true ], [ user.stair_steps_in_database, session.new_record? ]
+
+    session.climbs = 3
+    assert session.save_with_user
+    assert_equal [ 62, 3 ], [ user.reload.stair_steps, session.reload.climbs ]
+  end
+
+  test "com os dois recusados, os dois dizem o erro" do
+    user = users(:viajante)
+    session = user.stair_sessions.new(climbs: 0, climbed_on: Date.current)
+    user.stair_steps = 5000
+
+    assert_not session.save_with_user
+    assert user.errors.include?(:stair_steps)
+    assert session.errors.include?(:climbs)
   end
 
   test "subidas inteiras e maiores que zero, até 500 por dia" do
@@ -39,9 +67,10 @@ class StairSessionTest < ActiveSupport::TestCase
   end
 
   test "mudar os degraus esquece celebrações que deixaram de valer" do
+    play_test_world on: "2030-01-10"
     user = users(:viajante)
-    user.celebrations.create!(key: "inexistente")
+    user.celebrations.create!(key: "landmark:a1_mark")
     user.update!(stair_steps: 60)
-    assert_not user.celebrations.exists?(key: "inexistente")
+    assert_not user.celebrations.exists?(key: "landmark:a1_mark")
   end
 end

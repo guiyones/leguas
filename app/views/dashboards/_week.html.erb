@@ -1,0 +1,60 @@
+<section data-testid="week" aria-labelledby="week-title">
+  <% if week %>
+    <header class="week-header">
+      <svg class="week-ring" width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+        <% done_count = week.challenges.count { progress.done?(it) } %>
+        <% week_ring_arcs(week.challenges.size).each.with_index(1) do |arc, position| %>
+          <path class="<%= "week-ring__done" if position <= done_count %>" d="<%= arc %>"/>
+        <% end %>
+        <text x="37" y="46" text-anchor="middle"><%= week.region_number %></text>
+      </svg>
+      <div>
+        <h1 id="week-title"><%= week_title week %></h1>
+        <p class="text-faded"><%= week_summary week, progress %></p>
+      </div>
+    </header>
+
+    <ul data-testid="challenges">
+      <% week.challenges.each do |challenge| %>
+        <% done = progress.done?(challenge) %>
+        <li class="week-item <%= "week-item--done" if done %>" data-done="<%= done %>">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="12"/>
+            <% if done %>
+              <path d="M8.5 14.5 L12.5 18.5 L19.5 10.5"/>
+            <% end %>
+          </svg>
+          <div>
+            <p class="font-bold"><%= week_item_name challenge, progress %></p>
+            <% if challenge.kind == :long_walk && progress.suggestion.capped? %>
+              <small><%= reduced_long_walk_line progress.suggestion %></small>
+            <% end %>
+          </div>
+          <p class="week-item__state"><%= challenge_state week, challenge, progress %></p>
+        </li>
+      <% end %>
+    </ul>
+
+    <% notes = { "Mochila" => week.load, "Nota" => week.note }.compact_blank %>
+    <% if notes.any? %>
+      <dl class="week-notes">
+        <% notes.each do |name, text| %>
+          <dt><%= name %></dt>
+          <dd><%= text %></dd>
+        <% end %>
+      </dl>
+    <% end %>
+  <% else %>
+    <% phase = journey.current_phase %>
+    <header class="week-header">
+      <div>
+        <h1 id="week-title"><%= phase.name %></h1>
+        <% if journey.finished? %>
+          <p class="text-faded">A rota inteira está andada.</p>
+        <% elsif phase.focus.present? %>
+          <p class="text-faded"><%= phase.focus %></p>
+        <% end %>
+      </div>
+    </header>
+  <% end %>
+</section>

@@ -1,7 +1,7 @@
 class World::Boss
   KINDS = %w[ distance distance_with_load climb climb_with_load consecutive_days ].freeze
 
-  attr_reader :name, :description, :kind, :km, :load_kg, :climb_m, :days, :phase
+  attr_reader :name, :description, :kind, :km, :load_kg, :climb_m, :days, :week, :phase
 
   def initialize(data, phase:)
     @name, @description, @kind = data.values_at("name", "description", "kind")
@@ -9,6 +9,7 @@ class World::Boss
     @load_kg = decimal(data["load_kg"])
     @climb_m = decimal(data["climb_m"])
     @days = data["days"]
+    @week = data["week"]
     @phase = phase
 
     validate
@@ -16,15 +17,32 @@ class World::Boss
 
   def defeated_on?(date, log:, since:)
     case kind
-    when "distance" then log.walks_on(date).any? { it.km >= km } && date >= since
-    when "distance_with_load" then log.walks_on(date).any? { it.km >= km && loaded?(it) } && date >= since
+    when "distance", "distance_with_load" then date >= since && log.walks_on(date).any? { met_by?(it) }
     when "climb" then date >= since && climbed(log.stair_sessions_on(date)) >= climb_m
     when "climb_with_load" then date >= since && climbed(log.stair_sessions_on(date).select { loaded?(it) }) >= climb_m
     when "consecutive_days" then consecutive_days_ending_on?(date, log: log, since: since)
     end
   end
 
-  def climb? = kind.start_with?("climb")
+  # Only a distance is met by a walk alone; the other kinds take a day's climbs or several days.
+  def met_by?(walk)
+    case kind
+    when "distance" then walk.reaches?(km)
+    when "distance_with_load" then walk.reaches?(km) && loaded?(walk)
+    end
+  end
+
+  def appears_on = phase.region.week_starts_on(week || 1)
+
+  # Quem chama é a fase, depois de montar as semanas dela.
+  def validate_week
+    if phase.weeks.none?
+      raise World::Invalid, "chefe #{name}: fase sem semanas não aceita week" if week
+    elsif phase.weeks.none? { it.region_number.eql?(week) }
+      range = phase.weeks.map(&:region_number).minmax.join(" a ")
+      raise World::Invalid, "chefe #{name}: week precisa ser uma semana da fase (#{range}), veio #{week.inspect}"
+    end
+  end
 
   private
     def loaded?(record) = (record.load_kg || 0) >= load_kg
@@ -36,7 +54,7 @@ class World::Boss
 
       window.first >= since &&
         window.all? { |day| log.walks_on(day).any? { loaded?(it) } } &&
-        window.sum { |day| log.walks_on(day).sum(&:km) } >= km
+        Walk.km_reach?(window.sum { |day| log.walks_on(day).sum(&:km) }, km)
     end
 
     def decimal(value) = value && BigDecimal(value.to_s)

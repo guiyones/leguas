@@ -7,6 +7,8 @@ class User < ApplicationRecord
   has_many :routes, dependent: :destroy
   has_many :missions, dependent: :destroy
   has_many :stair_sessions, dependent: :destroy
+  has_one :strava_connection, class_name: "Strava::Connection", dependent: :destroy
+  has_many :strava_ignored_activities, class_name: "Strava::IgnoredActivity", dependent: :destroy
 
   normalizes :email_address, with: -> { it.strip.downcase }
 
@@ -26,6 +28,8 @@ class User < ApplicationRecord
       current_journey
     end
   end
+
+  def walk_history(world: World.current) = WalkHistory.new(self, world: world)
 
   def training_log
     @training_log ||= TrainingLog.new(self)

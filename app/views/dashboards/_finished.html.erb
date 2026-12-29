@@ -1,0 +1,28 @@
+<%# Depois do último dia, sem outra peregrinação montada: o que foi feito, sem pedir mais nada. %>
+<% world = journey.world %>
+<section class="finished" data-testid="finished" aria-labelledby="finished-title">
+  <h1 id="finished-title">Peregrinação terminada</h1>
+  <p class="text-faded"><%= world.pilgrimage.name %>, de <%= full_span(*world.trip.trip_days.minmax) %></p>
+
+  <dl class="finished__numbers">
+    <div><dt>andados na viagem, numa rota de <%= format_number world.trip.km %></dt> <dd><%= format_km journey.trip_km %></dd></div>
+    <div><dt>de treino</dt> <dd><%= format_km journey.training_km %></dd></div>
+    <div><dt>semanas com carimbo</dt> <dd><%= journey.completed_weeks.size %> de <%= world.weeks.size %></dd></div>
+    <div><dt>ensaios cumpridos</dt> <dd><%= journey.rehearsals_done.size %> de <%= world.phases.count(&:boss?) %></dd></div>
+  </dl>
+
+  <h2 class="sr-only">Os dias da viagem</h2>
+  <ol class="week-days">
+    <% world.trip.trip_days.each do |date| %>
+      <% km = journey.user.training_log.km_on(date) %>
+      <%= tag.li class: [ "week-day", ("week-day--walked" if km.positive?) ], data: { day: date.iso8601 } do %>
+        <p><%= l(date, format: "%a").capitalize %> <%= date.day %></p>
+        <% if km.positive? %>
+          <strong><%= format_km km %></strong>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ol>
+
+  <%= link_to "Ver na Credencial", credential_path, class: "text-link finished__link" %>
+</section>

@@ -15,12 +15,25 @@ class StairSession < ApplicationRecord
 
   after_commit :forget_unreached_celebrations
 
+  def date = climbed_on
+
   def load_kg=(value)
     super(value.is_a?(String) ? value.tr(",", ".") : value)
   end
 
   def climb_m
     climbs * user.stair_steps.to_i * STEP_RISE_M
+  end
+
+  # Os degraus são do usuário e vêm no mesmo formulário: ou os dois ficam salvos, ou nenhum.
+  # Valida os dois antes, para a tela mostrar os erros de ambos.
+  def save_with_user
+    if [ user, self ].map(&:valid?).all?
+      transaction do
+        user.save!
+        save!
+      end
+    end
   end
 
   private
@@ -30,7 +43,7 @@ class StairSession < ApplicationRecord
     end
 
     def user_has_stair_steps
-      errors.add(:base, "Informe os degraus da sua escada no perfil antes de registrar subidas.") unless user&.stair_steps
+      errors.add(:base, "Informe os degraus da sua escada antes de registrar subidas.") unless user&.stair_steps
     end
 
     def daily_limit_respected

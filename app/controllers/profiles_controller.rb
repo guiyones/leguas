@@ -1,18 +1,13 @@
+# A conta fica em Caminhadas: o nome recusado volta na mesma tela.
 class ProfilesController < ApplicationController
-  include ProgressRedirect
-
-  def edit
-    @user = Current.user
-  end
-
   def update
-    @user = Current.user
-    @user.assign_attributes(params.expect(user: [ :name, :daily_goal_km, :stair_steps ]))
+    Current.user.assign_attributes(params.expect(user: [ :name ]))
 
-    if @user.save(context: :traveler)
-      redirect_to_celebration_or root_path, notice: "Perfil atualizado."
+    if Current.user.save(context: :traveler)
+      redirect_to walks_path, notice: "Nome atualizado."
     else
-      render :edit, status: :unprocessable_entity
+      @history = Current.user.walk_history
+      render "walks/index", status: :unprocessable_entity
     end
   end
 end

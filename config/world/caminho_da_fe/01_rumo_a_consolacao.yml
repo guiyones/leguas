@@ -1,0 +1,226 @@
+# O treino: 17 semanas, de 4/1 a 1/5/2027, sobre o mapa do ramal de Águas da Prata a
+# Consolação. Os números cobrados ficam em challenges; o resto é texto para a tela.
+# Km entre as cidades: Planilha 15 da AACF, edição 19.3. Fontes dos km e das histórias em
+# docs/fontes-do-mundo.md.
+key: rumo_a_consolacao
+trophy_name: Chegada a Consolação
+start_name: Águas da Prata
+start_story: Em 1876, um caçador notou que os bichos preferiam beber numa nascente do Ribeirão da Prata. Provou a água, gostou, e a fama das fontes fez nascer a estância. O Caminho da Fé foi inaugurado aqui, em 2003.
+starts_on: 2027-01-04
+# O plano a 5 km/h soma 524 km; 520 dá folga para chegar a Consolação cumprindo só ele.
+planned_km: 520
+phases:
+  - key: ate_andradas
+    name: Até Andradas
+    focus: Aumentar a longa aos poucos
+    km: 30
+    insignia_name: Divisa de Minas
+    weeks:
+      - short_walks: 2 de 45 min
+        load: 2–3 kg
+        note: Use o calçado do Caminho desde já.
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: 3 kg
+        note: "Cuide dos pés: pare no primeiro ponto quente."
+        challenges:
+          long_walk: { km: 11 }
+          walks: { count: 2, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: 3–4 kg
+        note: Boa semana para incluir uma subida.
+        challenges:
+          long_walk: { km: 12 }
+          walks: { count: 2, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: 3–4 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves."
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 3
+      name: Ensaio de 12 km
+      description: 12 km numa caminhada.
+      kind: distance
+      km: 12
+    landmarks:
+      - key: andradas
+        name: Andradas
+        at_km: 30
+        story: Andradas já é Minas Gerais. De Águas da Prata até aqui são 30 km de mapa. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
+
+  - key: ate_ouro_fino
+    name: Até Ouro Fino
+    focus: Descidas e os primeiros dias seguidos
+    km: 42
+    insignia_name: Bota Amaciada
+    weeks:
+      - short_walks: 3 de 45 min
+        load: 4–5 kg
+        note: Longa com morros. Começam as descidas, uma vez por semana.
+        challenges:
+          long_walk: { km: 13 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 3 de 45 min
+        load: 4–5 kg
+        note: Primeiro fim de semana duplo. Mantenha a descida semanal. Carnaval na terça, 9/2.
+        challenges:
+          long_walk: { km: 14.5 }
+          next_day_walk: { km: 6 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 3 de 45 min
+        load: 5 kg
+        note: Continue com uma descida na semana.
+        challenges:
+          long_walk: { km: 16 }
+          next_day_walk: { km: 8 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: 5 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves."
+        challenges:
+          long_walk: { km: 12 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 7
+      name: Ensaio de 16 km
+      description: 16 km numa caminhada.
+      kind: distance
+      km: 16
+    landmarks:
+      - key: serra_dos_lima
+        name: Serra dos Lima
+        arrival: à Serra dos Lima
+        at_km: 16
+        story: Os últimos 4 km antes do bairro são de subida íngreme, conhecida como morro do Pinga-Fogo. No alto da serra há sítios de café, um deles a cerca de 1.400 m de altitude.
+      - key: barra
+        name: Barra
+        arrival: à Barra
+        at_km: 22
+        story: Do alto da serra já se vê o vilarejo, e a estrada desce até ele. É um bairro de lavouras de café e milho. Daqui até Crisólia são 14 km de mapa.
+      - key: crisolia
+        name: Crisólia
+        at_km: 36
+        story: "A igreja fica bem no centro, ao lado de um jardim com bancos e sombra: bom lugar para descansar os pés. É distrito de Ouro Fino, e a cidade está a 6 km de mapa."
+      - key: ouro_fino
+        name: Ouro Fino
+        at_km: 42
+        story: O nome vem do ouro que aparecia nas bateias dos mineradores. Na entrada da cidade, à beira da MG-290, fica o monumento ao Menino da Porteira, o da moda de viola.
+
+  - key: ate_tocos_do_moji
+    name: Até Tocos do Moji
+    focus: Bastões e dias seguidos mais longos
+    km: 48
+    insignia_name: Fôlego de Serra
+    weeks:
+      - short_walks: 3 de 45 min
+        load: 5–6 kg
+        note: Longa com morros. Hora de começar com os bastões.
+        challenges:
+          long_walk: { km: 17.5 }
+          next_day_walk: { km: 10 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 3 de 45 min
+        load: 6 kg
+        note: "Meça a perda de suor: pese-se antes e depois da longa."
+        challenges:
+          long_walk: { km: 19 }
+          next_day_walk: { km: 10 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 3 de 45 min
+        load: 6–7 kg
+        note: Mantenha a descida semanal, leve os bastões na longa e teste o lanche da viagem.
+        challenges:
+          long_walk: { km: 21 }
+          next_day_walk: { km: 12 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: 6–7 kg
+        light: true
+        note: "Semana de alívio: caminhadas leves. Sexta-feira Santa em 26/3, Páscoa em 28/3."
+        challenges:
+          long_walk: { km: 15 }
+          walks: { count: 2, min_minutes: 45 }
+    boss:
+      week: 11
+      name: Ensaio de 21 km
+      description: 21 km numa caminhada.
+      kind: distance
+      km: 21
+    landmarks:
+      - key: inconfidentes
+        name: Inconfidentes
+        at_km: 10
+        story: Em 1909, o povoado virou uma colônia agrícola, dividida em 205 lotes para italianos, alemães, russos, estonianos e gente de outros países. O nome homenageia os participantes da Inconfidência Mineira.
+      - key: borda_da_mata
+        name: Borda da Mata
+        at_km: 30
+        story: É conhecida como a Capital Nacional do Pijama, pelas confecções da cidade. A povoação cresceu à margem da estrada, onde a mata encontrava o campo. Até Consolação faltam 59 km de mapa.
+      - key: tocos_do_moji
+        name: Tocos do Moji
+        at_km: 48
+        story: Cidade cercada de montanhas de até 1.600 m. É a primeira banhada pelo rio Moji-Guaçu, bem perto da nascente. Nas roças em volta se plantam café, morango e batata.
+
+  - key: ate_consolacao
+    name: Até Consolação
+    focus: Subidas longas, ensaio geral e redução
+    km: 41
+    insignia_name: Ensaio Cumprido
+    weeks:
+      - short_walks: 3 de 45 min
+        load: peso real
+        note: Na longa, busque 600 m de subida e anote seu ritmo na subida.
+        challenges:
+          long_walk: { km: 23 }
+          next_day_walk: { km: 15 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 3 de 45 min
+        load: peso real
+        note: Na longa, busque de 800 a 1.000 m de subida.
+        challenges:
+          long_walk: { km: 25 }
+          next_day_walk: { km: 18 }
+          walks: { count: 3, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: kit completo
+        note: Ensaio geral, com tudo como na viagem. É o último fim de semana duplo.
+        challenges:
+          long_walk: { km: 28 }
+          next_day_walk: { km: 20 }
+          walks: { count: 2, min_minutes: 45 }
+      - short_walks: 2 de 45 min
+        load: peso real
+        light: true
+        note: Semana de redução, com 25% menos volume. Tiradentes na quarta, 21/4.
+        challenges:
+          long_walk: { km: 15 }
+          walks: { count: 2, min_minutes: 45 }
+      - long_walk_weekday: 0   # segunda; sem isto, a longa é no sábado (5)
+        short_walks: 2 de 30 min
+        load: metade do peso
+        light: true
+        note: Longa leve na segunda, 26/4. Descanse na sexta, 30/4. No sábado você viaja, e no domingo começa a andar.
+        challenges:
+          long_walk: { km: 10 }
+          walks: { count: 2, min_minutes: 30 }
+    boss:
+      week: 15
+      name: Ensaio de 28 km
+      description: 28 km numa caminhada.
+      kind: distance
+      km: 28
+    landmarks:
+      - key: estiva
+        name: Estiva
+        at_km: 22
+        story: Os tropeiros perdiam burros de carga nos atoleiros daqui. A solução foi uma estiva, uma passagem de 210 metros feita de toras roliças, e a cidade ficou com o nome. Hoje ela é a Terra do Morango.
+      - key: consolacao
+        name: Consolação
+        at_km: 41
+        story: O guia do Caminho conta que, na entrada da cidade, há uma fábrica de polvilho, com a mandioca secando dos dois lados da estrada. A credencial sai no Santo Sabor, ao lado do portal da entrada (ligue antes, para saber o horário), e daqui a viagem começa, em 2/5.
+        sleep: "Noite de sábado, 1/5: Pousada Dona Elza (a partir de R$ 150) ou Casa Amarela (R$ 145), as duas com jantar e café, ou Capivary (R$ 80 a R$ 90), por pessoa, em dez/2026. É feriado: reserve cedo."

@@ -1,0 +1,18 @@
+<%# As caminhadas de uma peregrinação que não é a do momento. %>
+<% @page_title = "Caminhadas do #{@world.pilgrimage.title}" %>
+<% @wide = :week %>
+
+<div class="walks">
+  <div>
+    <header class="walks__header">
+      <h1><%= @page_title %></h1>
+      <%= link_to "Voltar a Caminhadas", walks_path, class: "text-link" %>
+    </header>
+
+    <%= render "walks/groups", history: @history %>
+  </div>
+
+  <aside>
+    <%= render "walks/totals", history: @history %>
+  </aside>
+</div>

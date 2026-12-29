@@ -1,0 +1,451 @@
+/* O topo, em toda tela, e as telas Semana e Caminho. */
+@layer components {
+  .topbar {
+    background: var(--color-arrow);
+    color: var(--color-ink);
+    font: 500 1.0625rem/1.4 var(--font-text);
+  }
+
+  .topbar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.875rem;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 0.875rem 1.25rem;
+  }
+
+  /* O perfil vem logo abaixo, na mesma faixa. */
+  .topbar:has(+ .route-band, + main > #place:first-child .route-band) .topbar__bar { padding-bottom: 0.25rem; }
+
+  .topbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .topbar__arrow {
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  .topbar__name {
+    font: 800 1.75rem/1.05 var(--font-title);
+  }
+
+  .topbar__pilgrimage {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .topbar__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .topbar__links a { border-bottom: 3px solid transparent; }
+  .topbar__links a:hover,
+  .topbar__links a[aria-current] { border-color: currentColor; }
+  .topbar__links a[aria-current] { font-weight: 800; }
+
+  .topbar__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.125rem;
+    margin-left: auto;
+    font-size: 1rem;
+  }
+
+  .topbar__departure strong { font: 800 1.5rem/1.4 var(--font-title); }
+
+  .topbar__strava {
+    display: block;
+    padding: 0.5625rem 1rem;
+    font-weight: 700;
+    color: white;
+    background: var(--color-ink);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .topbar__strava:hover { background: var(--color-forest); }
+
+  .topbar :is(a, button):focus-visible {
+    outline: 3px solid var(--color-stamp);
+    outline-offset: 3px;
+  }
+
+  .route-band { background: var(--color-arrow); }
+
+  .route-profile {
+    display: block;
+    width: 100%;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    overflow: visible;
+    font: 500 14.5px var(--font-text);
+    fill: var(--color-ink);
+  }
+
+  .route-profile__backdrop { fill: var(--color-arrow-dark); }
+  .route-profile__section { fill: var(--color-forest); }
+  .route-profile__section--trip { fill: var(--color-stamp); }
+  .route-profile__walked { fill: var(--color-forest-dark); }
+  .route-profile__walked--trip { fill: var(--color-stamp-dark); }
+
+  .route-profile__line {
+    fill: none;
+    stroke: white;
+    stroke-width: 5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .route-profile__caption { font-size: 16px; }
+
+  .route-profile__stop line { stroke: white; stroke-opacity: 0.45; }
+  .route-profile__dot { fill: var(--color-arrow); stroke: var(--color-ink); stroke-width: 2; }
+  .route-profile__stop--passed .route-profile__dot { fill: white; }
+  .route-profile__stop--strong text { font-weight: 800; }
+  .route-profile__target { fill: transparent; }
+  .route-profile__ring { fill: none; stroke: white; stroke-width: 4; }
+
+  .route-profile__stop:hover text { text-decoration: underline; }
+  .route-profile__stop:focus-visible { outline: none; }
+  .route-profile__stop:focus-visible text { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; }
+  .route-profile__stop:focus-visible .route-profile__target { stroke: white; stroke-width: 4; }
+
+  .route-profile__here { pointer-events: none; }
+  .route-profile__here .route-profile__caption { font-weight: 800; }
+  .route-profile__pin { fill: var(--color-ink); }
+  .route-profile__arrow { fill: var(--color-arrow); }
+
+  .week-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 2.25rem;
+  }
+
+  @media (width >= 64rem) {
+    .week-page { grid-template-columns: minmax(0, 1fr) 23.25rem; }
+  }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .week-ring {
+    flex-shrink: 0;
+    font: 800 26px var(--font-title);
+    fill: var(--color-ink);
+  }
+
+  .week-ring path { fill: none; stroke: var(--color-line); stroke-width: 7; }
+  .week-ring .week-ring__done { stroke: var(--color-stamp); }
+
+  .week-item {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.5625rem 0;
+    font-size: 1.1875rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .week-item circle { fill: none; stroke: var(--color-outline); stroke-width: 2; }
+  .week-item path { fill: none; stroke: white; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .week-item small { display: block; font-size: 1rem; color: var(--color-faded); }
+  .week-item__state { font-size: 1.0625rem; color: var(--color-faded); }
+  .week-item--done circle { fill: var(--color-stamp); stroke: var(--color-stamp); }
+  .week-item--done .week-item__state { font-weight: 700; color: var(--color-stamp); }
+
+  .week-notes {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem 0.875rem;
+    margin-top: 0.25rem;
+    padding: 0.6875rem 0.875rem;
+    background: var(--color-notice);
+  }
+
+  .week-notes dt { font-weight: 800; }
+
+  .week-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+
+  .week-day {
+    min-height: 3.875rem;
+    padding: 0.375rem 0.125rem;
+    font-size: 0.9375rem;
+    border-top: 4px solid var(--color-line);
+  }
+
+  .week-day strong { display: block; font-size: 1.0625rem; }
+  .week-day--today { padding-left: 0.5rem; background: var(--color-notice); border-color: var(--color-arrow); }
+  .week-day--walked { border-color: var(--color-stamp); }
+
+  /* A Semana depois do último dia da peregrinação. */
+  .finished .text-faded { margin-top: 0.125rem; }
+
+  .finished__numbers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 0.875rem 0 1.125rem;
+    padding: 0.875rem 0;
+    border-block: 1px solid var(--color-line);
+  }
+
+  .finished__numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .finished__numbers dd { font: 800 2rem/1.4 var(--font-title); }
+  .finished__link { display: inline-block; margin-top: 0.875rem; font-size: 1.125rem; }
+
+  /* A placa em forma de seta. */
+  .signpost {
+    padding: 1.25rem 3rem 1.25rem 1.375rem;
+    color: white;
+    background: var(--color-forest);
+    border-radius: 6px 0 0 6px;
+    clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%);
+  }
+
+  .signpost h2 { margin: 2px 0 4px; font-size: 1.875rem; }
+  .signpost__km { margin-bottom: 0.5rem; font-size: 1.1875rem; font-weight: 800; color: var(--color-arrow); }
+
+  .rehearsals li {
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .rehearsals li + li {
+    margin-top: 0.625rem;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .rehearsals h3 { font-size: 1.25rem; }
+  .rehearsals p { line-height: 1.3; }
+
+  .week-row {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* A linha de cima vai de ponta a ponta da página, por cima da margem dela. */
+  @media (width >= 64rem) {
+    .week-row {
+      grid-column: 1 / -1;
+      margin: -0.375rem -1.25rem 0;
+      padding-inline: 1.25rem;
+    }
+  }
+
+  .week-row :is(h2, h2 + p) { display: inline; }
+  .week-row h2 { margin-right: 0.5rem; }
+
+  .week-row ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr));
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  .week-row__km { display: block; line-height: 1.3; }
+
+  /* No Caminho o aviso é uma tira de ponta a ponta entre o topo e o perfil. */
+  main:has(> #place) > .flash {
+    padding-inline: max(1.25rem, (100% - 80.625rem) / 2);
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  /* O quadro verde da cidade: a história e, ao lado, só as dicas que existem. */
+  .place {
+    color: white;
+    background: var(--color-forest);
+  }
+
+  .place__columns {
+    display: grid;
+    gap: 1.25rem 1.875rem;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 1.25rem;
+    font-size: 1.03125rem;
+    line-height: 1.36;
+  }
+
+  @media (width >= 64rem) {
+    .place__columns:has(section) { grid-template-columns: 20.625rem repeat(3, minmax(0, 1fr)); }
+  }
+
+  .place h1 { font-size: 2.25rem; }
+  .place h1:focus-visible { outline: 3px solid var(--color-arrow); outline-offset: 4px; }
+  .place h2 { margin-bottom: 0.25rem; font-size: 1.25rem; color: var(--color-arrow); }
+  .place__when { margin-bottom: 0.375rem; font-size: 1.125rem; font-weight: 800; color: var(--color-arrow); }
+  .place__situation { margin-top: 0.25rem; font-weight: 800; }
+  .place__story { max-width: 44rem; margin-top: 0.375rem; }
+  .place section p + p { margin-top: 0.375rem; }
+
+  .stretches {
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 1.375rem 1.25rem 1.625rem;
+  }
+
+  @media (width >= 64rem) {
+    .stretches { flex-direction: row; }
+  }
+
+  .stretch {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 0.625rem;
+    border-top: 5px solid var(--color-line);
+  }
+
+  /* A viagem tem os nomes mais longos, com o dia ao lado. */
+  .stretch--wide { flex-grow: 1.18; }
+  .stretch--trip, .stretch--walked { border-color: var(--color-stamp); }
+  .stretch--current { border-color: var(--color-arrow); }
+
+  .stretch h2 { font-size: 1.4375rem; }
+  .stretch__period { margin-top: 0.1875rem; font-weight: 700; }
+  .stretch__focus { font-size: 1rem; line-height: 1.3; color: var(--color-faded); }
+  .stretch ul { margin: 0.625rem 0 0.75rem; }
+
+  .stretch__town {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.3125rem 0.375rem 0.3125rem 0;
+    border-radius: 4px;
+  }
+
+  .stretch__town::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--color-outline);
+    border-radius: 50%;
+  }
+
+  .stretch__town strong { font-weight: 700; }
+  .stretch__town span { font-size: 0.96875rem; color: var(--color-faded); }
+  .stretch__town:hover strong { text-decoration: underline; }
+  .stretch__town:focus-visible { outline: 3px solid var(--color-stamp); }
+  [data-reached="true"] > .stretch__town::before { background: var(--color-stamp); border-color: var(--color-stamp); }
+
+  .stretch__town[aria-current] {
+    margin-left: -0.375rem;
+    padding-left: 0.375rem;
+    color: white;
+    background: var(--color-forest);
+  }
+
+  .stretch__town[aria-current] span { color: white; }
+  .stretch__town[aria-current]::before { background: var(--color-arrow); border-color: var(--color-arrow); }
+
+  .stretch__rehearsal {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    margin-top: auto;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .stretch__rehearsal h3 { font: 700 1rem/1.25 var(--font-text); }
+  .stretch__rehearsal p { color: var(--color-faded); }
+  .stretch__rehearsal .week-symbol { margin: 0; }
+
+  /* Na mesma largura dos trechos, logo acima. */
+  .plan {
+    width: 100%;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 2rem;
+  }
+
+  .plan summary {
+    width: fit-content;
+    font: 800 1.4375rem/1.1 var(--font-title);
+    cursor: pointer;
+  }
+
+  .plan summary:focus-visible { outline: 3px solid var(--color-stamp); outline-offset: 4px; }
+
+  .plan table {
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .plan :is(th, td) {
+    padding: 0.35rem 1.125rem 0.35rem 0;
+    vertical-align: top;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .plan thead th { color: var(--color-faded); }
+  .plan .plan__note { width: 100%; padding-right: 0; white-space: normal; }
+  .plan__rehearsal th { color: var(--color-wine); }
+
+  .week-symbol {
+    display: block;
+    flex-shrink: 0;
+    margin: 0 auto;
+    font: 800 20px var(--font-title);
+    fill: var(--color-ink);
+  }
+
+  .rehearsals .week-symbol { margin: 0; }
+
+  .week-symbol__shape { fill: none; stroke: var(--color-wine); stroke-width: 1.6; }
+  .week-symbol__ring { fill: none; stroke: white; stroke-width: 1.5; }
+  .week-symbol--plain .week-symbol__shape { stroke: var(--color-outline); stroke-dasharray: 4 3; }
+
+  .week-symbol--stamped,
+  .week-symbol--rehearsal-waiting,
+  .week-symbol--rehearsal-done { fill: white; }
+
+  .week-symbol--stamped .week-symbol__shape { fill: var(--color-stamp); stroke: none; }
+  .week-symbol--rehearsal-waiting .week-symbol__shape { fill: var(--color-stamp); stroke-width: 3; }
+  .week-symbol--rehearsal-done .week-symbol__shape { fill: var(--color-wine); }
+  .week-symbol--rehearsal-only .week-symbol__shape { fill: var(--color-wine-light); stroke-width: 3; }
+  .week-symbol--trip .week-symbol__shape { fill: var(--color-arrow); stroke: none; }
+
+  .week-symbol--current:is(.week-symbol--plain, .week-symbol--rehearsal) .week-symbol__shape { fill: var(--color-notice); stroke-width: 3; }
+  .week-symbol--current.week-symbol--plain .week-symbol__shape { stroke: var(--color-ink); stroke-dasharray: none; }
+
+  /* O símbolo já pintado não muda na semana atual: quem a marca é o texto. */
+  .week-symbol--current:not(.week-symbol--plain, .week-symbol--rehearsal) + .week-row__km,
+  [data-trip][aria-current] .week-row__km { font-weight: 800; background: var(--color-notice); }
+}

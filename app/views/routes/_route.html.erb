@@ -1,5 +1,5 @@
-<li class="flex flex-col gap-3 border-b border-gold/20 pb-3" data-route-card>
-  <div class="overflow-hidden rounded border border-gold/30 [&>svg]:block [&>svg]:w-full [&>img]:block [&>img]:w-full">
+<li class="flex flex-col gap-3 border-b border-ink/20 pb-3" data-route-card>
+  <div class="overflow-hidden rounded border border-ink/30 [&>svg]:block [&>svg]:w-full [&>img]:block [&>img]:w-full">
     <%= route_map(route) %>
   </div>
   <div class="min-w-0">
@@ -11,6 +11,6 @@
     <%= link_to "Editar", edit_route_path(route), class: "btn-game btn-game--secondary text-sm min-h-0 py-2 px-3" %>
     <%= button_to "Excluir", route_path(route), method: :delete,
           class: "btn-game btn-game--secondary text-sm min-h-0 py-2 px-3",
-          form: { data: { turbo_confirm: "Excluir essa rota? As caminhadas feitas nela continuam no histórico." } } %>
+          form: { data: { turbo_confirm: "Excluir essa rota? As caminhadas feitas nela continuam na lista." } } %>
   </div>
 </li>

@@ -1,0 +1,22 @@
+<% @page_title = "Semana" %>
+<% @wide = :week %>
+<% content_for :profile, route_profile(@journey) %>
+<% if Current.user.strava_connection&.sync_due? %>
+  <div data-controller="strava-sync" data-strava-sync-url-value="<%= strava_sync_path %>"></div>
+<% end %>
+
+<% if @journey.world.finished? %>
+  <%= render "dashboards/finished", journey: @journey %>
+<% else %>
+  <div class="week-page" data-testid="dashboard">
+    <div>
+      <%= render "dashboards/week", journey: @journey, week: @week, progress: @week_progress %>
+      <%= render "dashboards/days", journey: @journey, week: @week %>
+    </div>
+    <aside>
+      <%= render "dashboards/next_stop", journey: @journey %>
+      <%= render "dashboards/rehearsals", journey: @journey %>
+    </aside>
+    <%= render "dashboards/weeks", journey: @journey %>
+  </div>
+<% end %>

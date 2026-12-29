@@ -1,0 +1,26 @@
+<%# Uma semana ou, inteira num grupo só, a viagem. %>
+<% week = group.week %>
+<%= tag.section class: "walk-group", data: week ? { week: week.region_number } : { trip: group.region.key } do %>
+  <header class="walk-group__header">
+    <% if week %>
+      <% symbol = week_symbol(history.journey, week)
+         current = week.covers?(Date.current) %>
+      <%= render "shared/week_symbol", number: week.region_number, symbol: symbol, current: current %>
+      <div>
+        <h2>Semana <%= week.region_number %></h2>
+        <p><%= [ long_span(week.starts_on, week.ends_on), ("em andamento" if current) ].compact.join(", ") %><% if text = week_symbol_text(week, symbol) %><span class="sr-only">, <%= text %></span><% end %></p>
+      </div>
+    <% else %>
+      <%= render "shared/trip_symbol" %>
+      <div>
+        <h2>A viagem</h2>
+        <p><%= long_span(*group.region.trip_days.minmax) %></p>
+      </div>
+    <% end %>
+    <strong class="walk-group__km"><%= format_km group.km %></strong>
+  </header>
+
+  <ul>
+    <%= render partial: "walks/entry", collection: group.entries, locals: { history: history, year: false } %>
+  </ul>
+<% end %>

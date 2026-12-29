@@ -1,18 +1,16 @@
 <%= form_with model: stair_session, class: "flex flex-col gap-4",
-      data: { controller: "climb-preview", climb_preview_steps_value: Current.user.stair_steps.to_i,
-              climb_preview_rise_value: StairSession::STEP_RISE_M.to_f } do |form| %>
-  <% if Current.user.stair_steps_in_database.nil? %>
-    <div class="flex flex-col gap-2">
-      <%= label_tag "user_stair_steps", "Quantos degraus tem uma subida?" %>
-      <%= number_field_tag "user[stair_steps]", Current.user.stair_steps, id: "user_stair_steps", min: 1, max: 1000,
-            required: true, inputmode: "numeric", class: "field",
-            data: { climb_preview_target: "steps", action: "input->climb-preview#update" } %>
-      <p class="caption">Conte da calçada ao topo, sem os patamares. Fica salvo no seu perfil.</p>
-      <% Current.user.errors.full_messages_for(:stair_steps).each do |message| %>
-        <p class="field-error"><%= message %></p>
-      <% end %>
-    </div>
-  <% end %>
+      data: { controller: "climb-preview", climb_preview_rise_value: StairSession::STEP_RISE_M.to_f } do |form| %>
+  <div class="flex flex-col gap-2">
+    <%= label_tag "user_stair_steps", "Quantos degraus tem uma subida?" %>
+    <%= number_field_tag "user[stair_steps]", Current.user.stair_steps, id: "user_stair_steps", min: 1, max: 1000,
+          required: true, inputmode: "numeric", class: "field",
+          data: { climb_preview_target: "steps", action: "input->climb-preview#update" } %>
+    <p class="caption">Conte da calçada ao topo, sem os patamares. O número vale para todas as subidas, também as já registradas.</p>
+    <%# Os dois erros falam dos degraus: o de quem apagou o número vale mais que o de quem nunca disse. %>
+    <% (Current.user.errors.full_messages_for(:stair_steps).presence || stair_session.errors.full_messages_for(:base)).each do |message| %>
+      <p class="field-error"><%= message %></p>
+    <% end %>
+  </div>
 
   <div class="flex flex-col gap-2">
     <%= form.label :climbs, "Quantas subidas?" %>
@@ -28,7 +26,7 @@
       </div>
     <% end %>
     <p class="caption" data-climb-preview-target="output" aria-live="polite"></p>
-    <% (stair_session.errors.full_messages_for(:climbs) + stair_session.errors.full_messages_for(:base)).each do |message| %>
+    <% stair_session.errors.full_messages_for(:climbs).each do |message| %>
       <p class="field-error"><%= message %></p>
     <% end %>
   </div>

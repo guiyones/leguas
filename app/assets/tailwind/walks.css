@@ -1,0 +1,137 @@
+@layer components {
+  /* Link, ou botão com cara de link, nas telas claras. */
+  .text-link {
+    font-weight: 700;
+    color: var(--color-stamp);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .text-link:hover { color: var(--color-ink); }
+  .text-link:focus-visible { outline: 3px solid var(--color-stamp); outline-offset: 3px; }
+
+  .walks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem;
+    align-items: start;
+  }
+
+  .walks__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .walks__header h1 { margin-right: auto; }
+  .walks__others { border-top: 3px solid var(--color-ink); }
+
+  .walk-group { margin-bottom: 1.25rem; }
+
+  .walk-group__header {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding-bottom: 0.375rem;
+    border-bottom: 3px solid var(--color-ink);
+  }
+
+  .walk-group__header .week-symbol { margin: 0; }
+  .walk-group__header h2 { font-size: 1.5rem; }
+  .walk-group__header p { font-size: 1rem; color: var(--color-faded); }
+  .walk-group__km { margin-left: auto; font: 800 1.5rem/1.4 var(--font-title); }
+
+  .walk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    align-items: center;
+    padding: 0.4375rem 0;
+    line-height: 1.2;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .walk__day { font-weight: 700; }
+  .walk__trace { min-height: 46px; display: flex; align-items: center; }
+  .walk__km { font: 800 1.3125rem/1.2 var(--font-title); }
+  .walk--long .walk__km { font-size: 1.625rem; }
+  .walk__fact small { display: block; font-size: 0.90625rem; color: var(--color-faded); }
+
+  .walk__feats { font-size: 1rem; color: var(--color-faded); }
+  .walk__feats > * { display: block; }
+  .walk__rehearsal { color: var(--color-wine); }
+  .walk__stamp { color: var(--color-forest); }
+
+  .walk__actions { font-size: 0.90625rem; line-height: 1.5; }
+  .walk__notes { width: 100%; font-size: 0.90625rem; color: var(--color-faded); }
+
+  .walk-trace { display: block; width: 76px; height: 46px; }
+  .walk-trace polyline { fill: none; stroke: var(--color-stamp); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .walk-trace circle { fill: var(--color-arrow); stroke: var(--color-ink); stroke-width: 1.6; }
+
+  @media (width >= 64rem) {
+    .walks { grid-template-columns: minmax(0, 1fr) 20.625rem; }
+
+    .walk {
+      display: grid;
+      grid-template-columns: 5.75rem 5.25rem 6.5rem 7rem 5.75rem 6rem minmax(0, 1fr) auto;
+    }
+
+    /* A data com o ano é mais larga, e lá não há o que a caminhada cumpriu. */
+    .walks__others .walk { grid-template-columns: 8.25rem 5.25rem 6.5rem 7rem 5.75rem 6rem minmax(0, 1fr) auto; }
+
+    /* A escada não tem traçado nem tempo: "12 subidas" ocupa também a coluna do tempo. */
+    .walk__km--stairs { grid-column: 3 / span 2; }
+
+    .walk__feats { text-align: right; }
+    .walk__actions { text-align: right; }
+    .walk__notes { grid-column: 3 / -1; }
+  }
+
+  .walk-totals {
+    padding: 1.375rem 1.5rem;
+    color: white;
+    background: var(--color-forest);
+  }
+
+  .walk-totals__km { font: 800 2.875rem/1 var(--font-title); }
+
+  .walk-totals dl {
+    display: grid;
+    gap: 0.4375rem;
+    margin-top: 1rem;
+  }
+
+  .walk-totals dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.9rem;
+    gap: 0.625rem;
+  }
+
+  .walk-totals dd { font-weight: 800; white-space: nowrap; }
+
+  .walks__box {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .walks__box h2 { margin-bottom: 0.1875rem; font-size: 1.3125rem; }
+  .walks__box p + * { margin-top: 0.3125rem; }
+
+  .walks__account {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .walks__account details[open] { width: 100%; }
+  .walks__account summary { width: fit-content; list-style: none; }
+
+  .walks__account details form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+}

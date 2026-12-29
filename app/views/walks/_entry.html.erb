@@ -1,0 +1,45 @@
+<%# Uma caminhada ou uma escada. O campo sem valor fica vazio, para as colunas não saírem do lugar. %>
+<% walk = entry if entry.is_a?(Walk)
+   role = history.role_of(walk) if walk
+   climb_m = walk ? walk.elevation_gain_m.to_i : entry.climb_m.round
+   notes = entry_notes(entry) %>
+<li class="walk <%= "walk--long" if role == :long_walk %>">
+  <span class="walk__day"><%= entry_day entry, year: year %></span>
+
+  <% if walk %>
+    <% drawing = walk_trace(walk.trace) %>
+    <span class="walk__trace">
+      <% if walk.strava? %>
+        <%= link_to "https://www.strava.com/activities/#{walk.strava_activity_id}", class: "text-link", target: "_blank", rel: "noopener", title: ("Ver no Strava" if drawing) do %><%= drawing %><%= tag.span "Ver no Strava", class: ("sr-only" if drawing) %><% end %>
+      <% else %>
+        <%= drawing %>
+      <% end %>
+    </span>
+    <strong class="walk__km"><%= format_km walk.km %></strong>
+    <span class="walk__fact"><% if walk.duration_s %><%= short_duration walk.duration_s %> <small><%= pace_per_km walk.km, walk.duration_s %></small><% end %></span>
+  <% else %>
+    <strong class="walk__km walk__km--stairs"><%= entry.climbs %> <%= entry.climbs == 1 ? "subida" : "subidas" %></strong>
+  <% end %>
+
+  <span class="walk__fact"><% if climb_m.positive? %><%= number_with_delimiter climb_m %> m <small>de subida</small><% end %></span>
+  <span class="walk__fact"><% if entry.load_kg %><%= format_number entry.load_kg %> kg <small>na mochila</small><% end %></span>
+
+  <span class="walk__feats">
+    <% if walk %>
+      <% if role %>
+        <span><%= walk_role_text role, history.journey.world.week_on(walk.date) %></span>
+      <% end %>
+      <%= safe_join history.feats_of(walk).map { walk_feat_tag(it) }, " " %>
+    <% end %>
+  </span>
+
+  <span class="walk__actions">
+    <%= link_to "Editar", [ :edit, entry ], class: "text-link", aria: { label: "Editar #{entry_name(entry)}" } %>
+    <%= button_to "Excluir", entry, method: :delete, class: "text-link", aria: { label: "Excluir #{entry_name(entry)}" },
+          form: { data: { turbo_confirm: "Excluir #{walk ? "essa caminhada" : "essa subida de escada"}? Seu progresso vai ser recalculado." } } %>
+  </span>
+
+  <% if notes.present? %>
+    <p class="walk__notes"><%= notes %></p>
+  <% end %>
+</li>
