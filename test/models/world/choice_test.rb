@@ -68,7 +68,7 @@ class World::ChoiceTest < ActiveSupport::TestCase
       FileUtils.mkdir root.join("standby")
       FileUtils.cp Rails.root.join("test/world/01_alpha.yml"), root.join("standby")
 
-      worlds = World.all(root: root)
+      worlds = World.load_all(root)
       assert_equal %w[ z_primeira a_segunda ], worlds.map(&:key)
       assert_equal [ "Caminho Alfa", "Caminho Gama" ], worlds.map { it.pilgrimage.name }
     end
@@ -76,7 +76,7 @@ class World::ChoiceTest < ActiveSupport::TestCase
 
   test "a partida é a única chave que se repete entre peregrinações" do
     in_root do |root|
-      assert_equal %w[ start start ], World.all(root: root).map { it.start.key }
+      assert_equal %w[ start start ], World.load_all(root).map { it.start.key }
     end
   end
 
@@ -85,7 +85,7 @@ class World::ChoiceTest < ActiveSupport::TestCase
       in_root do |root|
         change(root.join("world_next/01_gamma.yml")) { it.sub("key: #{key}\n", "key: #{repeated}\n") }
 
-        error = assert_raises(World::Invalid, repeated) { World.all(root: root) }
+        error = assert_raises(World::Invalid, repeated) { World.load_all(root) }
         assert_equal "chaves repetidas entre peregrinações: #{repeated}", error.message
       end
     end
@@ -94,10 +94,10 @@ class World::ChoiceTest < ActiveSupport::TestCase
   test "peregrinações com datas sobrepostas são inválidas, dizendo quais" do
     in_root do |root|
       change(root.join("world/pilgrimage.yml")) { it.sub("2030-03-31", "2030-04-14") }
-      assert_equal 2, World.all(root: root).size   # acaba na véspera da outra
+      assert_equal 2, World.load_all(root).size   # acaba na véspera da outra
 
       change(root.join("world/pilgrimage.yml")) { it.sub("2030-04-14", "2030-04-15") }
-      error = assert_raises(World::Invalid) { World.all(root: root) }
+      error = assert_raises(World::Invalid) { World.load_all(root) }
       assert_equal "a peregrinação world_next começa em 2030-04-15, mas world só termina em 2030-04-15", error.message
     end
   end

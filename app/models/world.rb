@@ -13,9 +13,15 @@ class World
     # Só nos testes. Com nil, voltam as peregrinações de verdade.
     attr_writer :all
 
-    # Uma por pasta com pilgrimage.yml, em ordem de data. As de verdade ficam guardadas.
-    def all(root: PILGRIMAGES)
-      root == PILGRIMAGES ? @all ||= load_all(root) : load_all(root)
+    # As de verdade, lidas uma vez só.
+    def all = @all ||= load_all(PILGRIMAGES)
+
+    # Uma por pasta com pilgrimage.yml, em ordem de data.
+    def load_all(root)
+      Dir[File.join(root, "*/pilgrimage.yml")].map { load(File.dirname(it)) }.sort_by(&:starts_on).tap do |worlds|
+        validate_keys_across(worlds)
+        validate_dates_apart(worlds)
+      end
     end
 
     # Só nos testes: o mundo dado passa a ser o único.
@@ -43,13 +49,6 @@ class World
     end
 
     private
-      def load_all(root)
-        Dir[File.join(root, "*/pilgrimage.yml")].map { load(File.dirname(it)) }.sort_by(&:starts_on).tap do |worlds|
-          validate_keys_across(worlds)
-          validate_dates_apart(worlds)
-        end
-      end
-
       # A chave de uma comemoração não diz de qual peregrinação ela é.
       def validate_keys_across(worlds)
         repeated = worlds.flat_map(&:keys).tally.select { |_, count| count > 1 }.keys
