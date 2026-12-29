@@ -1,7 +1,7 @@
 require "test_helper"
 
 class RouteProfileHelperTest < ActionView::TestCase
-  include ApplicationHelper, StatHelper, WeeksHelper
+  include ApplicationHelper, DatesHelper, StatHelper
 
   setup do
     travel_to Date.new(2027, 1, 6).noon

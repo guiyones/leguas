@@ -1,7 +1,7 @@
 require "test_helper"
 
 class PlacesHelperTest < ActionView::TestCase
-  include WeeksHelper, StatHelper
+  include DatesHelper, StatHelper
 
   setup { @user = users(:viajante) }
 
