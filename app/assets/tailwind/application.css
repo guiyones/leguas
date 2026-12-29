@@ -25,8 +25,20 @@
   --color-rust: #B4451E;
   --color-ink-warm: #3A1A08;
   --color-abyss: #070D17;
+  --color-arrow: #F7C52D;
+  --color-forest: #1F5A41;
+  --color-stamp: #1D4F91;
+  --color-wine: #8E2447;
+  --color-ink: #12241B;
+  --color-faded: #4C5F55;
+  --color-line: #CBD5CC;
+  --color-paper: #F4F8F2;
+  --color-notice: #FFF5D1;
   --font-display: "Cinzel", Georgia, serif;
   --font-body: "Nunito", system-ui, sans-serif;
+  --font-title: "Alegreya", Georgia, serif;
+  --font-text: "Alegreya Sans", system-ui, sans-serif;
 }
 
 @import "./components.css";
+@import "./rumo.css";

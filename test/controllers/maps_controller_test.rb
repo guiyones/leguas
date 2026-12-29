@@ -236,10 +236,10 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trail", 0
   end
 
-  test "aba Mapa na navegação" do
+  test "o mapa é o Caminho do topo" do
     get phase_url
 
-    assert_select "nav a[href=?]", map_path, text: "Mapa"
+    assert_select "nav a[href=?]", map_path, text: "Caminho"
   end
 
   private

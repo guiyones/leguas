@@ -18,4 +18,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       click_on "Entrar"
       assert_selector "[data-testid=dashboard]"
     end
+
+    # O tamanho da janela do teste inclui a moldura do navegador; aqui vale o da página.
+    def resize_viewport(width, height)
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 1, mobile: false)
+    end
+
+    # O tamanho emulado fica no navegador e valeria para os testes seguintes.
+    def reset_viewport = page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+
+    def assert_no_horizontal_scroll(message = nil)
+      assert_equal page.evaluate_script("document.documentElement.clientWidth"), page.evaluate_script("document.documentElement.scrollWidth"), message
+    end
 end

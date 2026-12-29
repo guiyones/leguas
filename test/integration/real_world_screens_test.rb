@@ -68,7 +68,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     get root_url
 
-    assert_select "[data-testid=departure]", text: /largada · dom 2\/5/
+    assert_select "[data-testid=departure]", text: "Faltam 116 dias para a largada"
     assert_select "[data-place=Consolação] .place__notes", text: "chegada na semana 17, largada em 2/5"
     assert_select "[data-place=Paraisópolis] .place__notes", text: "dom 2/5, 21 km"
     assert_select "[data-place=Luminosa] .place__notes", text: "seg 3/5, 24 km"

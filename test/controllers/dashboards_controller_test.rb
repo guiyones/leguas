@@ -11,21 +11,9 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     open_dashboard
 
     assert_response :success
-    assert_select "title", "Painel · Léguas"
+    assert_select "title", "Painel · Rumo"
     assert_select "[data-testid=dashboard]"
     assert_select "h1", 1
-  end
-
-  test "topo com os links das telas, sem a navegação de baixo" do
-    open_dashboard
-
-    assert_select "nav[aria-label=?]", "Navegação principal", count: 0
-    assert_select "nav[aria-label=?]", "Telas do jogo" do
-      { "Fase" => phase_path, "Mapa" => map_path, "Diário" => journal_path, "Troféus" => trophies_path,
-        "Histórico" => walks_path, "Perfil" => edit_profile_path, "Menu" => menu_path }.each do |name, path|
-        assert_select "a[href=?]", path, text: name
-      end
-    end
   end
 
   test "comemoração pendente aparece antes do painel, e o aviso de XP vai junto" do
@@ -42,42 +30,16 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
 
   test "conta os dias para a largada" do
     open_dashboard
+    assert_select "[data-testid=departure]", text: "Faltam 19 dias para a largada"
 
-    assert_select "[data-testid=departure]", text: "Faltam 19 dias para a largada · seg 4/2"
-  end
-
-  test "na véspera falta 1 dia; no dia da largada e depois a contagem some" do
     travel_to Date.new(2030, 2, 3).noon
     open_dashboard
-    assert_select "[data-testid=departure]", text: /\AFalta 1 dia para a largada/
+    assert_select "[data-testid=departure]", text: "Falta 1 dia para a largada"
 
     [ Date.new(2030, 2, 4), Date.new(2030, 2, 10) ].each do |date|
       travel_to date.noon
       open_dashboard
       assert_select "[data-testid=departure]", 0
-    end
-  end
-
-  test "sem Strava ligado mostra o botão de conectar" do
-    open_dashboard
-
-    assert_select "[data-testid=strava]" do
-      assert_select "a[href=?]", new_strava_connection_path, text: "Conectar com Strava"
-      assert_select "button", 0
-    end
-  end
-
-  test "com Strava ligado mostra a última busca e o Buscar agora, sem o interruptor de escrita" do
-    @user.create_strava_connection!(athlete_id: 1, access_token: "t", refresh_token: "r", expires_at: 1.hour.from_now,
-      scopes: "read,activity:read_all,activity:write", synced_at: 4.minutes.ago)
-
-    open_dashboard
-
-    assert_select "[data-testid=strava]" do
-      assert_select "*", text: /Última busca no Strava: há 4 minutos/
-      assert_select "button", text: "Buscar agora"
-      assert_select "input[type=checkbox]", 0
-      assert_select "a[href=?]", new_strava_connection_path, count: 0
     end
   end
 

@@ -1,10 +1,4 @@
 module DashboardsHelper
-  # "Faltam 117 dias", ou nada a partir do dia da largada.
-  def days_to_departure(date)
-    days = (date - Date.current).to_i
-    "#{days == 1 ? "Falta" : "Faltam"} #{pluralize(days, "dia", plural: "dias")}" if days.positive?
-  end
-
   # "seg 3/5"
   def short_day(date) = "#{l(date, format: "%a")} #{day_and_month(date)}"
 

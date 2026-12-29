@@ -5,7 +5,6 @@ module Authentication
 
   included do
     before_action :require_authentication
-    helper_method :authenticated?
   end
 
   class_methods do
@@ -28,10 +27,6 @@ module Authentication
   end
 
   private
-    def authenticated?
-      Current.session.present?
-    end
-
     def require_authentication
       restore_authentication || request_authentication
     end

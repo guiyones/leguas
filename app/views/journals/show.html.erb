@@ -1,8 +1,10 @@
 <% @page_title = "Diário" %>
+<% @legacy = true %>
 
 <header class="text-center">
   <p class="eyebrow">Diário de viagem</p>
   <h1>Carimbos</h1>
+  <%= link_to "Troféus", trophies_path, class: "caption underline" %>
 </header>
 
 <section class="panel grid grid-cols-2 gap-3 mt-3" aria-label="Números da jornada">

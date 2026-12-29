@@ -1,11 +1,9 @@
 <% @page_title = "Painel" %>
 <% @wide = :dashboard %>
-<% @hide_nav = true %>
+<% @legacy = true %>
 <% if Current.user.strava_connection&.sync_due? %>
   <div data-controller="strava-sync" data-strava-sync-url-value="<%= strava_sync_path %>"></div>
 <% end %>
-
-<%= render "dashboards/topbar", journey: @journey, connection: Current.user.strava_connection %>
 
 <div class="dashboard" data-testid="dashboard">
   <div class="dashboard__main">

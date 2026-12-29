@@ -1,9 +1,0 @@
-<nav class="nav fixed inset-x-0 bottom-0" aria-label="Navegação principal">
-  <ul class="mx-auto max-w-md grid grid-cols-5 text-center">
-    <li><%= link_to "Painel", root_path, class: "nav-tab" %></li>
-    <li><%= link_to "Fase", phase_path, class: [ "nav-tab", ("nav-tab--active" if current_page?(phase_path)) ] %></li>
-    <li><%= link_to "Mapa", map_path, class: [ "nav-tab", ("nav-tab--active" if current_page?(map_path)) ] %></li>
-    <li><%= link_to "Diário", journal_path, class: [ "nav-tab", ("nav-tab--active" if current_page?(journal_path)) ] %></li>
-    <li><%= link_to "Menu", menu_path, class: "nav-tab" %></li>
-  </ul>
-</nav>

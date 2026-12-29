@@ -1,4 +1,5 @@
 <% @page_title = "Mapa" %>
+<% @legacy = true %>
 <% @wide = :full %>
 <% region = @journey.current_region %>
 <% status = @journey.region_status(region) %>
@@ -7,6 +8,7 @@
   <h1 class="text-gold">Mapa da trilha</h1>
   <p class="eyebrow">Região <%= region.number %> · <%= region.name %> · <%= region.km.to_i %> km no mapa ·
     <%= { completed: "Concluída", current: "Em andamento", locked: "Bloqueada" }.fetch(status) %></p>
+  <%= link_to "Fase", phase_path, class: "caption underline" %>
 </header>
 
 <div class="world-map-page" data-controller="world-map">

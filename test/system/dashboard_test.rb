@@ -6,8 +6,7 @@ class DashboardTest < ApplicationSystemTestCase
 
   setup { sign_in_at Date.new(2027, 1, 6) }
 
-  # O tamanho emulado fica no navegador e valeria para os testes seguintes.
-  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+  teardown { reset_viewport }
 
   SCREENS.each do |width, height|
     test "em #{width}x#{height} os quatro blocos aparecem sem rolagem horizontal, com a semana acima da dobra" do
@@ -65,15 +64,6 @@ class DashboardTest < ApplicationSystemTestCase
     def sign_in_at(date)
       travel_to date.noon
       sign_in_as users(:viajante)
-    end
-
-    # O tamanho da janela do teste inclui a moldura do navegador; aqui vale o da página.
-    def resize_viewport(width, height)
-      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: height, deviceScaleFactor: 1, mobile: false)
-    end
-
-    def assert_no_horizontal_scroll
-      assert_equal page.evaluate_script("document.documentElement.clientWidth"), page.evaluate_script("document.documentElement.scrollWidth")
     end
 
     def bottom_of(block) = rect_of(block, "bottom")

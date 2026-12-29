@@ -7,7 +7,7 @@ class Strava::AuthorizationsController < ApplicationController
     if params[:state].blank? || params[:state] != expected_state || params[:error].present?
       redirect_to root_path, alert: "Não deu pra conectar com o Strava."
     elsif !params[:scope].to_s.split(",").include?("activity:read_all")
-      redirect_to root_path, alert: "O Léguas precisa ler suas atividades."
+      redirect_to root_path, alert: "O Rumo precisa ler suas atividades."
     else
       connect_and_sync
     end

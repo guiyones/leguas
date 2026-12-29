@@ -116,7 +116,7 @@ class Strava::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     get strava_authorization_url(code: "c", state: session[:strava_state], scope: "read,activity:write")
 
     assert_redirected_to root_path
-    assert_equal "O Léguas precisa ler suas atividades.", flash[:alert]
+    assert_equal "O Rumo precisa ler suas atividades.", flash[:alert]
     assert_nil @user.reload.strava_connection
   end
 

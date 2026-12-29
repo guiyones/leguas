@@ -1,2 +1,2 @@
-<p class="caption">Última busca no Strava: <%= connection.synced_at ? "há #{time_ago_in_words(connection.synced_at)}" : "ainda não buscou" %></p>
+<p class="caption"><%= last_strava_sync connection %></p>
 <%= button_to "Buscar agora", strava_sync_path, params: { force: 1 }, class: "btn-game btn-game--secondary w-full" %>

@@ -1,0 +1,182 @@
+/* A paleta do Rumo: o topo, em toda tela, e as telas que já deixaram o visual antigo.
+   As outras têm body.legacy e seguem com components.css. */
+@layer base {
+  body:not(.legacy) {
+    /* O que as telas novas ainda escrevem com os nomes antigos (text-gold, border-gold...). */
+    --color-gold: var(--color-ink);
+    --color-text: var(--color-ink);
+    --color-muted: var(--color-faded);
+    --color-ember: var(--color-wine);
+    --color-lake: var(--color-stamp);
+    --font-display: var(--font-title);
+    --font-body: var(--font-text);
+
+    background: white;
+    color: var(--color-ink);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+
+    & :is(h1, h2, h3, .font-display) {
+      letter-spacing: normal;
+      line-height: 1.1;
+      text-shadow: none;
+    }
+
+    & h1 { font-size: 2.125rem; }
+    & h2 { font-size: 1.375rem; }
+    & :is(label, legend) { font-size: 1rem; }
+  }
+}
+
+@layer components {
+  .topbar {
+    background: var(--color-arrow);
+    color: var(--color-ink);
+    font: 500 1.0625rem/1.4 var(--font-text);
+  }
+
+  .topbar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.875rem;
+    max-width: 83.125rem;
+    margin: 0 auto;
+    padding: 0.875rem 1.25rem;
+  }
+
+  .topbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .topbar__arrow {
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  .topbar__name {
+    font: 800 1.75rem/1.05 var(--font-title);
+  }
+
+  .topbar__pilgrimage {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .topbar__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .topbar__links a { border-bottom: 3px solid transparent; }
+  .topbar__links a:hover,
+  .topbar__links a[aria-current] { border-color: currentColor; }
+  .topbar__links a[aria-current] { font-weight: 800; }
+
+  .topbar__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.125rem;
+    margin-left: auto;
+    font-size: 1rem;
+  }
+
+  .topbar__departure strong { font: 800 1.5rem/1.4 var(--font-title); }
+
+  .topbar__strava {
+    display: block;
+    padding: 0.5625rem 1rem;
+    font-weight: 700;
+    color: white;
+    background: var(--color-ink);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .topbar__strava:hover { background: var(--color-forest); }
+
+  .topbar :is(a, button):focus-visible {
+    outline: 3px solid var(--color-stamp);
+    outline-offset: 3px;
+  }
+
+  body:not(.legacy) {
+    & .panel {
+      background: var(--color-paper);
+      backdrop-filter: none;
+      border-color: var(--color-line);
+      border-radius: 6px;
+      box-shadow: none;
+      padding: 1.25rem;
+    }
+
+    & label.panel { background: white; padding: 0.75rem; }
+    & label.panel:has(:checked) {
+      background: var(--color-notice);
+      box-shadow: inset 0 0 0 1px var(--color-ink);
+    }
+    & label.panel:has(:focus-visible) { outline: 3px solid var(--color-stamp); }
+
+    & .flash { padding: 0.75rem 1.25rem; }
+    & .flash--notice { background: var(--color-notice); border-color: var(--color-arrow); }
+    & .flash--alert { background: white; border: 2px solid var(--color-wine); }
+
+    & .btn-game {
+      min-height: 2.75rem;
+      padding: 0.5625rem 1rem;
+      font-weight: 700;
+      letter-spacing: normal;
+      color: white;
+      background: var(--color-ink);
+      border: 1px solid var(--color-ink);
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    & .btn-game:hover { background: var(--color-forest); border-color: var(--color-forest); }
+    & .btn-game:active { transform: none; }
+    & .btn-game:focus-visible { outline: 3px solid var(--color-stamp); }
+
+    & .btn-game--secondary {
+      color: var(--color-ink);
+      background: white;
+      backdrop-filter: none;
+    }
+
+    & .btn-game--secondary:hover { background: var(--color-notice); border-color: var(--color-ink); }
+
+    & .field {
+      font-weight: 500;
+      background: white;
+      border-color: var(--color-faded);
+      border-radius: 6px;
+      color-scheme: light;
+    }
+
+    & .field:focus {
+      border-color: var(--color-stamp);
+      box-shadow: 0 0 0 2px var(--color-stamp);
+    }
+
+    & .field:read-only:not(select, [type="file"]) { background: var(--color-line); }
+
+    & .caption { font-size: 1rem; }
+    & .field-error { font-size: 1rem; }
+    & .duration-field__unit { background: var(--color-line); }
+
+    & .route-map {
+      --color-deep: white;
+      --color-panel: var(--color-paper);
+      --color-gold: var(--color-stamp);
+      --color-glow: var(--color-notice);
+    }
+  }
+}

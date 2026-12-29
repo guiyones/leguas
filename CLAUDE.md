@@ -1,6 +1,6 @@
-# Léguas
+# Rumo
 
-Jogo de caminhada que acompanha o treino para o Caminho da Fé (viagem de 2 a 7/5/2027, saindo de Consolação), com visual pintado em SVG (serra ao entardecer). Spec vigente: `docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md`. Estilo: `STYLE.md`.
+App de peregrinação que acompanha o treino para o Caminho da Fé (viagem de 2 a 7/5/2027, saindo de Consolação); a pasta e o repositório seguem `leguas`. Specs vigentes: `docs/superpowers/specs/2026-12-28-rumo-design.md` e `docs/superpowers/specs/2026-12-28-caminho-da-fe-design.md`. Estilo: `STYLE.md`.
 
 - Só PC. Nada de celular nem app Android por enquanto.
 - O jogo conta de 4/1/2027 em diante. Caminhadas anteriores ficam no histórico, sem XP nem posição.

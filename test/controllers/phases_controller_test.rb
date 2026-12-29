@@ -10,7 +10,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
   test "título da página" do
     get phase_url
 
-    assert_select "title", "Fase · Léguas"
+    assert_select "title", "Fase · Rumo"
   end
 
   test "comemoração pendente aparece antes da Fase, e o aviso de XP vai junto" do
@@ -445,15 +445,11 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Dica do plano", response.body
   end
 
-  test "barra com Painel, Fase, Mapa, Diário e Menu" do
+  test "o topo leva às outras telas" do
     open_phase
 
-    assert_select "nav[aria-label=?]", "Navegação principal" do
-      assert_select "li:first-child a[href=?]", root_path, text: "Painel"
-      assert_select "a[href=?]", phase_path
-      assert_select "a[href=?]", map_path
-      assert_select "a[href=?]", menu_path, text: "Menu"
-      assert_select "a[href=?]", journal_path, text: "Diário"
+    assert_select "nav[aria-label=?]", "Telas" do
+      [ root_path, map_path, journal_path, walks_path ].each { assert_select "a[href=?]", it }
       assert_select "a", text: "Registrar", count: 0
     end
   end

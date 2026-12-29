@@ -7,7 +7,9 @@ class AuthTokenMailerTest < ActionMailer::TestCase
     mail = AuthTokenMailer.otp(token)
 
     assert_equal [ "viajante@leguas.test" ], mail.to
-    assert_equal "Seu código pra entrar no Léguas", mail.subject
+    assert_equal "Seu código para entrar no Rumo", mail.subject
     assert_includes mail.body.to_s, token.code
+    assert_includes mail.body.to_s, "entrar no Rumo"
+    assert_equal "Rumo <nao-responda@leguas.localhost>", mail[:from].to_s
   end
 end

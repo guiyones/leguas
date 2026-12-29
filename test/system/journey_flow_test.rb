@@ -20,7 +20,8 @@ class JourneyFlowTest < ApplicationSystemTestCase
 
     assert_text "Boa jornada, Nina!"
     assert_selector "[data-testid=dashboard]", text: /Semana 1 de 4/i
-    click_on "Fase"
+    click_on "Caminho"
+    click_on "Fase", exact: true
     assert_selector "[data-testid=phase]", text: %r{Fase A2.*0\s*/ 20 km}m
 
     click_on "Registrar caminhada", match: :first

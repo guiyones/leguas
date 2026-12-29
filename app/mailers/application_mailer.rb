@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: ENV.fetch("MAIL_FROM", "Léguas <nao-responda@leguas.localhost>")
+  default from: ENV.fetch("MAIL_FROM", "Rumo <nao-responda@leguas.localhost>")
   layout "mailer"
 end

@@ -53,7 +53,7 @@ class Walk < ApplicationRecord
       self.trace = nil unless trace.nil? || Route::Trace.valid?(trace)
     end
 
-    # Apagada no Léguas, a atividade não volta na próxima busca.
+    # Apagada no Rumo, a atividade não volta na próxima busca.
     def ignore_strava_activity
       user.strava_ignored_activities.find_or_create_by!(activity_id: strava_activity_id)
     end

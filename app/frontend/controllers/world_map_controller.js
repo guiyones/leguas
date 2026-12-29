@@ -9,7 +9,7 @@ export default class extends Controller {
     if (!here) return
 
     const { top, bottom } = here.getBoundingClientRect()
-    if (top < 0 || bottom > window.innerHeight - 80) here.scrollIntoView({ block: "center" })
+    if (top < 0 || bottom > window.innerHeight) here.scrollIntoView({ block: "center" })
   }
 
   // A bolinha abre a janela da fase; sem suporte a <dialog> o link só pula pra ela.

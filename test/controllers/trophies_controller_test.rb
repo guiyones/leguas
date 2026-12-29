@@ -45,7 +45,7 @@ class TrophiesControllerTest < ActionDispatch::IntegrationTest
   test "título da página" do
     get trophies_url
 
-    assert_select "title", "Troféus · Léguas"
+    assert_select "title", "Troféus · Rumo"
   end
 
   test "insígnia de fase sem chefe não tem data" do

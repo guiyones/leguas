@@ -1,11 +1,12 @@
 <% @page_title = "Menu" %>
+<% @legacy = true %>
 <% phase = @journey.current_phase %>
 
 <%= art_tag :scenes, :menu, label: "", class: "scene" %>
 
-<div class="flex flex-col gap-3 min-h-[calc(100dvh-2.5rem)]">
+<div class="flex flex-col gap-3 flex-1">
   <header class="text-center mt-14">
-    <h1 class="logo">LÉGUAS</h1>
+    <h1 class="logo">RUMO</h1>
     <p class="eyebrow mt-1"><%= @journey.current_region.name %></p>
   </header>
 

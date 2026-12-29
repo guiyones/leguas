@@ -14,7 +14,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", routes_path, text: "Rotas"
     assert_select "a[href=?]", walks_path, text: "Histórico"
     assert_select "nav a", text: "Perfil", count: 0
-    assert_select "nav[aria-label=?]", "Navegação principal", count: 0
+    assert_select "nav[aria-label=?]", "Telas", count: 1
   end
 
   test "com algo registrado a jornada continua" do
@@ -46,7 +46,7 @@ class MenusControllerTest < ActionDispatch::IntegrationTest
   test "título da página" do
     get menu_url
 
-    assert_select "title", "Menu · Léguas"
+    assert_select "title", "Menu · Rumo"
   end
 
   test "a região atual embaixo do logo" do

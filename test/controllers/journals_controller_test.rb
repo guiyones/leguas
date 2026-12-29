@@ -65,12 +65,12 @@ class JournalsControllerTest < ActionDispatch::IntegrationTest
   test "título da página" do
     get journal_url
 
-    assert_select "title", "Diário · Léguas"
+    assert_select "title", "Diário · Rumo"
   end
 
-  test "aba e menu levam ao diário" do
+  test "topo e menu levam ao diário" do
     get journal_url
-    assert_select "nav[aria-label=?] a.nav-tab--active[href=?]", "Navegação principal", journal_path, text: "Diário"
+    assert_select "nav[aria-label=?] a[aria-current=page][href=?]", "Telas", journal_path, text: "Credencial"
 
     get menu_url
     assert_select "a[href=?]", journal_path, text: "Diário"
