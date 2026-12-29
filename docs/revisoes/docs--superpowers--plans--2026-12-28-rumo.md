@@ -1,5 +1,5 @@
 # Revisão guiada: docs/superpowers/plans/2026-12-28-rumo.md
-hash: c3aed882de6d33fe58487dc03f2fd5bf021b42cc
+hash: a337ef7acaa67c4df403246259e559a282f7f134
 leitor: 2026-12-28
 atualizado: 2026-12-28 21:19
 

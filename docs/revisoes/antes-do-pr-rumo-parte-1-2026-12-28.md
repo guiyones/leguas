@@ -5,4 +5,4 @@ atualizado: 2026-12-28
 1. [corrigir: linha branca só no que foi andado] O perfil pinta como andado o treino que não foi andado
 2. [corrigir: "A viagem começa em 2/5" até a largada] "Faltam 21 km" para Paraisópolis antes de a viagem começar
 3. [corrigir: some da lateral de 2/5 em diante; fila e regra iguais] Ensaio não cumprido aparece durante a viagem
-4. [pendente] Três ajustes pequenos: símbolo do ensaio, frase de Andradas, "1º de maio"
+4. [corrigir: os três] Três ajustes pequenos: símbolo do ensaio, frase de Andradas, "1º de maio"

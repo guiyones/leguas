@@ -1,5 +1,5 @@
 # Revisão guiada: docs/superpowers/specs/2026-12-28-rumo-design.md
-hash: 1a03860cf2676c1f8f9bcb98121722cb4ca85db7
+hash: 6b752263c59b4e995c59efe68e1803357bd04831
 leitor: 2026-12-28
 atualizado: 2026-12-28 21:06
 
