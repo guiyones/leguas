@@ -19,12 +19,12 @@ class RouteTest < ActiveSupport::TestCase
   end
 
   test "tempo funciona como o da caminhada" do
-    assert_equal 2331, @user.routes.new(duration: "38:51").duration_s
+    assert_equal 2331, @user.routes.new(duration_minutes: "38", duration_seconds: "51").duration_s
     assert_equal "38:51", @user.routes.new(duration_s: 2331).duration
 
-    route = @user.routes.new(name: "Volta", km: 3, duration: "abc")
+    route = @user.routes.new(name: "Volta", km: 3, duration_minutes: "abc")
     assert_not route.valid?
-    assert_includes route.errors[:duration], "não parece um tempo, use 38:51"
+    assert_includes route.errors[:duration], "confira o tempo: minutos e segundos vão até 59"
   end
 
   test "trace inválido salva como nil" do

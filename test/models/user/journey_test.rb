@@ -41,7 +41,6 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert journey.started?
     assert_equal 0, journey.position_km
-    assert_equal 0, journey.km_in_phase
     assert_equal "landmark:a1_mark", journey.next_milestone.key
     assert_equal 8, journey.km_to_next               # 4 km no mapa, 8 de verdade
     assert_equal :hidden, journey.boss_status(phase("a2"))
@@ -181,7 +180,6 @@ class User::JourneyTest < ActiveSupport::TestCase
     walk "2030-01-08", 1
     assert journey.phase_completed?(phase("a1"))
     assert_equal :defeated, journey.boss_status(phase("a1"))
-    assert_equal 0, journey.km_in_phase              # a fase de hoje é a A2, que começa no km 10
   end
 
   test "chefe aparece na segunda da semana dele, não pelo km" do
@@ -284,12 +282,10 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     walk "2030-01-07", 23
     assert_equal "p1", journey.current_phase.key
-    assert_equal 23, journey.km_in_phase
 
     walk "2030-01-08", 6
     assert_equal 29, journey.position_km
     assert_equal "p2", journey.current_phase.key
-    assert_equal 5, journey.km_in_phase
     assert_equal [ "landmark:p2_end", 15 ], [ journey.next_milestone.key, journey.km_to_next ]
     assert_equal "p2_end", journey.next_stop.key
     assert_equal %w[ p1 ], @world.phases.select { journey.phase_completed?(it) }.map(&:key)
@@ -525,7 +521,6 @@ class User::JourneyTest < ActiveSupport::TestCase
 
     assert journey.finished?
     assert_equal "b2", journey.current_phase.key
-    assert_equal phase("b2").km, journey.km_in_phase
     assert_equal 100, journey.position_km
     assert_equal 60 + 12 + 70 + 10, journey.total_km
     assert_nil journey.next_milestone

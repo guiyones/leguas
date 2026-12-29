@@ -287,7 +287,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rota com tempo leva o tempo na opção, sem tempo não" do
-    timed = users(:viajante).routes.create!(name: "Volta longa", km: 8, duration: "1:31:20")
+    timed = users(:viajante).routes.create!(name: "Volta longa", km: 8, duration_s: 5480)
     untimed = users(:viajante).routes.create!(name: "Volta curta", km: 2)
 
     get new_walk_url

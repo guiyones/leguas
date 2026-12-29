@@ -10,13 +10,8 @@ class WorkoutHelperTest < ActionView::TestCase
     assert_nil pace_per_km(14, nil)
   end
 
-  test "velocidade com vírgula" do
-    assert_equal "5,5 km/h", speed(3.55, 2331)
-  end
-
-  test "sem tempo não há ritmo nem velocidade" do
+  test "sem tempo não há ritmo" do
     assert_nil pace(3.55, nil)
-    assert_nil speed(3.55, nil)
   end
 
   test "texto do tempo" do

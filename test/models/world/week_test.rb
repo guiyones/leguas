@@ -87,7 +87,7 @@ class World::WeekTest < ActiveSupport::TestCase
   end
 
   private
-    def alpha = test_world.region("alpha")
+    def alpha = test_world.regions.first
 
     def challenge(kind, **attrs)
       World::Challenge.new(kind:, count: nil, min_minutes: nil, km: nil, **attrs)

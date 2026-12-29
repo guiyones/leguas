@@ -21,7 +21,7 @@ class RoutesTest < ApplicationSystemTestCase
   end
 
   test "escolher a rota com tempo preenche horas e minutos, sem tempo limpa" do
-    @user.routes.create!(name: "Volta longa", km: 8, duration: "1:31:00")
+    @user.routes.create!(name: "Volta longa", km: 8, duration_s: 5460)
     @user.routes.create!(name: "Volta curta", km: 2)
     sign_in_as @user
 

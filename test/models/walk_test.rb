@@ -98,33 +98,11 @@ class WalkTest < ActiveSupport::TestCase
     assert_not @user.walks.new(km: 2, walked_on: Date.current, load_kg: 41).valid?
   end
 
-  test "tempo aceita m, m:ss e h:mm:ss" do
-    { "38:51" => 2331, "1:05:20" => 3920, "45" => 2700 }.each do |text, seconds|
-      assert_equal seconds, @user.walks.new(km: 1, walked_on: Date.current, duration: text).duration_s
-    end
-    assert_nil @user.walks.new(km: 1, walked_on: Date.current, duration: "").duration_s
-  end
-
-  test "tempo aceita ponto e vírgula no lugar dos dois pontos" do
-    { "38.51" => 2331, "38,51" => 2331, "1.05.20" => 3920, "1,05,20" => 3920 }.each do |text, seconds|
-      assert_equal seconds, @user.walks.new(km: 1, walked_on: Date.current, duration: text).duration_s, text
-    end
-  end
-
   test "rota que não existe mais dá erro de validação" do
     walk = @user.walks.new(km: 1, walked_on: Date.current, route_id: 999_999)
 
     assert_not walk.valid?
     assert_includes walk.errors[:route], "não existe mais"
-  end
-
-  test "tempo inválido não passa" do
-    [ "abc", "10:75", "10.75", "38:51.2" ].each do |text|
-      walk = @user.walks.new(km: 1, walked_on: Date.current, duration: text)
-
-      assert_not walk.valid?
-      assert_includes walk.errors[:duration], "não parece um tempo, use 38:51"
-    end
   end
 
   test "tempo é lido de volta como texto" do
@@ -171,13 +149,13 @@ class WalkTest < ActiveSupport::TestCase
   end
 
   test "tempo zero ou acima de 24h é inválido" do
-    [ "0", "0:00", "0:00:00", "99999999", "24:00:01" ].each do |text|
-      walk = @user.walks.new(km: 1, walked_on: Date.current, duration: text)
+    [ { duration_seconds: "0" }, { duration_hours: "0", duration_minutes: "0" }, { duration_hours: "99999999" }, { duration_hours: "24", duration_seconds: "1" } ].each do |parts|
+      walk = @user.walks.new(km: 1, walked_on: Date.current, **parts)
 
-      assert_not walk.valid?, text
+      assert_not walk.valid?, parts.inspect
       assert_nil walk.duration_s
     end
-    assert @user.walks.new(km: 1, walked_on: Date.current, duration: "24:00:00").valid?
+    assert @user.walks.new(km: 1, walked_on: Date.current, duration_hours: "24").valid?
   end
 
   test "valores enormes dão erro de validação, não exceção" do

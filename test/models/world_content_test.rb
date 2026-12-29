@@ -5,8 +5,7 @@ class WorldContentTest < ActiveSupport::TestCase
 
   setup do
     @world = World.load(World::ROOT)
-    @training = @world.region("rumo_a_consolacao")
-    @trip = @world.region("o_caminho")
+    @training, @trip = @world.regions
   end
 
   test "só o treino e a viagem entram no jogo; standby fica de fora" do

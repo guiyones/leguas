@@ -11,7 +11,7 @@ class WorldTest < ActiveSupport::TestCase
   test "acumula os km pelo mundo" do
     assert_equal [ 0, 10 ], [ @world.phase("a1").start_km, @world.phase("a1").end_km ]
     assert_equal [ 60, 100 ], [ @world.phase("b2").start_km, @world.phase("b2").end_km ]
-    assert_equal 30, @world.region("beta").start_km
+    assert_equal 30, @world.regions.second.start_km
     assert_equal 100, @world.total_km
     assert_kind_of BigDecimal, @world.total_km
   end
@@ -32,23 +32,23 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   test "região conhece a próxima" do
-    assert_equal @world.region("beta"), @world.region("alpha").next
-    assert_nil @world.region("beta").next
+    assert_equal @world.regions.second, @world.regions.first.next
+    assert_nil @world.regions.second.next
   end
 
   test "região reúne os marcos das fases, na ordem" do
-    assert_equal %w[ a1_mark a2_mark ], @world.region("alpha").landmarks.map(&:key)
-    assert_equal %w[ b2_mark ], @world.region("beta").landmarks.map(&:key)
+    assert_equal %w[ a1_mark a2_mark ], @world.regions.first.landmarks.map(&:key)
+    assert_equal %w[ b2_mark ], @world.regions.second.landmarks.map(&:key)
   end
 
   test "a partida da região é opcional" do
-    assert_equal "Partida Alfa", @world.region("alpha").start_name
-    assert_nil @world.region("beta").start_name
+    assert_equal "Partida Alfa", @world.regions.first.start_name
+    assert_nil @world.regions.second.start_name
   end
 
   test "a história da partida é opcional" do
-    assert_equal "História da partida.", @world.region("alpha").start_story
-    assert_nil @world.region("beta").start_story
+    assert_equal "História da partida.", @world.regions.first.start_story
+    assert_nil @world.regions.second.start_story
   end
 
   test "onde dormir, apoio e altitude do marco são opcionais" do
@@ -67,21 +67,21 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   test "região sem semanas é viagem: um dia por fase" do
-    assert_not @world.region("alpha").trip?
+    assert_not @world.regions.first.trip?
     assert_nil @world.phase("a2").trip_day
 
-    assert @world.region("beta").trip?
+    assert @world.regions.second.trip?
     assert_equal Date.new(2030, 2, 4), @world.phase("b1").trip_day
     assert_equal Date.new(2030, 2, 5), @world.phase("b2").trip_day
   end
 
   test "semanas do mundo, na ordem das fases" do
-    assert_equal @world.region("alpha").weeks, @world.weeks
+    assert_equal @world.regions.first.weeks, @world.weeks
     assert_equal [ 1, 2, 3, 4 ], @world.weeks.map(&:region_number)
   end
 
   test "a viagem do mundo é a região sem semanas, quando há" do
-    assert_equal @world.region("beta"), @world.trip
+    assert_equal @world.regions.second, @world.trip
     assert_nil World.new([ world_data("01_alpha") ]).trip
   end
 
@@ -170,7 +170,7 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   test "região tem começo, escala e semanas numeradas na região" do
-    region = @world.region("alpha")
+    region = @world.regions.first
 
     assert_equal Date.new(2030, 1, 7), region.starts_on
     assert_equal 60, region.planned_km
@@ -182,16 +182,16 @@ class WorldTest < ActiveSupport::TestCase
   test "conversão entre km reais e km de mapa fecha exata nas pontas" do
     data = alpha_data.merge("planned_km" => 560)
     data["phases"].second["km"] = 174
-    region = World.new([ data ]).region("alpha")
+    region = World.new([ data ]).regions.first
 
     assert_equal 184, region.map_km(560)
     assert_equal 560, region.real_km(184)
-    assert_equal 7, @world.region("beta").map_km(7)
-    assert_equal 7, @world.region("beta").real_km(7)
+    assert_equal 7, @world.regions.second.map_km(7)
+    assert_equal 7, @world.regions.second.real_km(7)
   end
 
   test "região sem km planejado anda em escala 1, e a última não tem fim" do
-    region = @world.region("beta")
+    region = @world.regions.second
 
     assert_nil region.planned_km
     assert_equal 10, region.map_km(10)
@@ -203,7 +203,7 @@ class WorldTest < ActiveSupport::TestCase
     data = alpha_data
     data["phases"].first["weeks"] = [ {}, {} ]
     data["phases"].second["boss"]["week"] = 5
-    region = World.new([ data ]).region("alpha")
+    region = World.new([ data ]).regions.first
 
     assert_equal [ 1, 2, 3, 4, 5, 6 ], region.weeks.map(&:region_number)
     assert_equal [ 1, 2, 1, 2, 3, 4 ], region.weeks.map(&:number)
@@ -226,7 +226,7 @@ class WorldTest < ActiveSupport::TestCase
   end
 
   test "segunda de cada semana da região" do
-    region = @world.region("alpha")
+    region = @world.regions.first
 
     assert_equal Date.new(2030, 1, 7), region.week_starts_on(1)
     assert_equal Date.new(2030, 1, 28), region.week_starts_on(4)
@@ -259,7 +259,7 @@ class WorldTest < ActiveSupport::TestCase
 
   test "viagem que começa no meio da última semana encurta a semana" do
     world = World.new([ alpha_data, beta_data.merge("starts_on" => "2030-02-03") ])
-    last_week = world.region("alpha").weeks.last
+    last_week = world.regions.first.weeks.last
 
     assert_equal Date.new(2030, 1, 28), last_week.starts_on
     assert_equal Date.new(2030, 2, 2), last_week.ends_on
@@ -276,13 +276,13 @@ class WorldTest < ActiveSupport::TestCase
 
   test "semanas que passam do começo da próxima região são inválidas, dizendo a região" do
     data = alpha_data
-    assert_equal 4, World.new([ data, beta_data ]).region("alpha").weeks.size   # até a véspera da Beta
+    assert_equal 4, World.new([ data, beta_data ]).regions.first.weeks.size   # até a véspera da Beta
 
     data["phases"].second["weeks"] << {}
     error = assert_raises(World::Invalid) { World.new([ data, beta_data ]) }
     assert_equal "região alpha: a semana 5 começa em 2030-02-04, depois do fim dela, em 2030-02-03", error.message
 
-    assert_equal 5, World.new([ data ]).region("alpha").weeks.size   # a última região não tem fim
+    assert_equal 5, World.new([ data ]).regions.first.weeks.size   # a última região não tem fim
   end
 
   test "planned_km zero ou negativo é inválido, dizendo a região" do

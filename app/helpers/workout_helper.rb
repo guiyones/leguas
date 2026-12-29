@@ -12,12 +12,6 @@ module WorkoutHelper
     end
   end
 
-  def speed(km, duration_s)
-    if duration_s && duration_s > 0
-      "#{(km.to_f * 3600 / duration_s).round(1).to_s.tr(".", ",")} km/h"
-    end
-  end
-
   def duration_text(duration_s)
     Walk.format_duration(duration_s)
   end

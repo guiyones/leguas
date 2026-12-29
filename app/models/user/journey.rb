@@ -103,10 +103,6 @@ class User::Journey
 
   def finished? = region_completed?(world.regions.last)
 
-  def km_in_phase
-    (position_km - current_phase.start_km).clamp(0, current_phase.km)
-  end
-
   def next_milestone
     world.landmarks.find { it.world_km > position_km }&.milestone
   end
