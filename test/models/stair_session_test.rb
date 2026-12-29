@@ -13,10 +13,10 @@ class StairSessionTest < ActiveSupport::TestCase
     assert_equal 0, session.climb_m
   end
 
-  test "sem degraus no perfil não registra" do
+  test "sem os degraus não registra" do
     session = users(:novato).stair_sessions.new(climbs: 3, climbed_on: Date.current)
     assert_not session.valid?
-    assert_equal [ "Informe os degraus da sua escada no perfil antes de registrar subidas." ], session.errors.full_messages
+    assert_equal [ "Informe os degraus da sua escada antes de registrar subidas." ], session.errors.full_messages
   end
 
   test "subidas inteiras e maiores que zero, até 500 por dia" do

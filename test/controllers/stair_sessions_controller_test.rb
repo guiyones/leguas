@@ -6,13 +6,14 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     sign_in :viajante
   end
 
-  test "formulário com atalhos e mochila" do
+  test "formulário com atalhos, mochila e os degraus de agora" do
     get new_stair_session_url
 
     assert_response :success
     assert_select "input[name='stair_session[climbs]']"
     assert_select "input[name='stair_session[load_kg]']"
-    assert_select "input[name='user[stair_steps]']", 0
+    assert_select "input[name='user[stair_steps]'][required][value='50']"
+    assert_no_match(/perfil/, css_select("main").text)
   end
 
   test "registrar escada avisa e volta pro início" do
@@ -24,29 +25,106 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Subida registrada.", flash[:notice]
   end
 
-  test "sem degraus no perfil o form pede os degraus" do
+  test "quem ainda não disse os degraus registra com o campo vazio preenchido" do
     users(:viajante).update!(stair_steps: nil)
 
     get new_stair_session_url
-    assert_select "input[name='user[stair_steps]']"
+    assert_select "input[name='user[stair_steps]']:not([value])"
 
     assert_difference -> { users(:viajante).stair_sessions.count }, 1 do
-      post stair_sessions_url, params: { user: { stair_steps: "40" },
-                                         stair_session: { climbs: "5", climbed_on: Date.current.iso8601 } }
+      post stair_sessions_url, params: { user: { stair_steps: "40" }, stair_session: climb }
     end
     assert_equal 40, users(:viajante).reload.stair_steps
   end
 
-  test "degraus inválidos re-renderizam com 422" do
+  test "sem os degraus, a primeira subida não é registrada e o erro aparece uma vez" do
     users(:viajante).update!(stair_steps: nil)
 
-    post stair_sessions_url, params: { user: { stair_steps: "5000" },
-                                       stair_session: { climbs: "5", climbed_on: Date.current.iso8601 } }
+    assert_no_difference -> { StairSession.count } do
+      post stair_sessions_url, params: { user: { stair_steps: "" }, stair_session: climb }
+    end
 
     assert_response :unprocessable_entity
-    assert_select ".field-error"
-    assert_nil users(:viajante).reload.stair_steps
-    assert_equal 0, users(:viajante).stair_sessions.count
+    assert_equal [ "Informe os degraus da sua escada antes de registrar subidas." ], css_select(".field-error").map(&:text)
+  end
+
+  test "registrar muda os degraus de quem já tinha" do
+    post stair_sessions_url, params: { user: { stair_steps: "62" }, stair_session: climb }
+
+    assert_redirected_to root_url
+    assert_equal 62, users(:viajante).reload.stair_steps
+    assert_equal 1, users(:viajante).stair_sessions.count
+  end
+
+  test "editar também mostra e muda os degraus" do
+    session = users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current)
+
+    get edit_stair_session_url(session)
+    assert_select "input[name='user[stair_steps]'][value='50']"
+
+    patch stair_session_url(session), params: { user: { stair_steps: "62" }, stair_session: { climbs: "4" } }
+
+    assert_redirected_to walks_url
+    assert_equal [ 62, 4 ], [ users(:viajante).reload.stair_steps, session.reload.climbs ]
+  end
+
+  test "degraus recusados não salvam a subida, nova ou editada" do
+    session = users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current)
+
+    assert_no_difference -> { StairSession.count } do
+      post stair_sessions_url, params: { user: { stair_steps: "5000" }, stair_session: climb }
+    end
+    assert_response :unprocessable_entity
+    assert_select ".field-error", { count: 1, text: /Degraus/ }
+    assert_select "input[name='user[stair_steps]'][value='5000']"
+
+    patch stair_session_url(session), params: { user: { stair_steps: "5000" }, stair_session: { climbs: "4" } }
+    assert_response :unprocessable_entity
+    assert_equal [ 50, 3 ], [ users(:viajante).reload.stair_steps, session.reload.climbs ]
+  end
+
+  test "subida recusada não salva os degraus, nova ou editada" do
+    session = users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current)
+
+    post stair_sessions_url, params: { user: { stair_steps: "62" }, stair_session: climb.merge(climbs: "0") }
+    assert_response :unprocessable_entity
+
+    patch stair_session_url(session), params: { user: { stair_steps: "62" }, stair_session: { climbs: "0" } }
+    assert_response :unprocessable_entity
+    assert_equal [ 50, 3 ], [ users(:viajante).reload.stair_steps, session.reload.climbs ]
+  end
+
+  test "não apaga os degraus de quem já registrou escada" do
+    users(:viajante).stair_sessions.create!(climbs: 3, climbed_on: Date.current)
+
+    assert_no_difference -> { StairSession.count } do
+      post stair_sessions_url, params: { user: { stair_steps: "" }, stair_session: climb }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select ".field-error", { count: 1, text: /\ADegraus .*não podem sumir/ }
+    assert_equal 50, users(:viajante).reload.stair_steps
+  end
+
+  test "sem o campo, os degraus ficam como estão" do
+    assert_difference -> { users(:viajante).stair_sessions.count }, 1 do
+      post stair_sessions_url, params: { stair_session: climb }
+    end
+
+    assert_equal 50, users(:viajante).reload.stair_steps
+  end
+
+  test "mais degraus que cumprem um ensaio de escada levam à festa" do
+    travel_to Date.new(2030, 2, 6).noon
+    sign_in :viajante
+    user = users(:viajante)
+    session = climb_on(user, 1, 11)                # 11 × 50 × 0,17 = 93,5 m; o Chefe B1 pede 100
+    celebrate_all user
+
+    patch stair_session_url(session), params: { user: { stair_steps: "60" }, stair_session: { climbs: "11" } }
+
+    assert_redirected_to celebration_url
+    assert_equal %w[ phase:b1 ], user.reload.pending_achievements.map(&:key)
   end
 
   test "parâmetro user solto não quebra o registro" do
@@ -99,4 +177,7 @@ class StairSessionsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
   end
+
+  private
+    def climb = { climbs: "5", climbed_on: Date.current.iso8601 }
 end

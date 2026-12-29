@@ -10,7 +10,7 @@ class StairSessionsController < ApplicationController
   def create
     @stair_session = Current.user.stair_sessions.new(stair_session_params)
 
-    if save_steps && @stair_session.save
+    if save_with_stair_steps
       redirect_to_celebration_or root_path, notice: "Subida registrada."
     else
       render :new, status: :unprocessable_entity
@@ -21,7 +21,9 @@ class StairSessionsController < ApplicationController
   end
 
   def update
-    if @stair_session.update(stair_session_params)
+    @stair_session.assign_attributes(stair_session_params)
+
+    if save_with_stair_steps
       redirect_to_celebration_or walks_path, notice: "Subida atualizada."
     else
       render :edit, status: :unprocessable_entity
@@ -42,13 +44,20 @@ class StairSessionsController < ApplicationController
       params.expect(stair_session: [ :climbs, :climbed_on, :load_kg, :note ])
     end
 
-    def save_steps
-      steps = stair_steps_param
-      Current.user.stair_steps || steps.blank? || Current.user.update(stair_steps: steps)
+    # Os degraus e a subida vêm no mesmo formulário: ou os dois ficam salvos, ou nenhum.
+    def save_with_stair_steps
+      Current.user.assign_attributes(stair_steps_params)
+
+      if [ Current.user, @stair_session ].map(&:valid?).all?
+        User.transaction do
+          Current.user.save!
+          @stair_session.save!
+        end
+      end
     end
 
-    # The user param is optional and may come as anything, not only a hash.
-    def stair_steps_param
-      params[:user].try(:permit, :stair_steps)&.dig(:stair_steps)
+    # O campo é opcional, e o parâmetro user pode vir como qualquer coisa, não só um hash.
+    def stair_steps_params
+      params[:user].try(:permit, :stair_steps) || {}
     end
 end
