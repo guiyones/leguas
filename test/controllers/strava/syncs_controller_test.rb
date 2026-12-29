@@ -18,6 +18,14 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @fake.calls
   end
 
+  test "Buscar agora sem conexão pede para conectar" do
+    post strava_sync_url, params: { force: 1 }
+
+    assert_redirected_to root_path
+    assert_equal "Conecte o Strava para buscar.", flash[:alert]
+    assert_empty @fake.calls
+  end
+
   test "busca nova com caminhada manda visitar a tela de onde veio, com o aviso" do
     connect
     @fake.activities_list = [ activity(id: 1, km: 3) ]

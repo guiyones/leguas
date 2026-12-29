@@ -3,7 +3,7 @@ class Strava::SyncsController < ApplicationController
 
   def create
     connection = Current.user.strava_connection
-    return head :no_content unless connection
+    return without_connection unless connection
 
     result = connection.sync!(client: strava_client, force: params[:force].present?)
 
@@ -15,6 +15,14 @@ class Strava::SyncsController < ApplicationController
 
   private
     def strava_client = Strava::Client.test_double || Strava::Client.new
+
+    # A busca automática segue calada; quem clicou no botão de uma tela antiga precisa saber.
+    def without_connection
+      respond_to do |format|
+        format.json { head :no_content }
+        format.html { redirect_to root_path, alert: "Conecte o Strava para buscar." }
+      end
+    end
 
     def visit_after(result)
       return if result.nil? || result.empty?
