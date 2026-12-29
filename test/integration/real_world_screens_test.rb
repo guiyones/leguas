@@ -466,6 +466,36 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".place__situation", 0
     assert_select "main", text: /\bagora\b|Próxima parada|Falta/, count: 0
     assert_plain_words "Caminho terminado"
+
+    get credential_url
+    assert_select "h1", text: "Peregrinações feitas"
+    assert_select ".stamp", 15
+    assert_select ".credential__blank[aria-label=?]", "Aparecida, sem carimbo", 1
+    assert_equal [ "122 km", "520 km", "0 de 17", "3 de 4" ], css_select("[data-pilgrimage=caminho_da_fe] dd").map(&:text)
+    assert_select "a[href=?]", credential_certificate_path, 0
+    assert_plain_words "Credencial terminada"
+
+    get walks_url(pilgrimage: "caminho_da_fe")
+    assert_equal [ "642 km", "520 de 520 km de treino", "122 de 127 km de viagem" ], css_select("[data-testid=totals] p").map(&:text).drop(1)
+  end
+
+  test "Peregrinações feitas só aparece a partir de 8/5, com a credencial guardada" do
+    walk_on @user, 520, on: Date.new(2027, 1, 23)
+    walk_trip
+    open_on Date.new(2027, 5, 7), credential_url
+    assert_select "[data-testid=cover]", 1
+    assert_no_match "Peregrinações feitas", response.body
+
+    open_on Date.new(2027, 5, 8), credential_url
+    assert_select "[data-testid=cover]", 0
+    assert_select "[data-pilgrimage=caminho_da_fe]" do
+      assert_select "h2", text: "Caminho da Fé"
+      assert_select "p", text: "2 a 7 de maio de 2027"
+      assert_select "p", text: "De Consolação a Aparecida"
+      assert_select ".stamp", 16
+      assert_select "dt", text: "na viagem, em 6 dias"
+      assert_select "a[data-testid=certificate-box]", text: /Aparecida\s+7 de maio de 2027/
+    end
   end
 
   test "a caminhada de 7/5 que chega do Strava em 8/5 ainda conta e ainda faz festa" do
