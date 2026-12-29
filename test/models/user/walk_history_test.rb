@@ -57,6 +57,17 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     assert_equal [ counted ], history.groups.flat_map(&:entries)
   end
 
+  test "o que veio depois do último dia fica nas outras, com as escadas, e fora dos totais" do
+    travel_to Date.new(2030, 4, 2).noon
+    last = walk "2030-03-31", 4
+    late = walk "2030-04-01", 5
+    climb = climb "2030-04-02", 5
+
+    assert_equal [ climb, late ], history.others
+    assert_equal [ [ last ] ], history.groups.map(&:entries)
+    assert_equal [ 4, 4, 0 ], [ history.journey.total_km, history.longest_km, history.climbed_m ]
+  end
+
   test "a soma dos grupos é o total da jornada" do
     [ "2029-12-28", "2030-01-07", "2030-01-13", "2030-01-14", "2030-02-03", "2030-02-04", "2030-02-19" ].each { walk it, 3.35 }
     climb "2030-01-22", 5

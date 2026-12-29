@@ -36,7 +36,7 @@ class World::Region
   def trip? = weeks.none?
   def trip_days = phases.filter_map(&:trip_day)
 
-  def ends_on = self.next&.starts_on&.yesterday
+  def ends_on = self.next ? self.next.starts_on.yesterday : world.ends_on
 
   # Multiplicam antes de dividir: a escala pode ser dízima, e os km planejados
   # precisam dar exatamente o fim do mapa.

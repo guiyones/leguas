@@ -42,8 +42,8 @@ class World
     @regions = build_regions(regions_data)
     validate_unique_keys
     validate_calendar_order
-    validate_weeks_fit
     @pilgrimage = pilgrimage && Pilgrimage.new(pilgrimage, world: self)
+    validate_weeks_fit
   end
 
   def phases = regions.flat_map(&:phases)
@@ -52,6 +52,12 @@ class World
   def milestones = @milestones ||= regions.flat_map(&:milestones)
   def total_km = regions.last.end_km
   def starts_on = regions.first.starts_on
+
+  # Nil sem peregrinação: o mundo não acaba.
+  def ends_on = pilgrimage&.ends_on
+
+  # Só o que se anda e se sobe nestes dias conta.
+  def covers?(date) = (starts_on..ends_on).cover?(date)
 
   def start = regions.first.start
   def places = [ start, *landmarks ].compact
@@ -62,6 +68,7 @@ class World
   def landmark(key) = landmarks.find { it.key == key }
   def week(phase_key, number) = phase(phase_key)&.weeks&.find { it.number.to_s == number.to_s }
 
+  # Depois do último dia, ainda a última região.
   def region_on(date) = regions.reverse.find { it.starts_on <= date }
   def week_on(date) = region_on(date)&.weeks&.find { it.covers?(date) }
 
@@ -89,7 +96,7 @@ class World
       end
     end
 
-    # A última região não tem fim.
+    # Sem peregrinação, a última região não tem fim.
     def validate_weeks_fit
       regions.select { it.ends_on && it.weeks.any? }.each do |region|
         last_week = region.weeks.last

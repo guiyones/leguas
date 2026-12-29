@@ -190,13 +190,29 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal 7, @world.regions.second.real_km(7)
   end
 
-  test "região sem km planejado anda em escala 1, e a última não tem fim" do
+  test "região sem km planejado anda em escala 1" do
     region = @world.regions.second
 
     assert_nil region.planned_km
     assert_equal 10, region.map_km(10)
     assert_empty region.weeks
-    assert_nil region.ends_on
+  end
+
+  test "a última região termina no último dia da peregrinação, e sem peregrinação não tem fim" do
+    assert_equal Date.new(2030, 3, 31), @world.regions.last.ends_on
+    assert_nil World.new([ alpha_data, beta_data ]).regions.last.ends_on
+  end
+
+  test "a última semana para no último dia da peregrinação, e a que começa depois dele é inválida" do
+    assert_equal Date.new(2030, 1, 30), world_of_weeks(ends_on: "2030-01-30").weeks.last.ends_on
+
+    error = assert_raises(World::Invalid) { world_of_weeks(ends_on: "2030-01-27") }
+    assert_equal "região alpha: a semana 4 começa em 2030-01-28, depois do fim dela, em 2030-01-27", error.message
+  end
+
+  test "cobre do primeiro ao último dia, e sem peregrinação não acaba" do
+    assert_equal [ false, true, true, false ], %w[ 2030-01-06 2030-01-07 2030-03-31 2030-04-01 ].map { @world.covers?(it.to_date) }
+    assert World.new([ alpha_data ]).covers?(Date.new(2040, 1, 1))
   end
 
   test "numeração na região continua de uma fase para a outra" do
@@ -282,7 +298,7 @@ class WorldTest < ActiveSupport::TestCase
     error = assert_raises(World::Invalid) { World.new([ data, beta_data ]) }
     assert_equal "região alpha: a semana 5 começa em 2030-02-04, depois do fim dela, em 2030-02-03", error.message
 
-    assert_equal 5, World.new([ data ]).regions.first.weeks.size   # a última região não tem fim
+    assert_equal 5, World.new([ data ]).regions.first.weeks.size   # sem peregrinação, a última região não tem fim
   end
 
   test "planned_km zero ou negativo é inválido, dizendo a região" do
@@ -325,6 +341,11 @@ class WorldTest < ActiveSupport::TestCase
   private
     def alpha_data = world_data("01_alpha")
     def beta_data = world_data("02_beta")
+
+    # Só o treino, com fim marcado.
+    def world_of_weeks(ends_on:)
+      World.new([ alpha_data ], pilgrimage: { "name" => "Só treino", "year" => 2030, "ends_on" => ends_on, "altitudes" => [ [ 0, 500 ], [ 30, 600 ] ] })
+    end
 
     def load_phase(extra)
       Dir.mktmpdir do |dir|

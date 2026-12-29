@@ -38,7 +38,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     get credential_certificate_url
     assert_select "[data-testid=certificate] .stamp", 6
-    assert_select "[data-testid=certificate]", text: /caminhou de Consolação a Aparecida pelo Caminho da Fé,\s+de 2 a \d+ de maio de 2027\./
+    assert_select "[data-testid=certificate]", text: /caminhou de Consolação a Aparecida pelo Caminho da Fé,\s+de 2 a 7 de maio de 2027\./
   end
 
   test "a Credencial vazia mostra os 16 lugares, a largada e os quatro ensaios" do
@@ -430,6 +430,19 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     end
     assert_equal [ "475 km", "430 de 520 km de treino", "45 de 127 km de viagem" ], css_select("[data-testid=totals] p").map(&:text).drop(1)
     assert_plain_words "Caminhadas na viagem"
+  end
+
+  test "a caminhada de 7/5 é a última que conta: a de 8/5 vai para as outras" do
+    walk_on @user, 20, on: Date.new(2027, 5, 7)
+    walk_on @user, 6, on: Date.new(2027, 5, 8)
+    open_on Date.new(2027, 5, 8), walks_url
+
+    assert_equal [ "sex, 7/5" ], css_select(".walk__day").map(&:text)
+    assert_equal "20 km", css_select("[data-testid=totals] p")[1].text
+    assert_select "[data-testid=others] a", text: "Fora da peregrinação"
+
+    get walks_url(others: 1)
+    assert_equal [ "sáb, 8/5/2027" ], css_select(".walk__day").map(&:text)
   end
 
   test "abrir as telas não grava missão nem comemoração, nem com festa pendente" do

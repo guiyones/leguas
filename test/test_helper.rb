@@ -34,8 +34,8 @@ module ActiveSupport
       user.stair_sessions.new(climbs: climbs, climbed_on: day_from(days_ago, on), load_kg: load_kg).tap { it.save!(validate: false) }
     end
 
-    # Percorre o mundo inteiro pelo calendário e deixa o relógio no último dia: em cada
-    # região, 10 km por dia até o fim dela e depois o feito de cada chefe que já apareceu.
+    # Percorre o mundo inteiro pelo calendário e deixa o relógio no último dia: no treino, 10 km
+    # por dia até o fim da região; na viagem, os km de cada dia. Depois, o feito de cada chefe que já apareceu.
     def travel_whole_world(user, world: World.current)
       user.update!(stair_steps: 100)   # 17 m por subida
       last_day = world.regions.map { cross_region(user, it) }.last
@@ -77,21 +77,20 @@ module ActiveSupport
       end
 
       def cross_region(user, region)
-        day = region.starts_on
-        remaining = region.planned_km || region.km
-
-        while remaining > 0
-          km = [ remaining, 10 ].min
-          walk_on user, km, on: day
-          remaining -= km
-          day += 1
-        end
+        kms = region.trip? ? region.phases.map(&:km) : training_kms(region)
+        kms.each_with_index { |km, index| walk_on user, km, on: region.starts_on + index }
+        day = region.starts_on + kms.size
 
         region.phases.filter_map(&:boss).each do |boss|
           day = perform_feat(user, boss, from: [ day, boss.appears_on ].max)
         end
 
         day - 1
+      end
+
+      def training_kms(region)
+        full_days, rest = (region.planned_km || region.km).divmod(10)
+        [ 10 ] * full_days + [ rest ].select(&:positive?)
       end
 
       # Devolve o primeiro dia livre depois do feito.

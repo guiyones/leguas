@@ -1,6 +1,6 @@
 # Places the traveler by the calendar: the date says the region, the phase and the week,
 # and the km walked in the region's dates move the traveler on its map.
-# Nothing before the world starts counts.
+# Nothing before the world starts or after it ends counts.
 class User::Journey
   attr_reader :user, :world, :dates
 
@@ -8,7 +8,7 @@ class User::Journey
     @user = user
     @world = world
     @log = user.training_log
-    @dates = @log.dates.select { it >= world.starts_on }
+    @dates = @log.dates.select { world.covers?(it) }
     @progress_km = {}
     @boss_defeated_on = {}
     @week_progress = {}

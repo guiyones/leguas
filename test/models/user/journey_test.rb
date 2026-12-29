@@ -516,6 +516,37 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_not journey.traveler_in?(phase("b1"))
   end
 
+  test "depois do último dia nada mais conta: km, escada, cidade, ensaio nem dia" do
+    on "2030-04-02"
+    walk "2030-03-31", 9
+    before = progress
+
+    walk "2030-04-01", 80, load_kg: 5
+    walk "2030-04-02", 80, load_kg: 5
+    climb "2030-04-01", 30
+
+    assert_equal before, progress
+    assert_equal [ 9, 0, [ "2030-03-31".to_date ] ], [ journey.total_km, journey.climbed_m, journey.dates ]
+    assert_nil journey.certificate
+    assert_equal [ :waiting ] * 2, %w[ b1 b2 ].map { journey.boss_status(phase(it)) }
+  end
+
+  test "a cidade não ganha data de depois do último dia" do
+    on "2030-04-02"
+    walk "2030-04-01", 80
+    walk "2030-03-31", 40
+
+    assert_equal "2030-03-31".to_date, journey.landmark_reached_on(@world.landmark("b2_mark"))
+    assert_nil journey.region_completed_on(@beta)
+  end
+
+  test "terminada, a jornada fica na última região, sem semana" do
+    on "2030-04-02"
+    walk "2030-02-05", 45
+
+    assert_equal [ @beta, nil, 75 ], [ journey.current_region, journey.current_week, journey.position_km ]
+  end
+
   test "mundo completo" do
     travel_whole_world @user, world: @world
 
@@ -548,6 +579,7 @@ class User::JourneyTest < ActiveSupport::TestCase
     def walk(date, km, **options) = walk_on(@user, km, on: date.to_date, **options)
     def climb(date, climbs) = climb_on(@user, climbs, on: date.to_date)
 
+    def progress = [ journey.total_km, journey.climbed_m, journey.position_km, journey.dates, journey.achievement_keys ]
     def stretch_states = @world.phases.map { journey.stretch_state(it) }
 
     def done(week, kind)
