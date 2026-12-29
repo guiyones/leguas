@@ -76,7 +76,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-testid=week] h1", text: "Semana 1 de 17"
     assert_select "[data-testid=week] header p", text: "4 a 10 de janeiro. A semana começa em 4/1."
-    assert_select "[data-testid=next-stop]", text: /Andradas/
+    assert_select "[data-testid=next-stop]", text: /Andradas\s+Faltam 96,9 km/
     assert_select "[data-testid=rehearsals] li", text: /Próximo ensaio\s+Semana 3, a partir de 18\/1: 12 km numa caminhada\./
   end
 
@@ -122,6 +122,18 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Andradas, já alcançada" ], css_select("[data-testid=profile] a[aria-label]").map { it["aria-label"] }
     assert_select "[data-testid=profile] a[aria-label]", text: "Andradas"
+  end
+
+  test "com o treino completo antes da largada a placa diz quando a viagem começa" do
+    52.times { walk_on @user, 10, on: Date.new(2027, 1, 4) + it }
+
+    open_on Date.new(2027, 4, 28), root_url
+    assert_select "[data-testid=next-stop]", text: /Próxima parada\s+Paraisópolis\s+A viagem começa em 2\/5/
+    assert_select "[data-testid=next-stop]", text: /Falta/, count: 0
+
+    open_on Date.new(2027, 5, 2), root_url
+    assert_select "[data-testid=next-stop]", text: /Paraisópolis\s+Faltam 21 km/
+    assert_select "[data-testid=next-stop]", text: /A viagem começa/, count: 0
   end
 
   test "o quadro dos dias mostra a viagem inteira enquanto ela dura" do
