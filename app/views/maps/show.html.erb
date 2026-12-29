@@ -3,7 +3,7 @@
 <%# O Turbo guarda a página de uma cidade no endereço de outra quando só o frame troca. Sem a cópia, voltar busca a certa. %>
 <% turbo_exempts_page_from_cache %>
 <%# O perfil e a lista ficam no frame junto com o quadro: o destaque da cidade muda nos três. %>
-<%= turbo_frame_tag "place", data: { turbo_action: "advance", controller: "frame-back", action: "popstate@window->frame-back#cancel" } do %>
+<%= turbo_frame_tag "place", data: { turbo_action: "advance", controller: "frame-visit", action: "popstate@window->frame-visit#cancel turbo:before-visit@document->frame-visit#skipOwn" } do %>
   <%= route_profile @journey, selected: @place %>
   <%= render "maps/place", journey: @journey, place: @place if @place %>
   <div class="stretches">

@@ -9,7 +9,10 @@ class MapTest < ApplicationSystemTestCase
     sign_in_as users(:viajante)
   end
 
-  teardown { reset_viewport }
+  teardown do
+    reset_viewport
+    Strava::Client.test_double = nil
+  end
 
   SCREENS.each do |width, height|
     test "em #{width}x#{height} o perfil encosta no topo, o quadro vem embaixo e os trechos ficam lado a lado, sem rolagem horizontal" do
@@ -123,6 +126,29 @@ class MapTest < ApplicationSystemTestCase
     end
   end
 
+  test "abrir uma cidade enquanto a busca do Strava roda não cancela a busca" do
+    connect_strava_with_a_walk
+    open_map 1366, 768
+
+    answer_page_after_the_town
+    click_on "Buscar no Strava"
+    find(".stretch a", text: "Campista").click
+
+    assert_text "1 caminhada nova do Strava."
+    assert_current_path root_path
+  end
+
+  test "clicar numa cidade e logo em Semana abre a Semana" do
+    open_map 1366, 768
+
+    answer_page_after_the_town
+    find(".stretch a", text: "Campista").click
+    click_on "Semana"
+
+    assert_selector "[data-testid=dashboard]"
+    assert_current_path root_path
+  end
+
   test "pelo teclado, a cidade do perfil abre e o foco vai para o nome dela" do
     open_map 1366, 768
     mark_page
@@ -224,6 +250,33 @@ class MapTest < ApplicationSystemTestCase
           }
         })
       JS
+    end
+
+    # A cidade só é pedida com a página já a caminho, e a página só é pedida com a cidade na tela.
+    def answer_page_after_the_town
+      page.execute_script <<~JS
+        const pageOnItsWay = new Promise((resolve) => {
+          addEventListener("turbo:before-fetch-request", (event) => {
+            if (event.target.id === "place") {
+              event.preventDefault()
+              pageOnItsWay.then(() => event.detail.resume())
+            } else if (event.target === document.documentElement || event.target.matches("form")) {
+              event.preventDefault()
+              addEventListener("turbo:frame-load", () => setTimeout(() => event.detail.resume(), 300), { once: true })
+              resolve()
+            }
+          })
+        })
+      JS
+    end
+
+    def connect_strava_with_a_walk
+      users(:viajante).create_strava_connection!(athlete_id: 1, access_token: "tok", refresh_token: "ref", synced_at: 1.minute.ago,
+                                                 expires_at: 1.hour.from_now, scopes: "read,activity:read_all")
+      Strava::Client.test_double = FakeStravaClient.new(activities_list: [
+        { "id" => 1, "sport_type" => "Walk", "name" => "Caminhada", "distance" => 2_000.0, "moving_time" => 1_200,
+          "total_elevation_gain" => 10.0, "start_date_local" => "#{Date.current.iso8601}T07:10:00Z", "map" => { "summary_polyline" => "" } }
+      ])
     end
 
     # Some se a página recarregar.

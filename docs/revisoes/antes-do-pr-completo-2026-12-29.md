@@ -2,7 +2,7 @@
 Lista de achados, sem hash. Os técnicos já foram corrigidos.
 atualizado: 2026-12-29
 
-1. [pendente] No Caminho, clicar numa cidade cancela a busca ou a troca de tela em andamento
+1. [feito] No Caminho, clicar numa cidade cancela a busca ou a troca de tela em andamento
 2. [pendente] Sem conexão, "Buscar no Strava" não faz nada
 3. [pendente] "Não é esta caminhada" deixa na manual o tempo e a subida do Strava
 4. [pendente] Com duas atividades no dia, liga a primeira parecida, e não a mais parecida
