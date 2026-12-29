@@ -21,6 +21,9 @@
 - Celular e app Android: por enquanto, só PC.
 - Cobrar desnível nas semanas 13 a 15 pela subida que o Strava informa.
 
+### Voltar ao ponto antes da parte 5 do Rumo (origem: construção, 2026-12-29)
+As partes 3 e 4 ainda não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
+
 ### Teste da parte 3 do Rumo, pulado pelo usuário (origem: construção, 2026-12-29)
 A Credencial e a festa única estão construídas e revisadas, mas o usuário ainda não testou. O teste é numa cópia do banco, em 23/1/2027, com 8 caminhadas de exemplo (46,6 km) e sem Strava. A cópia está em `.superpowers/teste-rumo-parte-3/` (só neste computador, fora do git). Não clicar em "Conectar com Strava" nela.
 
