@@ -29,7 +29,7 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 | Caminhadas | `caminhadas.html` | https://claude.ai/artifact/7mULiHMZDyKS7d34EBDoU9 |
 | Peregrinações feitas | `peregrinacoes-feitas.html` | https://claude.ai/artifact/EFr1SysuKdZ8BF7qbcLpFC |
 
-`credencial.html` é de antes de duas decisões. Nele, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. `peregrinacoes-feitas.html` mostra "Próxima peregrinação" no topo; vale a regra de "Várias peregrinações". Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
+`credencial.html` é de antes de duas decisões. Nele, leia: o nome no topo é Rumo, com a rota embaixo; o treino termina em Consolação (161 km) e a viagem vai de 2 a 7/5, com Paraisópolis como primeiro dia. Nomes de cidade, datas e km vêm sempre de `config/world/`, nunca do mockup.
 
 ## As telas
 
@@ -81,6 +81,8 @@ O HTML de cada um está em `docs/superpowers/specs/2026-12-28-rumo/`, com as cor
 3. **Credencial.** Saem Diário e Troféus. Antes de construir, um mockup da festa e do certificado, que ainda não foram desenhados, e outro com os 16 carimbos e as 4 insígnias dos ensaios.
 4. **Caminhadas.** Saem Histórico, Menu e Perfil.
 5. **Limpeza e várias peregrinações.** Saem o cálculo de XP, níveis, missão, léguas e a arte sem uso; entram a pasta por peregrinação e "Peregrinações feitas".
+
+**Datas.** A parte 1 é a meta para 4/1, sem ser condição: o app de hoje já conta a partir dessa data. As partes 2 a 5 vêm com o app em uso. Cada parte só entra inteira e testada, e o app funciona em qualquer parada entre uma e outra. Antes e depois de cada uma, conferir que os km, a posição e as semanas feitas são os mesmos; a única diferença esperada são as distâncias dos ensaios, na parte 1, antes de 15/2.
 
 Cada parte termina com revisão, cartões e um roteiro de 3 a 5 passos. A parte 1 atualiza o `CLAUDE.md` e a linha "tom de jogo" do `STYLE.md`. Ao escrever as tarefas, o plano é acertado: a etapa 4 sai, e da 5.1 e da 6 sai o que já foi feito aqui (missão, XP e a escrita no Strava). O XP some das telas novas à medida que elas entram, e o cálculo sai na parte 5.
 
