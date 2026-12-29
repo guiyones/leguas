@@ -45,7 +45,8 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      # Só dá para voltar a uma página: o endereço de um botão, aberto depois, não existe.
+      session[:return_to_after_authenticating] = request.url if request.get?
       redirect_to new_session_path
     end
 

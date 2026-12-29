@@ -31,6 +31,15 @@ class SessionsFlowTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "pedido de um botão sem sessão: depois de entrar, abre a Semana" do
+    post strava_sync_url, params: { force: 1 }
+    assert_redirected_to new_session_url
+
+    sign_in :viajante
+
+    assert_redirected_to root_url
+  end
+
   test "código errado volta pra validação" do
     post auth_tokens_url, params: { email_address: users(:viajante).email_address }
     post auth_tokens_validations_url, params: { code: "000000" }
