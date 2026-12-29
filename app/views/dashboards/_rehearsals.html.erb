@@ -2,8 +2,8 @@
   <ul class="rehearsals" data-testid="rehearsals">
     <% phases.each do |phase| %>
       <li>
-        <% if phase.boss.week %>
-          <%= render "shared/week_symbol", number: phase.boss.week, symbol: (journey.boss_defeated_on(phase) ? :rehearsal_done : :rehearsal), current: false %>
+        <% if week = phase.weeks.find(&:boss?) %>
+          <%= render "shared/week_symbol", number: week.region_number, symbol: week_symbol(journey, week), current: false %>
         <% end %>
         <div>
           <h3><%= rehearsal_title journey, phase %></h3>

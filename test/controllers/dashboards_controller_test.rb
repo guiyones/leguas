@@ -357,6 +357,19 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-week='3'][data-symbol=rehearsal_done] .sr-only", text: /semana de ensaio, com carimbo, ensaio cumprido/
   end
 
+  test "o ensaio tem na lateral o mesmo símbolo da fila" do
+    travel_to Date.new(2030, 1, 26).noon
+    walk_on @user, 12, on: Date.new(2030, 1, 26)
+    open_dashboard
+    assert_rehearsal_symbol "rehearsal_only"
+
+    @user.walks.destroy_all
+    2.times { walk_on @user, 1, on: Date.new(2030, 1, 21 + it), minutes: 45 }
+    walk_on @user, 3, on: Date.new(2030, 1, 26)
+    open_dashboard
+    assert_rehearsal_symbol "rehearsal_waiting"
+  end
+
   test "na viagem quem está marcada é a coluna dela" do
     travel_to Date.new(2030, 2, 5).noon
 
@@ -376,6 +389,11 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     # O estado da longa e o do dia seguinte, os dois primeiros da lista.
     def assert_challenge_states(*states)
       assert_equal states, css_select("[data-testid=challenges] .week-item__state").first(2).map { it.text.strip }
+    end
+
+    def assert_rehearsal_symbol(symbol)
+      assert_select "[data-testid=weeks] [data-week='3'][data-symbol=#{symbol}] .week-symbol--#{symbol.dasherize}"
+      assert_select "[data-testid=rehearsals] .week-symbol--#{symbol.dasherize}", text: "3"
     end
 
     def change_a2
