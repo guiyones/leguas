@@ -28,9 +28,15 @@ class Walks::SeparationsController < ApplicationController
       strava_client.activity(connection.fresh_access_token(strava_client), activity_id)
     end
 
+    # O tempo e a subida que a manual ganhou ao ser ligada. Os digitados à mão ficam.
+    def borrowed(walk, activity)
+      Strava::Importer.attributes_for(activity).slice(:duration_s, :elevation_gain_m)
+        .select { |name, value| walk[name] == value }.transform_values { nil }
+    end
+
     def separate(walk, activity)
       Walk.transaction do
-        walk.update!(strava_activity_id: nil, strava_linked: false, trace: nil)
+        walk.update!(strava_activity_id: nil, strava_linked: false, trace: nil, **borrowed(walk, activity))
         Strava::Importer.new(Current.user, client: strava_client).import_separately(activity)
       end
     end

@@ -4,7 +4,7 @@ atualizado: 2026-12-29
 
 1. [feito] No Caminho, clicar numa cidade cancela a busca ou a troca de tela em andamento
 2. [feito] Sem conexão, "Buscar no Strava" não faz nada
-3. [pendente] "Não é esta caminhada" deixa na manual o tempo e a subida do Strava
+3. [feito] "Não é esta caminhada" deixa na manual o tempo e a subida do Strava
 4. [pendente] Com duas atividades no dia, liga a primeira parecida, e não a mais parecida
 5. [pendente] Sete pequenos: acesso recusado em "Separar"; "viajante" em três textos; "você está aqui" depois da chegada; Caminhadas velha ao voltar; aviso repetido ao voltar; "Falta 0 km"; erro 404 depois de entrar
 

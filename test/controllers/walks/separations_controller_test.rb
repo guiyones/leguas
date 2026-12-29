@@ -26,6 +26,27 @@ class Walks::SeparationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Caminhadas separadas.", flash[:notice]
   end
 
+  test "separar devolve a manual sem o tempo e a subida que vieram do Strava" do
+    @manual.update!(duration_s: 2331, elevation_gain_m: 32)
+    Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current) })
+
+    post walk_separation_url(@manual)
+
+    assert_nil @manual.reload.duration_s
+    assert_nil @manual.elevation_gain_m
+    imported = @user.walks.find_by!(strava_activity_id: 5)
+    assert_equal [ 2331, 32 ], [ imported.duration_s, imported.elevation_gain_m ]
+  end
+
+  test "separar mantém o tempo e a subida digitados à mão" do
+    @manual.update!(duration_s: 3000, elevation_gain_m: 50)
+    Strava::Client.test_double = FakeStravaClient.new(details: { 5 => activity(Date.current) })
+
+    post walk_separation_url(@manual)
+
+    assert_equal [ 3000, 50 ], [ @manual.reload.duration_s, @manual.elevation_gain_m ]
+  end
+
   test "fora da peregrinação, separar volta às Outras caminhadas" do
     travel_to World.current.starts_on.noon - 1.day
     @manual.update_column(:walked_on, Date.current)
