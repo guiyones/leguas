@@ -37,9 +37,8 @@ class WalksController < ApplicationController
   end
 
   def destroy
-    list_path = walks_path_for(@walk)
     @walk.destroy
-    redirect_to list_path, notice: "Caminhada removida."
+    redirect_to walks_path_for(@walk), notice: "Caminhada removida."
   end
 
   private

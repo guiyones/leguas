@@ -547,6 +547,22 @@ class User::JourneyTest < ActiveSupport::TestCase
     assert_equal [ @beta, nil, 75 ], [ journey.current_region, journey.current_week, journey.position_km ]
   end
 
+  test "o progresso da terminada não muda com as caminhadas da próxima, nem o contrário" do
+    play_two_test_worlds on: "2030-04-20"
+    walk "2030-01-08", 20
+    climb "2030-02-05", 12
+    @world = World.finished.sole
+    before = progress
+
+    walk "2030-04-16", 20
+    climb "2030-04-17", 12
+
+    assert_equal before, progress
+    assert_equal 20, journey.total_km
+    @world = World.current
+    assert_equal [ 20, 102, [ "2030-04-16".to_date, "2030-04-17".to_date ] ], [ journey.total_km, journey.climbed_m, journey.dates ]
+  end
+
   test "mundo completo" do
     travel_whole_world @user, world: @world
 

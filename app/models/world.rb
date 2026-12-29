@@ -1,26 +1,69 @@
 class World
   class Invalid < StandardError; end
 
-  ROOT = Rails.root.join("config/world")
+  PILGRIMAGES = Rails.root.join("config/world")
 
   # Nil num mundo sem peregrinação, como os montados nos testes.
   attr_reader :regions, :pilgrimage
 
-  class << self
-    attr_writer :current
+  # O nome da pasta. Nil nos mundos montados nos testes.
+  attr_reader :key
 
-    def current
-      @current ||= load(ROOT)
+  class << self
+    # Só nos testes. Com nil, voltam as peregrinações de verdade.
+    attr_writer :all
+
+    # Uma por pasta com pilgrimage.yml, em ordem de data. As de verdade ficam guardadas.
+    def all(root: PILGRIMAGES)
+      root == PILGRIMAGES ? @all ||= load_all(root) : load_all(root)
     end
+
+    # Só nos testes: o mundo dado passa a ser o único.
+    def current=(world)
+      self.all = world && [ world ]
+    end
+
+    # A em curso, senão a próxima, senão a última terminada. Escolhida a cada chamada, porque muda com o dia.
+    def current = all.find { !it.finished? } || all.last
+
+    def finished = all.select(&:finished?)
+
+    # A peregrinação em que o dia conta, quando há uma.
+    def on(date) = all.find { it.covers?(date) }
 
     def load(path)
       pilgrimage_file = File.join(path, "pilgrimage.yml")
       region_files = Dir[File.join(path, "*.yml")].sort - [ pilgrimage_file ]
 
-      new(region_files.map { load_yaml(it) }, pilgrimage: load_pilgrimage(pilgrimage_file, File.join(path, "altitude.json")))
+      new(region_files.map { load_yaml(it) }, key: File.basename(path),
+        pilgrimage: load_pilgrimage(pilgrimage_file, File.join(path, "altitude.json")))
     end
 
     private
+      def load_all(root)
+        Dir[File.join(root, "*/pilgrimage.yml")].map { load(File.dirname(it)) }.sort_by(&:starts_on).tap do |worlds|
+          validate_keys_across(worlds)
+          validate_dates_apart(worlds)
+        end
+      end
+
+      # A chave de uma comemoração não diz de qual peregrinação ela é.
+      def validate_keys_across(worlds)
+        repeated = worlds.flat_map(&:keys).tally.select { |_, count| count > 1 }.keys
+
+        if repeated.any?
+          raise Invalid, "chaves repetidas entre peregrinações: #{repeated.join(", ")}"
+        end
+      end
+
+      def validate_dates_apart(worlds)
+        worlds.each_cons(2) do |earlier, later|
+          if later.starts_on <= earlier.ends_on
+            raise Invalid, "a peregrinação #{later.key} começa em #{later.starts_on}, mas #{earlier.key} só termina em #{earlier.ends_on}"
+          end
+        end
+      end
+
       def load_yaml(file) = YAML.load_file(file, permitted_classes: [ Date ])
 
       def load_pilgrimage(file, altitude_file)
@@ -38,7 +81,8 @@ class World
       end
   end
 
-  def initialize(regions_data, pilgrimage: nil)
+  def initialize(regions_data, key: nil, pilgrimage: nil)
+    @key = key
     @regions = build_regions(regions_data)
     validate_unique_keys
     validate_calendar_order
@@ -56,8 +100,14 @@ class World
   # Nil sem peregrinação: o mundo não acaba.
   def ends_on = pilgrimage&.ends_on
 
+  # Do dia seguinte ao último em diante.
+  def finished? = ends_on.present? && Date.current > ends_on
+
   # Só o que se anda e se sobe nestes dias conta.
   def covers?(date) = (starts_on..ends_on).cover?(date)
+
+  # Sem a da partida, que é "start" em todas as peregrinações.
+  def keys = (regions + phases + landmarks).map(&:key)
 
   def start = regions.first.start
   def places = [ start, *landmarks ].compact

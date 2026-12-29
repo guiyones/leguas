@@ -1,0 +1,20 @@
+key: gamma
+trophy_name: Gama
+start_name: Partida Gama
+start_story: História da outra partida.
+starts_on: 2030-04-15
+phases:
+  - key: c1
+    name: Fase C1
+    km: 20
+    focus: Foco C1
+    insignia_name: Insígnia C1
+    boss: { name: Chefe C1, description: 8 km numa caminhada., kind: distance, km: 8, week: 2 }
+    weeks:
+      - { short_walks: Curtas 1, load: Sem carga, challenges: { walks: { count: 1, min_minutes: 40 }, long_walk: { km: 3 } } }
+      - { short_walks: Curtas 2, load: Sem carga, challenges: { walks: { count: 1, min_minutes: 40 }, long_walk: { km: 3 } } }
+    landmarks:
+      - key: c1_mark
+        name: Marco C1
+        at_km: 5
+        story: História do marco C1.

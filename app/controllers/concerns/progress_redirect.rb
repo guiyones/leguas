@@ -7,8 +7,16 @@ module ProgressRedirect
       redirect_to celebration_or(path), notice: notice
     end
 
-    # A lista em que o registro aparece. Antes de excluir: depois a jornada já não tem a data dele.
+    # A lista em que o registro aparece: a do momento, a de uma peregrinação terminada ou a das outras.
     def walks_path_for(entry)
-      walks_path(others: (1 unless Current.user.journey.dates.include?(entry.date)))
+      world = World.on(entry.date)
+
+      if world.nil?
+        walks_path(others: 1)
+      elsif world == World.current
+        walks_path
+      else
+        walks_path(pilgrimage: world.key)
+      end
     end
 end

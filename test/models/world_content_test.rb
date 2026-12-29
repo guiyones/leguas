@@ -10,7 +10,8 @@ class WorldContentTest < ActiveSupport::TestCase
 
   test "só o treino e a viagem entram no jogo; standby fica de fora" do
     assert_equal %w[ rumo_a_consolacao o_caminho ], @world.regions.map(&:key)
-    assert World::ROOT.join("standby/04_vento_austral.yml").exist?
+    assert World::PILGRIMAGES.join("standby/04_vento_austral.yml").exist?
+    assert_equal %w[ caminho_da_fe ], World.all.map(&:key)
   end
 
   test "região 1 tem 17 semanas de 4/1 a 1/5/2027, véspera da largada" do

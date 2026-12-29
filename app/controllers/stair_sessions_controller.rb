@@ -33,9 +33,8 @@ class StairSessionsController < ApplicationController
   end
 
   def destroy
-    list_path = walks_path_for(@stair_session)
     @stair_session.destroy
-    redirect_to list_path, notice: "Subida removida."
+    redirect_to walks_path_for(@stair_session), notice: "Subida removida."
   end
 
   private

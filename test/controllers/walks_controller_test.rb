@@ -180,6 +180,30 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-week], .week-symbol", 0
   end
 
+  test "mudar ou remover a caminhada volta à lista dela: a de agora, a da terminada ou as outras" do
+    play_two_test_worlds on: "2030-04-20"
+
+    { "2030-04-16" => walks_url, "2030-03-30" => walks_url(pilgrimage: "world"), "2030-04-08" => walks_url(others: 1) }.each do |date, list_url|
+      walk = walk_on(users(:viajante), 1, on: Date.parse(date))
+      celebrate_all users(:viajante)
+
+      patch walk_url(walk), params: { walk: { note: "Com chuva" } }
+      assert_redirected_to list_url, date
+
+      delete walk_url(walk)
+      assert_redirected_to list_url, date
+    end
+  end
+
+  test "sem outra em curso, a caminhada da terminada volta a Caminhadas" do
+    travel_to Date.new(2030, 4, 2).noon
+    walk = walk_on(users(:viajante), 1, on: Date.new(2030, 3, 31))
+
+    delete walk_url(walk)
+
+    assert_redirected_to walks_url
+  end
+
   test "as outras, sem nenhuma, dizem isso" do
     get walks_url(others: 1)
 

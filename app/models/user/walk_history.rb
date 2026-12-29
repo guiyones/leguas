@@ -1,5 +1,5 @@
 # Everything walked and climbed, newest first: the pilgrimage in weeks and the trip, and apart
-# from it what its journey doesn't count. The groups follow the journey's dates, so that their
+# from it what no pilgrimage counts. The groups follow the journey's dates, so that their
 # km always add up to its total. The totals are the pilgrimage's alone.
 class User::WalkHistory
   # The week's stamp and the certificate belong to no single walk.
@@ -26,7 +26,7 @@ class User::WalkHistory
   end
 
   def others
-    @others ||= @log.entries_newest_first(@log.dates - journey.dates)
+    @others ||= @log.entries_newest_first(@log.dates.reject { World.on(it) })
   end
 
   def walks = @walks ||= journey.dates.flat_map { @log.walks_on(it) }

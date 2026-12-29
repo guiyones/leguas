@@ -60,6 +60,17 @@ class UserTest < ActiveSupport::TestCase
     assert_not_equal "a2", journey.current_phase.key
   end
 
+  test "à meia-noite em que a próxima começa, a jornada guardada passa a ser a dela" do
+    play_two_test_worlds on: "2030-04-08"
+    user = users(:viajante)
+    walk_on user, 5, on: Date.new(2030, 3, 31)
+    travel_to Time.zone.local(2030, 3, 31, 23, 59, 59)
+    assert_equal [ "world", 5 ], [ user.journey.world.key, user.journey.total_km ]
+
+    travel_to Time.zone.local(2030, 4, 1)
+    assert_equal [ "world_next", 0 ], [ user.journey.world.key, user.journey.total_km ]
+  end
+
   test "mudar os degraus refaz a jornada guardada" do
     play_test_world on: "2030-02-06"
     user = users(:viajante)

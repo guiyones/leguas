@@ -1,0 +1,20 @@
+key: delta
+trophy_name: Delta
+starts_on: 2030-04-29
+phases:
+  - key: d1
+    name: Fase D1
+    km: 10
+    landmarks:
+      - key: d1_mark
+        name: Marco D1
+        at_km: 10
+        story: História do marco D1.
+  - key: d2
+    name: Fase D2
+    km: 20
+    landmarks:
+      - key: d2_mark
+        name: Marco D2
+        at_km: 20
+        story: História do marco D2.

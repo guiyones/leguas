@@ -5,8 +5,7 @@ require "test_helper"
 class User::WalkHistoryTest < ActiveSupport::TestCase
   setup do
     @user = users(:viajante)
-    @world = test_world
-    travel_to Date.new(2030, 2, 20).noon
+    play_test_world on: "2030-02-20"
   end
 
   test "um grupo por semana com registro, da mais nova para a mais antiga" do
@@ -42,7 +41,7 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
 
     assert trip.trip?
     assert_nil trip.week
-    assert_equal @world.trip, trip.region
+    assert_equal World.current.trip, trip.region
     assert_equal [ last, first ], trip.entries
     assert_equal 35, trip.km
     assert_equal [ 4, [ training ] ], [ week.week.region_number, week.entries ]
@@ -68,6 +67,15 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     assert_equal [ 4, 4, 0 ], [ history.journey.total_km, history.longest_km, history.climbed_m ]
   end
 
+  test "as outras são as que estão fora de todas as peregrinações, seja qual for a mostrada" do
+    play_two_test_worlds on: "2030-04-20"
+    before, first, between, second = [ "2030-01-06", "2030-03-31", "2030-04-08", "2030-04-15" ].map { walk it, 4 }
+    alpha, gamma = World.all.map { history(world: it) }
+
+    assert_equal [ [ between, before ] ] * 2, [ alpha.others, gamma.others ]
+    assert_equal [ [ first ], [ second ] ], [ alpha, gamma ].map { it.groups.flat_map(&:entries) }
+  end
+
   test "a soma dos grupos é o total da jornada" do
     [ "2029-12-28", "2030-01-07", "2030-01-13", "2030-01-14", "2030-02-03", "2030-02-04", "2030-02-19" ].each { walk it, 3.35 }
     climb "2030-01-22", 5
@@ -90,7 +98,7 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     walk = walk "2030-01-22", 12
 
     assert_equal [ %w[ phase:a2 landmark:a2_mark ] ], feat_keys(walk)
-    assert_equal @world.phase("a2"), history.feats_of(walk).first.subject
+    assert_equal World.current.phase("a2"), history.feats_of(walk).first.subject
   end
 
   test "o ensaio de uma caminhada só fica na que o cumpriu, e a cidade continua na última do dia" do
@@ -119,8 +127,8 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
     week = [ walk("2030-01-07", 3), walk("2030-01-08", 2, minutes: 40), walk("2030-01-09", 2, minutes: 40) ]
     trip = (4..10).map { walk Date.new(2030, 2, it), 10 }         # os 70 km da Beta
 
-    assert_equal @world.weeks.first, history.journey.completed_weeks.first
-    assert_equal Date.new(2030, 2, 10), history.journey.region_completed_on(@world.trip)
+    assert_equal World.current.weeks.first, history.journey.completed_weeks.first
+    assert_equal Date.new(2030, 2, 10), history.journey.region_completed_on(World.current.trip)
     assert_equal [ [], [], [], [] ], feat_keys(*week, trip.last)
   end
 
@@ -129,7 +137,7 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
   end
 
   test "no mundo de verdade, 28/12 fica nas outras e de 2 a 7/5 é a viagem" do
-    @world = World.load(World::ROOT)
+    World.current = World.load(World::ROOT)
     travel_to Date.new(2027, 5, 7).noon
     old = walk "2026-12-28", 5
     training = walk "2027-05-01", 3
@@ -176,7 +184,7 @@ class User::WalkHistoryTest < ActiveSupport::TestCase
   end
 
   private
-    def history = User::WalkHistory.new(@user, world: @world)
+    def history(world: World.current) = User::WalkHistory.new(@user, world: world)
     def feat_keys(*walks) = walks.map { |walk| history.feats_of(walk).map(&:key) }
 
     def walk(date, km, **options) = walk_on(@user, km, on: date.to_date, **options)

@@ -13,12 +13,17 @@ module ActiveSupport
     fixtures :all
 
     # Add more helper methods to be used by all tests here...
+    # O que World.current= e World.all= trocam é a lista de mundos: é ela que volta ao que era,
+    # e o mundo do momento segue escolhido pela data.
+    setup { @worlds_before_test = World.all }
+    teardown { World.all = @worlds_before_test }
+
     def with_world(world)
-      previous = World.current
+      previous = World.all
       World.current = world
       yield
     ensure
-      World.current = previous
+      World.all = previous
     end
 
     def log_walks(user, *kms)
@@ -49,18 +54,26 @@ module ActiveSupport
 
     # Joga o resto do teste no mundo pequeno, com o relógio na data.
     def play_test_world(on:)
-      @world_before_test ||= World.current
       World.current = test_world
       travel_to Date.parse(on).noon
     end
 
-    teardown { World.current = @world_before_test if @world_before_test }
+    # Com as duas peregrinações pequenas: a de test/world, até 31/3/2030, e a de test/world_next,
+    # de 15/4 a 1/5.
+    def play_two_test_worlds(on:)
+      World.all = [ test_world, next_test_world ]
+      travel_to Date.parse(on).noon
+    end
 
     private
       # Private so Minitest doesn't auto-discover this as a test case
       # (it grabs public instance methods matching /^test_/).
       def test_world
         World.load(Rails.root.join("test/world"))
+      end
+
+      def next_test_world
+        World.load(Rails.root.join("test/world_next"))
       end
 
       # O YAML de uma região do mundo pequeno, para o teste mudar antes de montar o mundo.

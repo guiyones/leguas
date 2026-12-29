@@ -93,6 +93,21 @@ class User::CelebrationsTest < ActiveSupport::TestCase
     assert_equal %w[ phase:primeiros_passos week:primeiros_passos:1 ], @user.celebrations.order(:id).pluck(:key)
   end
 
+  test "salvar e apagar caminhada na próxima não apaga comemoração da terminada" do
+    play_two_test_worlds on: "2030-04-20"
+    walk_on @user, 70, on: Date.new(2030, 2, 5)
+    finished_keys = @user.journey(world: World.finished.sole).achievement_keys.select { Achievement.find(it, world: World.finished.sole) }
+    assert_equal %w[ phase:a2 landmark:b2_mark region:beta ].sort, finished_keys.sort
+    finished_keys.each { @user.celebrations.create!(key: it) }
+
+    walk = @user.walks.create!(km: 5, walked_on: Date.current)
+    assert_equal %w[ landmark:c1_mark ], pending
+    celebrate_all @user
+    walk.destroy
+
+    assert_equal finished_keys, @user.celebrations.order(:id).pluck(:key)
+  end
+
   test "diminuir os degraus esquece o ensaio de escada" do
     travel_to Date.new(2030, 2, 6).noon
     walk_on @user, 2, 12                          # cumpre a2
