@@ -36,7 +36,7 @@ class WalkTest < ActiveSupport::TestCase
     walk = @user.walks.new(km: 11, walked_on: Date.current)
 
     assert_not walk.valid?
-    assert_includes walk.errors[:km].join, "Essa distância parece exagerada, viajante."
+    assert_includes walk.errors[:km].join, "Essa distância parece exagerada."
     assert @user.walks.new(km: 10, walked_on: Date.current).valid?
   end
 

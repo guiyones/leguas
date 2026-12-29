@@ -14,7 +14,7 @@ class AuthTokensController < ApplicationController
       send_code_to(user)
       redirect_to new_auth_tokens_validations_path
     else
-      redirect_to new_session_path, alert: "Esse email não parece certo, viajante."
+      redirect_to new_session_path, alert: "Esse email não parece certo."
     end
   end
 

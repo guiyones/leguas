@@ -21,7 +21,7 @@ class SessionsFlowTest < ActionDispatch::IntegrationTest
     post auth_tokens_url, params: { email_address: "nada" }
 
     assert_redirected_to new_session_url
-    assert_equal "Esse email não parece certo, viajante.", flash[:alert]
+    assert_equal "Esse email não parece certo.", flash[:alert]
   end
 
   test "código certo abre sessão e volta pra página pedida" do

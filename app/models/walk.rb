@@ -65,7 +65,7 @@ class Walk < ApplicationRecord
 
     def daily_limit_respected
       if km && walked_on && km + km_already_walked_that_day > DAILY_LIMIT_KM
-        errors.add(:km, "passa de #{DAILY_LIMIT_KM} km no dia. Essa distância parece exagerada, viajante.")
+        errors.add(:km, "passa de #{DAILY_LIMIT_KM} km no dia. Essa distância parece exagerada.")
       end
     end
 
