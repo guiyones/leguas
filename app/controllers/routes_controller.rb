@@ -32,7 +32,7 @@ class RoutesController < ApplicationController
 
   def destroy
     @route.destroy
-    redirect_to routes_path, notice: "Rota removida. As caminhadas continuam no histórico."
+    redirect_to routes_path, notice: "Rota removida. As caminhadas feitas nela continuam na lista."
   end
 
   private
