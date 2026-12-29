@@ -70,9 +70,7 @@ class User::Journey
 
   def boss_defeated_on(phase)
     if appeared_on = boss_appeared_on(phase)
-      @boss_defeated_on[phase.key] ||= dates.find do |date|
-        date >= appeared_on && phase.boss.defeated_on?(date, log: @log, since: appeared_on)
-      end
+      @boss_defeated_on[phase.key] ||= dates.find { phase.boss.defeated_on?(it, log: @log, since: appeared_on) }
     end
   end
 
