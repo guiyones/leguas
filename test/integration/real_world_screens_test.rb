@@ -410,6 +410,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select ".walk__stamp", text: "Carimbo de Andradas", count: 1
     assert_select ".walk__rehearsal", text: "Ensaio de 12 km", count: 1
 
+    assert_select "section[data-testid=totals][aria-labelledby=totals-title] #totals-title", text: "No Caminho da Fé"
     assert_equal [ "No Caminho da Fé", "117,8 km", "de 520 km de treino" ], css_select("[data-testid=totals] p").map(&:text)
     assert_equal [ "Caminhadas 17", "Tempo andando 24h07", "Subida 1.535 m", "A mais longa 14,5 km" ], css_select("[data-testid=totals] dl div").map { it.text.squish }
     assert_plain_words "Caminhadas"
