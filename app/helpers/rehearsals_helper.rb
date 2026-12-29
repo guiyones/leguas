@@ -41,7 +41,7 @@ module RehearsalsHelper
   # O que o ensaio pede e se dá para fazer agora. Acima do sugerido da semana, ele só espera.
   def rehearsal_line(journey, phase)
     boss = phase.boss
-    feat = rehearsal_feat(boss)
+    feat = boss.description.delete_suffix(".")
 
     if journey.boss_defeated_on(phase)
       "Cumprido em #{day_and_month(journey.boss_defeated_on(phase))}."
@@ -55,13 +55,4 @@ module RehearsalsHelper
       "#{feat}."
     end
   end
-
-  private
-    def rehearsal_feat(boss)
-      if boss.kind == "distance"
-        "#{format_km(boss.km)} numa caminhada"
-      else
-        boss.description.delete_suffix(".")
-      end
-    end
 end

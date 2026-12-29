@@ -26,7 +26,7 @@ phases:
     focus: Foco A2
     insignia_name: Insígnia A2
     bonus: { name: Bônus A2, description: x }
-    boss: { name: Chefe A2, description: x, kind: distance, km: 12, week: 3 }
+    boss: { name: Chefe A2, description: 12 km numa caminhada., kind: distance, km: 12, week: 3 }
     weeks:
       - { short_walks: Curtas 1, long_walk: Longa 1, load: Sem carga, stairs: Sem escada, challenges: { walks: { count: 2, min_minutes: 40 }, long_walk: { km: 3 } } }
       - { short_walks: Curtas 2, long_walk: Longa 2, note: Lembrete 2, load: Sem carga, stairs: Sem escada, challenges: { walks: { count: 2, min_minutes: 40 }, long_walk: { km: 3 }, next_day_walk: { km: 2 }, stairs: { count: 1 } } }

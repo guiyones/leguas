@@ -287,7 +287,7 @@ class PhasesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=phase]", text: /Fase B2/
     assert_select "[data-testid=boss]", text: /Chefe B2/
     assert_select "[data-testid=waiting-boss]", 1
-    assert_select "[data-testid=waiting-boss]", text: "Ainda à sua espera: Chefe A2. x"
+    assert_select "[data-testid=waiting-boss]", text: "Ainda à sua espera: Chefe A2. 12 km numa caminhada."
     assert_no_match(/atras|perdeu|falhou|prazo/i, response.body)
   end
 
