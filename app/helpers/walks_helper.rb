@@ -47,6 +47,8 @@ module WalksHelper
   def no_walks_text(world)
     if Date.current < world.starts_on
       "As caminhadas começam a contar em #{long_day(world.starts_on)}."
+    elsif world.finished?
+      "Nenhuma caminhada nesta peregrinação."
     else
       "Nenhuma caminhada ainda."
     end

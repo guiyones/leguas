@@ -204,6 +204,61 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to walks_url
   end
 
+  test "com outra em curso, as caminhadas da terminada ficam numa lista só dela, com os totais e a volta" do
+    play_two_test_worlds on: "2030-04-20"
+    walk_on users(:viajante), 12, on: Date.new(2030, 1, 22), minutes: 150
+    walk_on users(:viajante), 40, on: Date.new(2030, 2, 5)
+    walk_on users(:viajante), 7, on: Date.new(2030, 4, 16)
+
+    get walks_url(pilgrimage: "world")
+
+    assert_response :success
+    assert_select "title", "Caminhadas do Caminho Alfa, 2030 · Rumo"
+    assert_select "h1", text: "Caminhadas do Caminho Alfa, 2030"
+    assert_select "nav a[aria-current=true]", text: "Caminhadas"
+    assert_equal [ "ter, 5/2", "ter, 22/1" ], css_select(".walk__day").map(&:text)
+    assert_equal [ "Carimbo de Marco B2", "Longa da semana Chefe A2 Carimbo de Marco A1" ], css_select(".walk__feats").map { it.text.squish }
+    assert_equal [ "No Caminho Alfa", "52 km", "12 de 60 km de treino", "40 de 70 km de viagem" ], css_select("[data-testid=totals] p").map(&:text)
+    assert_select "main a[href=?]", walks_path, text: "Voltar a Caminhadas"
+    assert_select "[data-testid=others], [data-testid=strava], [data-testid=account], main a[href=?]", new_walk_path, 0
+
+    get walks_url
+    assert_equal [ "ter, 16/4" ], css_select(".walk__day").map(&:text)
+    assert_select "main a", text: "Voltar a Caminhadas", count: 0
+  end
+
+  test "a lista da terminada sem caminhadas diz isso, sem esperar mais nenhuma" do
+    play_two_test_worlds on: "2030-04-20"
+
+    get walks_url(pilgrimage: "world")
+
+    assert_select "p", text: "Nenhuma caminhada nesta peregrinação."
+  end
+
+  test "sem outra em curso, a lista da terminada é a própria Caminhadas" do
+    travel_to Date.new(2030, 4, 2).noon
+    walk_on users(:viajante), 5, on: Date.new(2030, 1, 9)
+    walk_on users(:viajante), 6, on: Date.new(2030, 4, 1)
+
+    [ walks_url, walks_url(pilgrimage: "world") ].each do |url|
+      get url
+
+      assert_select "h1", text: "Caminhadas"
+      assert_equal [ "qua, 9/1" ], css_select(".walk__day").map(&:text)
+      assert_select "[data-testid=others] a", text: "Fora da peregrinação"
+      assert_select "a[href=?]", new_walk_path, text: "Registrar caminhada"
+      assert_select "main a", text: "Voltar a Caminhadas", count: 0
+    end
+  end
+
+  test "peregrinação desconhecida volta a Caminhadas" do
+    [ { pilgrimage: "xyz" }, { pilgrimage: "" }, { pilgrimage: [ "world" ] }, { pilgrimage: { a: "b" } } ].each do |params|
+      get walks_url(params)
+
+      assert_redirected_to walks_url
+    end
+  end
+
   test "as outras, sem nenhuma, dizem isso" do
     get walks_url(others: 1)
 

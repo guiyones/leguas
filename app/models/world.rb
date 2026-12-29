@@ -28,6 +28,9 @@ class World
 
     def finished = all.select(&:finished?)
 
+    # Pela chave, o nome da pasta.
+    def find(key) = all.find { it.key == key }
+
     # A peregrinação em que o dia conta, quando há uma.
     def on(date) = all.find { it.covers?(date) }
 

@@ -37,6 +37,42 @@ class Credentials::CertificatesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "com outra em curso, o da terminada abre pela chave dela" do
+    play_two_test_worlds on: "2030-04-20"
+    walk_on @user, 70, on: Date.new(2030, 2, 4)
+
+    get credential_certificate_url(pilgrimage: "world")
+    assert_response :success
+    assert_select "[data-testid=certificate]", text: /pelo Caminho Alfa/
+
+    get credential_certificate_url
+    assert_redirected_to credential_url
+  end
+
+  test "terminada, sem outra em curso, o certificado abre com ou sem a chave" do
+    walk_on @user, 70, on: Date.new(2030, 2, 4)
+    travel_to Date.new(2030, 4, 1).noon
+
+    [ credential_certificate_url, credential_certificate_url(pilgrimage: "world") ].each do |url|
+      get url
+      assert_select "[data-testid=certificate]", text: /pelo Caminho Alfa/
+    end
+  end
+
+  test "terminada sem a viagem completa volta à Credencial" do
+    play_two_test_worlds on: "2030-04-20"
+
+    get credential_certificate_url(pilgrimage: "world")
+
+    assert_redirected_to credential_url
+  end
+
+  test "peregrinação desconhecida volta ao endereço sem ela" do
+    get credential_certificate_url(pilgrimage: "xyz")
+
+    assert_redirected_to credential_certificate_url
+  end
+
   test "viagem feita num dia só" do
     walk_on @user, 70, on: Date.new(2030, 2, 4)
 

@@ -1,0 +1,5 @@
+<% if history.groups.any? %>
+  <%= render partial: "walks/group", collection: history.groups, locals: { history: history } %>
+<% else %>
+  <p><%= no_walks_text history.journey.world %></p>
+<% end %>

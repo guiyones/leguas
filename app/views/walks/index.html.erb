@@ -10,11 +10,7 @@
       <%= link_to "Registrar caminhada", new_walk_path, class: "btn-game" %>
     </header>
 
-    <% if @history.groups.any? %>
-      <%= render partial: "walks/group", collection: @history.groups, locals: { history: @history } %>
-    <% else %>
-      <p><%= no_walks_text @history.journey.world %></p>
-    <% end %>
+    <%= render "walks/groups", history: @history %>
   </div>
 
   <aside>

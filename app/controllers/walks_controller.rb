@@ -1,13 +1,16 @@
 class WalksController < ApplicationController
-  include ProgressRedirect
+  include ProgressRedirect, ChosenPilgrimage
 
+  before_action :set_world, only: :index
   before_action :set_walk, only: %i[ edit update destroy ]
 
   def index
-    @history = Current.user.walk_history
+    @history = Current.user.walk_history(world: @world)
 
     if params[:others]
       render :others
+    elsif @world != World.current
+      render :pilgrimage
     end
   end
 

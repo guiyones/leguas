@@ -32,6 +32,14 @@ class RehearsalsHelperTest < ActionView::TestCase
     assert_equal :rehearsal_done, symbol_of(3)
   end
 
+  test "terminada a peregrinação, o ensaio que faltou não espera mais" do
+    play_test_world on: "2030-03-31"
+    assert_equal "semana de ensaio, com carimbo, o ensaio espera", week_symbol_text(World.current.weeks.third, :rehearsal_waiting)
+
+    travel_to Date.new(2030, 4, 1).noon
+    assert_equal "semana de ensaio, com carimbo", week_symbol_text(World.current.weeks.third, :rehearsal_waiting)
+  end
+
   test "só o ensaio cumprido, sem o resto da semana" do
     play_test_world on: "2030-01-26"
     walk_on @user, 12, on: Date.new(2030, 1, 26)

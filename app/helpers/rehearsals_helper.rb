@@ -20,7 +20,7 @@ module RehearsalsHelper
     [
       ("semana de ensaio" if week.boss?),
       ("com carimbo" if week_stamped?(symbol)),
-      ("o ensaio espera" if symbol == :rehearsal_waiting),
+      ("o ensaio espera" if symbol == :rehearsal_waiting && !week.phase.region.world.finished?),
       ("ensaio cumprido" if symbol.in?(%i[ rehearsal_done rehearsal_only ]))
     ].compact.join(", ").presence
   end

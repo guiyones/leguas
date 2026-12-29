@@ -46,6 +46,14 @@ class World::ChoiceTest < ActiveSupport::TestCase
     assert_same second, World.current
   end
 
+  test "a peregrinação de uma chave, ou nenhuma" do
+    play_two_test_worlds on: "2030-04-20"
+
+    assert_equal World.finished.sole, World.find("world")
+    assert_equal World.current, World.find("world_next")
+    [ "xyz", "", nil ].each { assert_nil World.find(it) }
+  end
+
   test "a peregrinação de um dia, ou nenhuma" do
     play_two_test_worlds on: "2030-04-20"
 
