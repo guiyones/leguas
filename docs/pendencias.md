@@ -22,8 +22,10 @@
 - Cobrar desnível nas semanas 13 a 15 pela subida que o Strava informa.
 
 ### Verificações do GitHub no PR #26, antes do merge (origem: construção, 2026-12-29)
-- `scan_ruby` falha sempre: `bin/brakeman` usa `--ensure-latest`, e o projeto tem a 8.0.6 (já saiu a 8.1.1). Atualizar a gem. Rodando sem essa trava, sobra um aviso fraco no link "Ver no Strava" (`app/views/walks/_entry.html.erb:13`), que parece alarme falso: o endereço começa sempre com `https://www.strava.com/activities/`.
-- `system-test` falha às vezes: nas 10 rodadas mais recentes conferidas, 3 falharam, sempre em "voltar no navegador volta à cidade anterior, e avançar vai de novo" (`test/system/map_test.rb:89`), com Luminosa na tela no lugar de Campista. Neste computador passa. Falta descobrir se é o teste ou o botão voltar do Caminho.
+- `scan_ruby`: o Brakeman foi atualizado para a 8.1.1, e a trava de versão deixou de falhar. Restam dois avisos, que esperam o usuário:
+  - Ruby 4.0.6 (`.ruby-version` e `Dockerfile`) tem falhas graves de segurança, corrigidas na 4.0.10. Aviso oficial de 18/11/2026: https://www.ruby-lang.org/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/. O app muda para minúsculas o e-mail digitado na tela de entrar (`auth_tokens_controller.rb` e `user.rb`), um dos tipos de operação citados. O Ruby 3.4.7, usado neste computador, também é afetado (corrigido na 3.4.13).
+  - Link "Ver no Strava" (`app/views/walks/_entry.html.erb:13`): alarme falso. O endereço começa sempre com `https://www.strava.com/activities/`, e o resto é uma coluna de número inteiro, que transforma qualquer texto em número. O aviso não foi silenciado.
+- `system-test` (`test/system/map_test.rb:89`): é defeito do app, reproduzido. No Caminho, se o voltar do navegador vem antes de a resposta do clique numa cidade chegar, essa resposta cancela a volta e troca o endereço no histórico. A tela fica na cidade clicada, ou mostra a anterior com o endereço da outra. O teste cai nisso porque o terceiro clique é na cidade já aberta, e a conferência passa sem esperar a resposta. Correção testada fora do app: no `popstate`, cancelar o pedido em andamento do frame. Espera o ok do usuário.
 
 ### Voltar ao ponto antes da parte 5 do Rumo (origem: construção, 2026-12-29)
 As partes 3 e 4 ainda não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
