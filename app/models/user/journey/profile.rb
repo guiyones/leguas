@@ -40,7 +40,9 @@ class User::Journey::Profile
   Label = Data.define(:x, :y, :anchor)
   Section = Data.define(:trip, :starts_on, :last_day, :ends_at, :area, :label)
   Stretch = Data.define(:trip, :line, :area)
-  Stop = Data.define(:name, :landmark, :x, :y, :passed)
+  Stop = Data.define(:landmark, :x, :y, :passed) do
+    def name = landmark.name
+  end
 
   def initialize(journey)
     @journey = journey
@@ -112,7 +114,7 @@ class User::Journey::Profile
 
     def stop(landmark)
       x, y = point_at(landmark.world_km)
-      Stop.new(name: landmark.name, landmark: landmark, x: x, y: y, passed: @journey.landmark_reached?(landmark))
+      Stop.new(landmark: landmark, x: x, y: y, passed: @journey.landmark_reached?(landmark))
     end
 
     def line(from_km, to_km) = path(points_between(from_km, to_km))
