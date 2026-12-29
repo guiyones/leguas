@@ -60,7 +60,7 @@ phases:
       - key: andradas
         name: Andradas
         at_km: 30
-        story: Andradas já é Minas Gerais, a 30 km de mapa de Águas da Prata. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
+        story: Andradas já é Minas Gerais. De Águas da Prata até aqui são 30 km de mapa. Os imigrantes italianos vieram para as fazendas de café e logo faziam vinho em porões e barracões. Do Pico do Gavião, a 1.663 m, decolam parapentes.
 
   - key: ate_ouro_fino
     name: Até Ouro Fino

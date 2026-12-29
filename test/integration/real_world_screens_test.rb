@@ -50,7 +50,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-testid=map] details[name=place]", World.current.landmarks.size + 1
     assert_select "[data-place='Águas da Prata'] .place__story", text: /inaugurado aqui, em 2003/
-    assert_select "[data-place=Andradas] .place__teaser", text: "Andradas já é Minas Gerais, a 30 km de mapa de Águas da Prata."
+    assert_select "[data-place=Andradas] .place__teaser", text: "Andradas já é Minas Gerais."
     assert_select "[data-place=Luminosa] dd", text: /Casa da Família/
     assert_select "[data-place=Paraisópolis] dd", text: /Verissimu's/
     assert_select "[data-place=Consolação] dd", text: /Noite de sábado/
@@ -76,7 +76,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-testid=week] h1", text: "Semana 1 de 17"
     assert_select "[data-testid=week] header p", text: "4 a 10 de janeiro. A semana começa em 4/1."
-    assert_select "[data-testid=next-stop]", text: /Andradas\s+Faltam 96,9 km/
+    assert_select "[data-testid=next-stop]", text: /Andradas\s+Faltam 96,9 km\s+Andradas já é Minas Gerais\.\s*\z/
     assert_select "[data-testid=rehearsals] li", text: /Próximo ensaio\s+Semana 3, a partir de 18\/1: 12 km numa caminhada\./
   end
 
