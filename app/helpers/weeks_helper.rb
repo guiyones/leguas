@@ -33,6 +33,9 @@ module WeeksHelper
     "plano: #{format_km(suggestion.planned_km)}; #{reason}"
   end
 
+  # "seg 3/5"
+  def short_day(date) = "#{l(date, format: "%a")} #{day_and_month(date)}"
+
   def day_and_month(date) = "#{date.day}/#{date.month}"
 
   private

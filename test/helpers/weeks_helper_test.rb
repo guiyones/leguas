@@ -19,6 +19,11 @@ class WeeksHelperTest < ActionView::TestCase
     assert_equal "1/5", day_and_month(Date.new(2027, 5, 1))
   end
 
+  test "dia da semana abreviado com a data" do
+    assert_equal "seg 3/5", short_day(Date.new(2027, 5, 3))
+    assert_equal "sáb 9/1", short_day(Date.new(2027, 1, 9))
+  end
+
   test "cabeçalho com o número na região e as datas" do
     travel_to Date.new(2030, 1, 30)
     weeks = test_world.phase("a2").weeks

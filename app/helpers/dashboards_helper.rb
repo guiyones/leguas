@@ -1,9 +1,6 @@
 module DashboardsHelper
   MISSING_ITEMS = { 1 => "Falta um item", 2 => "Faltam dois itens", 3 => "Faltam três itens", 4 => "Faltam quatro itens" }.freeze
 
-  # "seg 3/5"
-  def short_day(date) = "#{l(date, format: "%a")} #{day_and_month(date)}"
-
   # "15 a 21 de fevereiro. Faltam três itens para o carimbo da semana."
   def week_summary(week, progress)
     missing = week.challenges.count { !progress.done?(it) }

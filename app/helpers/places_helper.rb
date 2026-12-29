@@ -10,9 +10,6 @@ module PlacesHelper
     end
   end
 
-  # O ponto de "1.663 m" não termina a frase: ela acaba no ponto seguido de espaço.
-  def first_sentence(text) = text[/\A.+?[.!?](?=\s|\z)/m] || text
-
   private
     def starting_place(journey, region, here:)
       if region.start_name
