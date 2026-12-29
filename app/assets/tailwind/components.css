@@ -1,31 +1,26 @@
 @layer base {
   body {
-    background: var(--color-deep);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 1rem;
-    line-height: 1.5;
+    background: white;
+    color: var(--color-ink);
+    font-family: var(--font-text);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.4;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
+  h1, h2, h3 {
+    font-family: var(--font-title);
     font-weight: 800;
-    letter-spacing: 0.04em;
-    line-height: 1.25;
+    line-height: 1.1;
   }
 
-  h1 {
-    font-size: 1.5rem;
-    text-shadow: 0 0 12px color-mix(in srgb, var(--color-ember) 50%, transparent);
-  }
-
-  h2 { font-size: 1.25rem; }
+  h1 { font-size: 2.125rem; }
+  h2 { font-size: 1.375rem; }
   h3 { font-size: 1.05rem; }
 
   label, legend {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
   strong, b { font-weight: 800; }
@@ -33,136 +28,70 @@
 
 @layer components {
   .panel {
-    background: linear-gradient(
-      color-mix(in srgb, var(--color-panel) 90%, transparent),
-      color-mix(in srgb, var(--color-deep) 90%, transparent));
-    backdrop-filter: blur(6px);
-    border: 1px solid color-mix(in srgb, var(--color-gold) 50%, transparent);
-    border-radius: 16px;
-    box-shadow:
-      0 0 18px color-mix(in srgb, var(--color-ember) 20%, transparent),
-      inset 0 1px 0 rgb(255 255 255 / 0.06);
-    padding: 1rem;
+    padding: 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
   }
 
-  .panel--link { transition: box-shadow 150ms, border-color 150ms; }
-  .panel--link:hover {
-    border-color: var(--color-gold);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 50%, transparent);
-  }
-  .panel--link:focus-visible {
-    outline: 2px solid var(--color-glow);
-    outline-offset: 2px;
+  .flash {
+    padding: 0.75rem 1.25rem;
+    font-weight: 700;
+    text-align: center;
   }
 
-  label.panel:has(:checked) {
-    background: var(--color-ridge);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 50%, transparent);
-  }
+  .flash--notice { background: var(--color-notice); border-color: var(--color-arrow); }
+  .flash--alert { color: var(--color-wine); background: white; border: 2px solid var(--color-wine); }
 
-  label.panel:has(:focus-visible) {
-    outline: 2px solid var(--color-glow);
-    outline-offset: 2px;
+  /* No Caminho o aviso é uma tira de ponta a ponta entre o topo e o perfil. */
+  main:has(> #place) > .flash {
+    padding-inline: max(1.25rem, (100% - 80.625rem) / 2);
+    border-width: 0;
+    border-radius: 0;
   }
-
-  .flash { text-align: center; font-weight: 700; }
-  .flash--notice { color: var(--color-gold); }
-  .flash--alert { color: var(--color-ember); }
 
   .btn-game {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 3rem;
-    padding: 0.75rem 1.25rem;
-    font-family: var(--font-body);
-    font-weight: 800;
+    min-height: 2.75rem;
+    padding: 0.5625rem 1rem;
+    font-weight: 700;
     font-size: 1rem;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-warm);
-    background: linear-gradient(var(--color-gold), var(--color-ember));
-    border: 0;
-    border-radius: 12px;
-    box-shadow:
-      0 4px 0 var(--color-ember-dark),
-      0 0 18px color-mix(in srgb, var(--color-ember) 55%, transparent);
+    color: white;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    border-radius: 6px;
     cursor: pointer;
     text-decoration: none;
-    transition: transform 80ms, box-shadow 80ms;
   }
 
-  .btn-game:active {
-    transform: translateY(3px);
-    box-shadow:
-      0 1px 0 var(--color-ember-dark),
-      0 0 12px color-mix(in srgb, var(--color-ember) 45%, transparent);
-  }
+  .btn-game:hover { background: var(--color-forest); border-color: var(--color-forest); }
+  .btn-game:focus-visible { outline: 3px solid var(--color-stamp); outline-offset: 2px; }
 
-  .btn-game:focus-visible {
-    outline: 2px solid var(--color-glow);
-    outline-offset: 2px;
-  }
-
-  .btn-game--secondary {
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--color-panel) 75%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
-    backdrop-filter: blur(4px);
-    box-shadow: none;
-  }
-
-  .btn-game--secondary:active {
-    box-shadow: none;
-  }
-
-  /* Botão da marca Strava: laranja #FC5200 com texto branco. */
-  .btn-strava {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 3rem;
-    padding: 0.75rem 1.25rem;
-    font-family: var(--font-body);
-    font-weight: 800;
-    color: #fff;
-    background: #FC5200;
-    border-radius: 12px;
-    text-decoration: none;
-  }
-
-  .btn-strava:focus-visible {
-    outline: 2px solid var(--color-glow);
-    outline-offset: 2px;
-  }
+  .btn-game--secondary { color: var(--color-ink); background: white; }
+  .btn-game--secondary:hover { background: var(--color-notice); border-color: var(--color-ink); }
 
   .field {
     width: 100%;
     padding: 0.75rem 0.875rem;
-    font-family: var(--font-body);
-    font-weight: 700;
+    font-weight: 500;
     font-size: 1.125rem;
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--color-ridge-3) 85%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
-    border-radius: 12px;
-    color-scheme: dark;
+    color: var(--color-ink);
+    background: white;
+    border: 1px solid var(--color-faded);
+    border-radius: 6px;
     transition: border-color 120ms, box-shadow 120ms;
   }
 
   .field:focus {
-    border-color: var(--color-gold);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--color-ember) 45%, transparent);
+    border-color: var(--color-stamp);
+    box-shadow: 0 0 0 2px var(--color-stamp);
     outline: none;
   }
 
-  .eyebrow {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
+  .field:read-only:not(select, [type="file"]) { background: var(--color-line); }
 
   .stat {
     display: flex;
@@ -171,24 +100,24 @@
   }
 
   .stat__value {
-    font-family: var(--font-display);
+    font-family: var(--font-title);
     font-weight: 800;
     font-size: 1.25rem;
   }
 
   .stat__unit {
     font-size: 0.95rem;
-    color: var(--color-muted);
+    color: var(--color-faded);
   }
 
   .caption {
-    font-size: 0.875rem;
-    color: var(--color-muted);
+    font-size: 1rem;
+    color: var(--color-faded);
   }
 
   .field-error {
-    color: var(--color-ember);
-    font-size: 0.875rem;
+    color: var(--color-wine);
+    font-size: 1rem;
     font-weight: 700;
   }
 
@@ -209,35 +138,8 @@
     padding: 0.1rem 0.4rem;
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--color-gold);
-    background: color-mix(in srgb, var(--color-gold) 16%, transparent);
+    background: var(--color-line);
     border-radius: 999px;
     pointer-events: none;
-  }
-
-  .scene {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 40%;
-    background: var(--color-ridge-3);
-  }
-
-  .logo {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2.75rem;
-    letter-spacing: 0.12em;
-    color: var(--color-cream);
-    text-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 70%, transparent), 0 2px 0 var(--color-ink-warm);
-  }
-
-  /* Miniatura do traçado no histórico: não toma a largura da linha. */
-  .history-list .route-map {
-    width: 7rem;
-    margin-bottom: 0.25rem;
   }
 }

@@ -51,12 +51,12 @@ module RouteMapHelper
       tag.defs do
         safe_join [
           tag.linearGradient(id: "#{id}-bg", x1: 0, y1: 0, x2: 0, y2: 1) do
-            safe_join [ tag.stop(offset: 0, style: "stop-color: var(--color-deep)"),
-                        tag.stop(offset: 1, style: "stop-color: var(--color-panel)") ]
+            safe_join [ tag.stop(offset: 0, style: "stop-color: white"),
+                        tag.stop(offset: 1, style: "stop-color: var(--color-paper)") ]
           end,
           tag.filter(id: "#{id}-glow", filterUnits: "userSpaceOnUse", x: 0, y: 0, width: MAP_WIDTH, height: MAP_HEIGHT) do
             safe_join [ tag.feGaussianBlur(stdDeviation: 3, result: "blur"),
-                        tag.feFlood(style: "flood-color: var(--color-glow)", "flood-opacity": 0.55, result: "tint"),
+                        tag.feFlood(style: "flood-color: var(--color-notice)", "flood-opacity": 0.55, result: "tint"),
                         tag.feComposite(in: "tint", in2: "blur", operator: "in", result: "halo"),
                         tag.feMerge { safe_join [ tag.feMergeNode(in: "halo"), tag.feMergeNode(in: "SourceGraphic") ] } ]
           end
@@ -69,9 +69,9 @@ module RouteMapHelper
       safe_join [
         tag.rect(width: MAP_WIDTH, height: MAP_HEIGHT, fill: "url(##{id}-bg)"),
         tag.polyline(points: coords.map { |x, y| "#{x},#{y}" }.join(" "), fill: "none",
-                     style: "stroke: var(--color-gold)", "stroke-width": 4,
+                     style: "stroke: var(--color-stamp)", "stroke-width": 4,
                      "stroke-linejoin": "round", "stroke-linecap": "round", filter: "url(##{id}-glow)"),
-        tag.circle(cx: start_x, cy: start_y, r: 5, style: "fill: var(--color-glow); stroke: var(--color-gold)",
+        tag.circle(cx: start_x, cy: start_y, r: 5, style: "fill: var(--color-notice); stroke: var(--color-stamp)",
                    "stroke-width": 2)
       ]
     end

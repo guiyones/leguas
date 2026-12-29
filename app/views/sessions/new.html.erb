@@ -3,7 +3,7 @@
 <% turbo_page_requires_reload if turbo_frame_request? %>
 
 <section class="panel flex flex-col gap-4 text-center mt-16">
-  <h1 class="text-gold">Entrar</h1>
+  <h1>Entrar</h1>
   <p>Digite seu email. Vamos mandar um código pra você entrar.</p>
 
   <%= form_with url: auth_tokens_path, class: "flex flex-col gap-4" do |form| %>

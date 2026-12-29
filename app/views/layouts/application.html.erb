@@ -8,13 +8,13 @@
     <%= csp_meta_tag %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&family=Cinzel:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <%= yield :head %>
   </head>
 
-  <body class="min-h-dvh flex flex-col <%= "legacy" if @legacy %> <%= "festive" if @festive %>">
+  <body class="min-h-dvh flex flex-col <%= "festive" if @festive %>">
     <%= render "layouts/topbar", user: (Current.user if Current.user&.traveler?) %>
     <%= yield :profile %>
 

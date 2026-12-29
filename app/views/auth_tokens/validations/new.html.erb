@@ -1,11 +1,11 @@
 <% @page_title = "Código" %>
 
 <section class="panel flex flex-col gap-4 text-center mt-16">
-  <h1 class="text-gold">CÓDIGO</h1>
+  <h1>CÓDIGO</h1>
   <p>Mandamos um código pra <strong><%= session[:otp_email_address] %></strong>.</p>
 
   <% if Rails.env.development? && flash[:otp_code].present? %>
-    <p class="font-display text-lake" data-testid="dev-otp-code">DEV: <%= flash[:otp_code] %></p>
+    <p class="font-title font-extrabold text-stamp" data-testid="dev-otp-code">DEV: <%= flash[:otp_code] %></p>
   <% end %>
 
   <%= form_with url: auth_tokens_validations_path, class: "flex flex-col gap-4" do |form| %>

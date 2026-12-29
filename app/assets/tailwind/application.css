@@ -4,19 +4,6 @@
 @source "../../frontend/controllers";
 
 @theme {
-  --color-deep: #0D1726;
-  --color-panel: #16263B;
-  --color-ridge: #1C2E44;
-  --color-ridge-3: #0E1A2A;
-  --color-lake: #5F9BB8;
-  --color-text: #E8EEF2;
-  --color-muted: #9FB8C9;
-  --color-gold: #F2C46D;
-  --color-ember: #E98A3C;
-  --color-glow: #FFE6B0;
-  --color-cream: #FFF3DC;
-  --color-ember-dark: #8A4418;
-  --color-ink-warm: #3A1A08;
   --color-arrow: #F7C52D;
   --color-forest: #1F5A41;
   --color-stamp: #1D4F91;
@@ -31,8 +18,6 @@
   --color-stamp-dark: #143B69;
   --color-wine-light: #F3DDE4;
   --color-outline: #8FA095;
-  --font-display: "Cinzel", Georgia, serif;
-  --font-body: "Nunito", system-ui, sans-serif;
   --font-title: "Alegreya", Georgia, serif;
   --font-text: "Alegreya Sans", system-ui, sans-serif;
 }

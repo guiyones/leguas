@@ -36,7 +36,7 @@ class RouteMapHelperTest < ActionView::TestCase
     svg = Nokogiri::HTML5.fragment(route_map(route)).at("svg")
 
     assert_equal "userSpaceOnUse", svg.at("filter")["filterUnits"]
-    assert_match "var(--color-glow)", svg.at("feFlood")["style"]
+    assert_match "var(--color-notice)", svg.at("feFlood")["style"]
   end
 
   test "trace inválido gravado por fora cai na arte de reserva" do

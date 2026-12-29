@@ -92,7 +92,6 @@ export default class extends Controller {
     this.retryTarget.hidden = this.canvasTarget.hidden
     this.retryTarget.textContent = status === "ok" ? "Saiu errado? Toque na linha do trajeto." : "Tocar na linha do trajeto"
     this.retryTarget.classList.toggle("caption", status === "ok")
-    this.retryTarget.classList.toggle("text-gold", status === "empty")
     this.element.dataset.traceStatus = status
   }
 
@@ -314,21 +313,21 @@ function routeMap(points) {
   return svg("svg", { viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, role: "img", class: "route-map", "aria-label": "Prévia do mapa da rota" }, [
     svg("defs", {}, [
       svg("linearGradient", { id: `${id}-bg`, x1: 0, y1: 0, x2: 0, y2: 1 }, [
-        svg("stop", { offset: 0, style: "stop-color: var(--color-deep)" }),
-        svg("stop", { offset: 1, style: "stop-color: var(--color-panel)" })
+        svg("stop", { offset: 0, style: "stop-color: white" }),
+        svg("stop", { offset: 1, style: "stop-color: var(--color-paper)" })
       ]),
       svg("filter", { id: `${id}-glow`, filterUnits: "userSpaceOnUse", x: 0, y: 0, width: MAP_WIDTH, height: MAP_HEIGHT }, [
         svg("feGaussianBlur", { stdDeviation: 3, result: "blur" }),
-        svg("feFlood", { style: "flood-color: var(--color-glow)", "flood-opacity": 0.55, result: "tint" }),
+        svg("feFlood", { style: "flood-color: var(--color-notice)", "flood-opacity": 0.55, result: "tint" }),
         svg("feComposite", { in: "tint", in2: "blur", operator: "in", result: "halo" }),
         svg("feMerge", {}, [ svg("feMergeNode", { in: "halo" }), svg("feMergeNode", { in: "SourceGraphic" }) ])
       ])
     ]),
     svg("rect", { width: MAP_WIDTH, height: MAP_HEIGHT, fill: `url(#${id}-bg)` }),
     svg("polyline", { points: coords.map(([ x, y ]) => `${x},${y}`).join(" "), fill: "none",
-      style: "stroke: var(--color-gold)", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round",
+      style: "stroke: var(--color-stamp)", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round",
       filter: `url(#${id}-glow)` }),
-    svg("circle", { cx: coords[0][0], cy: coords[0][1], r: 5, style: "fill: var(--color-glow); stroke: var(--color-gold)",
+    svg("circle", { cx: coords[0][0], cy: coords[0][1], r: 5, style: "fill: var(--color-notice); stroke: var(--color-stamp)",
       "stroke-width": 2 })
   ])
 }
