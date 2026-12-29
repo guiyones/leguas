@@ -14,6 +14,13 @@ class PlacesHelperTest < ActionView::TestCase
     assert_equal "Falta 1,5 km", next_stop_line(journey)
   end
 
+  test "faltando menos de 50 m, não diz que faltam 0 km" do
+    play_test_world on: "2030-01-10"
+    walk_on @user, 7.96, on: Date.new(2030, 1, 8)
+
+    assert_equal "Falta 0,1 km", next_stop_line(journey)
+  end
+
   test "treino completo antes da largada: diz quando a viagem começa" do
     play_test_world on: "2030-01-16"
     walk_on @user, 60, on: Date.new(2030, 1, 8)

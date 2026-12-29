@@ -32,8 +32,8 @@ module PlacesHelper
     end
   end
 
-  # "Faltam 11,9 km"
-  def km_left(km) = "#{km < 2 ? "Falta" : "Faltam"} #{format_km(km)}"
+  # "Faltam 11,9 km". Enquanto a cidade não chega, falta pelo menos 0,1.
+  def km_left(km) = "#{km < 2 ? "Falta" : "Faltam"} #{format_km([ km, BigDecimal("0.1") ].max)}"
 
   # As dicas da cidade, com o título de cada uma. As que faltam ficam de fora.
   def place_tips(place)
