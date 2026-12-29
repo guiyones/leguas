@@ -21,6 +21,10 @@
 - Celular e app Android: por enquanto, só PC.
 - Cobrar desnível nas semanas 13 a 15 pela subida que o Strava informa.
 
+### Verificações do GitHub no PR #26, antes do merge (origem: construção, 2026-12-29)
+- `scan_ruby` falha sempre: `bin/brakeman` usa `--ensure-latest`, e o projeto tem a 8.0.6 (já saiu a 8.1.1). Atualizar a gem. Rodando sem essa trava, sobra um aviso fraco no link "Ver no Strava" (`app/views/walks/_entry.html.erb:13`), que parece alarme falso: o endereço começa sempre com `https://www.strava.com/activities/`.
+- `system-test` falha às vezes: nas 10 rodadas mais recentes conferidas, 3 falharam, sempre em "voltar no navegador volta à cidade anterior, e avançar vai de novo" (`test/system/map_test.rb:89`), com Luminosa na tela no lugar de Campista. Neste computador passa. Falta descobrir se é o teste ou o botão voltar do Caminho.
+
 ### Voltar ao ponto antes da parte 5 do Rumo (origem: construção, 2026-12-29)
 As partes 3 e 4 ainda não foram testadas pelo usuário. A tag `rumo-antes-da-parte-5` (commit `045ed88`) marca o app antes da limpeza. Para saber se um problema já existia, abrir esse ponto numa pasta à parte: `git worktree add ../leguas-antes rumo-antes-da-parte-5`.
 
