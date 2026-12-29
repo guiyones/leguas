@@ -152,19 +152,32 @@ class Strava::ImporterTest < ActiveSupport::TestCase
     assert_empty @importer.import([ activity(id: 1, km: 0, date: Date.current) ]).imported
   end
 
-  test "importar separado não tenta juntar" do
-    @user.walks.create!(km: 3.5, walked_on: Date.current - 1)
+  test "a mesma atividade duas vezes na lista entra uma vez só" do
+    manual = @user.walks.create!(km: 3.5, walked_on: Date.current - 1)
+    result = @importer.import([ activity(id: 10, km: 3.55, date: Date.current - 1) ] * 2)
 
-    assert_difference -> { @user.walks.count }, 1 do
-      walk = @importer.import_separately(activity(id: 10, km: 3.55, date: Date.current - 1))
-      assert_equal 10, walk.strava_activity_id
-    end
+    assert_equal [ manual ], result.linked
+    assert_empty result.imported
   end
 
-  test "importar separado levanta quando é inválida" do
+  test "separar não tenta juntar de novo, nem com outra manual parecida" do
+    @user.walks.create!(km: 3.5, walked_on: Date.current - 1)
+    linked = linked_walk
+
+    walk = @importer.separate(linked, activity(id: 10, km: 3.55, date: Date.current - 1))
+
+    assert_equal 10, walk.strava_activity_id
+    assert_nil linked.reload.strava_activity_id
+    assert_equal 3, @user.walks.count
+  end
+
+  test "separar uma atividade inválida levanta e não desfaz nada" do
+    linked = linked_walk
+
     assert_raises(ActiveRecord::RecordInvalid) do
-      @importer.import_separately(activity(id: 10, km: 3, date: Date.current - 10))
+      @importer.separate(linked, activity(id: 10, km: 3, date: Date.current - 10))
     end
+    assert_equal 10, linked.reload.strava_activity_id
   end
 
   test "importar e ligar não agendam nada, nem numa conexão antiga com permissão de escrita" do
@@ -181,6 +194,10 @@ class Strava::ImporterTest < ActiveSupport::TestCase
   end
 
   private
+    def linked_walk
+      @user.walks.create!(km: 3.4, walked_on: Date.current - 1, strava_activity_id: 10, strava_linked: true)
+    end
+
     def activity(id:, km:, date:, sport_type: "Walk", name: "Caminhada")
       { "id" => id, "sport_type" => sport_type, "name" => name, "distance" => km * 1000.0,
         "moving_time" => 2331, "total_elevation_gain" => 31.6,

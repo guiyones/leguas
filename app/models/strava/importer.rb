@@ -44,8 +44,14 @@ class Strava::Importer
     Result.new(linked:, imported:)
   end
 
-  def import_separately(activity)
-    @user.walks.create!(self.class.attributes_for(activity))
+  # O contrário de link: a manual volta a ser como era, e a atividade vira uma caminhada nova.
+  def separate(walk, activity)
+    attributes = self.class.attributes_for(activity)
+
+    Walk.transaction do
+      walk.update!(strava_activity_id: nil, strava_linked: false, trace: nil, **borrowed(walk, attributes))
+      @user.walks.create!(attributes)
+    end
   end
 
   private
@@ -92,6 +98,11 @@ class Strava::Importer
       walk.save
     rescue ActiveRecord::RecordNotUnique
       false
+    end
+
+    # O tempo e a subida que vieram da atividade. Os digitados à mão ficam.
+    def borrowed(walk, attributes)
+      attributes.slice(:duration_s, :elevation_gain_m).select { |name, value| walk[name] == value }.transform_values { nil }
     end
 
     def save_new(attributes)

@@ -12,7 +12,7 @@ class Strava::Client
   # Transporte real: #call(method, url, params:, token:) -> [status, body].
   class NetTransport
     # Sem max_retries: 0, o Net::HTTP repete sozinho o GET que passou do tempo.
-    LIMITS = { use_ssl: true, open_timeout: 5, read_timeout: 10, write_timeout: 10, max_retries: 0 }.freeze
+    HTTP_OPTIONS = { use_ssl: true, open_timeout: 5, read_timeout: 10, write_timeout: 10, max_retries: 0 }.freeze
 
     def call(method, url, params:, token:)
       uri = URI(url)
@@ -20,7 +20,7 @@ class Strava::Client
       request = build_request(method, uri, params)
       request["Authorization"] = "Bearer #{token}" if token
 
-      response = Net::HTTP.start(uri.host, uri.port, **LIMITS) { it.request(request) }
+      response = Net::HTTP.start(uri.host, uri.port, **HTTP_OPTIONS) { it.request(request) }
       [ response.code.to_i, response.body.to_s ]
     rescue SystemCallError, SocketError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError, Net::HTTPBadResponse => error
       raise Strava::Error, "falha de rede: #{error.class}"
