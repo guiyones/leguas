@@ -30,7 +30,7 @@ Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/ima
 
 ### Conteúdo
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
-- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP na comemoração (o certificado já para no dia da chegada).
+- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP na comemoração (o certificado já para no dia da chegada). Até a tarefa 5.2 do plano do Rumo, quem completar a viagem depois do dia 7 também terá as datas do certificado e dos carimbos depois do dia 7.
 - Etapa 7 (origem: km oficiais, 2026-12-28): a Planilha 21 da AACF dá 25, 21 e 14 km nos três primeiros dias da viagem; o jogo usa 24, 20 e 14, o menor da faixa. Decidir na spec da viagem se segue a planilha ou o menor da faixa.
 
 ### Viagem, para o Guilherme confirmar antes de reservar
