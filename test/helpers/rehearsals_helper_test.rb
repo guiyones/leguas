@@ -113,7 +113,27 @@ class RehearsalsHelperTest < ActionView::TestCase
     assert_equal "Cumprido em 2/5.", line_of("ate_andradas")
   end
 
+  test "na Credencial, a linha do ensaio por vir, do que já vale, do que espera e do cumprido" do
+    travel_to Date.new(2027, 2, 15).noon
+    walk_on @user, 11.5, on: Date.new(2027, 2, 6)
+
+    assert_equal "A partir de 15/3.", credential_line_of("ate_tocos_do_moji")
+    assert_equal "Ainda dá para cumprir, sem prazo.", credential_line_of("ate_andradas")
+    assert_equal "O sugerido para você é 13 km. Ele espera.", credential_line_of("ate_ouro_fino")
+
+    walk_on @user, 14, on: Date.new(2027, 2, 14)
+    assert_equal "Ensaio de 12 km. Cumprido em 14/2.", credential_line_of("ate_andradas")
+    assert_equal "Ainda dá para cumprir, sem prazo.", credential_line_of("ate_ouro_fino")
+  end
+
+  test "na viagem a Credencial só diz o que era o ensaio que faltou" do
+    travel_to Date.new(2027, 5, 2).noon
+
+    assert_equal "28 km numa caminhada.", credential_line_of("ate_consolacao")
+  end
+
   private
+    def credential_line_of(key) = credential_rehearsal_line(journey, World.current.phase(key))
     def journey = User::Journey.new(@user.reload, world: World.current)
     def symbol_of(number) = week_symbol(journey, World.current.weeks[number - 1])
     def line_of(key) = rehearsal_line(journey, World.current.phase(key))

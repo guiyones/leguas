@@ -64,8 +64,8 @@ phases:
     inspired_by: Andradas → Ouro Fino
     km: 42
     rarity: rare
-    symbol: sol e lua sobre a mesma estrada, dois dias seguidos
-    insignia_name: Dois Dias de Estrada
+    symbol: bota de caminhada
+    insignia_name: Bota Amaciada
     weeks:
       - short_walks: 3 de 45 min
         load: 4–5 kg

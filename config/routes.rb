@@ -16,11 +16,12 @@ Rails.application.routes.draw do
   resources :routes, except: :show
   resources :stair_sessions, except: %i[ index show ]
   resource :celebration, only: %i[ show create ]
+  resource :credential, only: :show do
+    resource :certificate, only: :show, module: :credentials
+  end
   resource :dashboard, only: :show
-  resource :journal, only: :show
   resource :map, only: :show
   resource :menu, only: :show
-  resource :trophies, only: :show
 
   namespace :strava do
     resource :connection, only: %i[ new update destroy ]
@@ -28,8 +29,10 @@ Rails.application.routes.draw do
     resource :sync, only: :create
   end
 
-  # A tela Fase saiu: quem guardou o endereço dela cai no Caminho, que pede o login. Sem helper.
+  # As telas que saíram: quem guardou o endereço cai na que ficou no lugar, que pede o login. Sem helper.
   get "phase", to: redirect("/map"), as: nil
+  get "journal", to: redirect("/credential"), as: nil
+  get "trophies", to: redirect("/credential"), as: nil
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

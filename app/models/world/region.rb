@@ -1,7 +1,7 @@
 class World::Region
   XP = 500
 
-  attr_reader :key, :name, :inspired_by, :trophy_name, :number, :start_name, :start_story,
+  attr_reader :world, :key, :name, :inspired_by, :trophy_name, :number, :start_name, :start_story,
     :phases, :start_km, :starts_on, :planned_km
 
   def initialize(data, world:, number:, start_km:)
@@ -26,6 +26,11 @@ class World::Region
   end
 
   def next = @world.regions[number]
+  def previous = (@world.regions[number - 2] if number > 1)
+
+  # De onde se sai a pé: a cidade que a região nomeia ou a última da anterior.
+  def departure = start || previous&.landmarks&.last
+
   def weeks = phases.flat_map(&:weeks)
   def landmarks = phases.flat_map(&:landmarks)
   def week_starts_on(number) = starts_on + (number - 1).weeks

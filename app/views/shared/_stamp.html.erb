@@ -1,0 +1,13 @@
+<%# O carimbo de uma cidade, na cor e na inclinação dela, com a data da chegada. O tamanho é de quem usa. %>
+<% name_curve, date_curve = "stamp-name-#{landmark.key}", "stamp-date-#{landmark.key}" %>
+<svg class="stamp stamp--<%= stamp_color landmark %>" viewBox="-66 -66 132 132" role="img" aria-label="Carimbo de <%= landmark.name %>, em <%= stamp_date date %>">
+  <g transform="rotate(<%= stamp_tilt landmark %>)">
+    <circle class="stamp__rim" r="60"/>
+    <circle r="38"/>
+    <g transform="scale(1.08) translate(0 1)"><%= art_strokes :stamps, landmark.key %></g>
+    <path id="<%= name_curve %>" class="stamp__curve" d="M-44 0A44 44 0 0 1 44 0"/>
+    <path id="<%= date_curve %>" class="stamp__curve" d="M-53.5 0A53.5 53.5 0 0 0 53.5 0"/>
+    <text class="stamp__name <%= "stamp__name--long" if long_stamp_name?(landmark) %>"><textPath href="#<%= name_curve %>" startOffset="50%"><%= landmark.name %></textPath></text>
+    <text class="stamp__date"><textPath href="#<%= date_curve %>" startOffset="50%"><%= stamp_date date %></textPath></text>
+  </g>
+</svg>

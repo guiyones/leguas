@@ -140,22 +140,23 @@ class User::Journey
   # On arrival: a boss still waiting keeps only its insignia.
   def region_completed?(region) = walked_to?(region.end_km, region)
 
-  def region_begun_on(region) = dates_in(region).first
+  def region_completed_on(region) = reached_on(region.end_km, region)
+
+  # The days with a walk in them: climbing stairs moves nobody on the map.
+  def walked_dates(region) = dates_in(region).select { @log.km_on(it).positive? }
+
+  # Nil until the trip is walked to its end.
+  def certificate
+    Certificate.new(self) if world.trip && region_completed?(world.trip)
+  end
+
+  def reached_landmarks = world.landmarks.select { landmark_reached?(it) }
 
   def landmark_reached?(landmark)
     walked_to?(landmark.world_km, landmark.phase.region)
   end
 
-  # The first day whose km, added to the ones before it in the region, get to the town.
-  def landmark_reached_on(landmark)
-    region = landmark.phase.region
-    walked_km = 0
-
-    dates_in(region).find do |date|
-      walked_km += @log.km_on(date)
-      landmark.world_km - region.start_km <= region.map_km(walked_km)
-    end
-  end
+  def landmark_reached_on(landmark) = reached_on(landmark.world_km, landmark.phase.region)
 
   def xp
     @xp ||= (total_km * XP_PER_KM).floor + reached_milestones.sum(&:xp) +
@@ -203,6 +204,16 @@ class User::Journey
     # By the km walked in the region itself: jumping to the next one reaches nothing.
     def walked_to?(world_km, region)
       world_km - region.start_km <= progress_km(region)
+    end
+
+    # The first day whose km, added to the ones before it in the region, get there.
+    def reached_on(world_km, region)
+      walked_km = 0
+
+      dates_in(region).find do |date|
+        walked_km += @log.km_on(date)
+        world_km - region.start_km <= region.map_km(walked_km)
+      end
     end
 
     def reached?(milestone)

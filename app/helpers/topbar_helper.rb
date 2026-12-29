@@ -3,7 +3,7 @@ module TopbarHelper
   TOPBAR_SECTIONS = {
     root_path: [ "Semana", %w[ dashboards ] ],
     map_path: [ "Caminho", %w[ maps ] ],
-    journal_path: [ "Credencial", %w[ journals trophies ] ],
+    credential_path: [ "Credencial", %w[ credentials certificates ] ],
     walks_path: [ "Caminhadas", %w[ walks stair_sessions routes menus profiles ] ]
   }.freeze
 

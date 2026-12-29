@@ -1,4 +1,6 @@
 module RehearsalsHelper
+  REHEARSAL_OPEN = "Ainda dá para cumprir, sem prazo."
+
   # O carimbo da semana e o ensaio dela, juntos num símbolo só.
   def week_symbol(journey, week)
     completed = journey.completed_weeks.include?(week)
@@ -53,15 +55,32 @@ module RehearsalsHelper
     elsif journey.boss_status(phase) == :hidden
       "Semana #{boss.week}, a partir de #{day_and_month(boss.appears_on)}: #{feat}."
     elsif journey.boss_out_of_reach?(phase)
-      "#{feat}. O sugerido para você é #{format_km(journey.long_walk_suggestion.km_for(boss))}. Ele espera."
+      "#{feat}. #{rehearsal_waits(journey, phase)}"
     elsif phase != journey.current_phase && journey.rehearsals.include?(phase)
-      "#{feat}. Ainda dá para cumprir, sem prazo."
+      "#{feat}. #{REHEARSAL_OPEN}"
     else
       "#{feat}."
     end
   end
 
+  # Na Credencial, onde o ensaio por cumprir já vem com o nome dele, e o cumprido com o da insígnia.
+  def credential_rehearsal_line(journey, phase)
+    if journey.boss_defeated_on(phase)
+      "#{phase.boss.name}. #{rehearsal_line(journey, phase)}"
+    elsif journey.boss_status(phase) == :hidden
+      "A partir de #{day_and_month(phase.boss.appears_on)}."
+    elsif journey.boss_out_of_reach?(phase)
+      rehearsal_waits(journey, phase)
+    elsif journey.rehearsals.include?(phase)
+      REHEARSAL_OPEN
+    else
+      rehearsal_line(journey, phase)
+    end
+  end
+
   private
+    def rehearsal_waits(journey, phase) = "O sugerido para você é #{format_km(journey.long_walk_suggestion.km_for(phase.boss))}. Ele espera."
+
     # "12 km numa caminhada"
     def rehearsal_feat(phase) = phase.boss.description.delete_suffix(".")
 end

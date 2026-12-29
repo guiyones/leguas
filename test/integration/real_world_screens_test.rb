@@ -4,7 +4,7 @@ require "test_helper"
 # treino, na viagem e depois dela.
 class RealWorldScreensTest < ActionDispatch::IntegrationTest
   DATES = [ "2026-12-28", "2027-01-20", "2027-05-01", "2027-05-02", "2027-05-05", "2027-06-01" ].freeze
-  SCREENS = %i[ dashboard map journal trophies menu walks ].freeze
+  SCREENS = %i[ dashboard map credential menu walks ].freeze
 
   setup { @user = users(:viajante) }
 
@@ -30,9 +30,39 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     open_all_screens on: Date.current.iso8601
 
-    get trophies_url
-    assert_select "[data-testid=certificate]", 2
-    assert_select "[data-insignia]", 10
+    get credential_url
+    assert_select ".credential .stamp", 16
+    assert_select "[data-rehearsal][data-done=true]", 4
+    assert_equal 32, css_select(".stamp [id]").map { it["id"] }.uniq.size
+
+    get credential_certificate_url
+    assert_select "[data-testid=certificate] .stamp", 6
+    assert_select "[data-testid=certificate]", text: /caminhou de Consolação a Aparecida pelo Caminho da Fé,\s+de 2 a \d+ de maio de 2027\./
+  end
+
+  test "a Credencial vazia mostra os 16 lugares, a largada e os quatro ensaios" do
+    open_on Date.new(2026, 12, 29), credential_url
+
+    assert_equal [ "Rota Caminho da Fé", "Largada 2 de maio de 2027", "Carimbos 0 de 16", "Caminhados 0 km" ],
+      css_select("[data-testid=cover] dl div").map { it.text.squish }
+    assert_equal [ "O treino, até Consolação", "A viagem, até Aparecida" ], css_select(".credential__page h2").map(&:text)
+    assert_equal [ 10, 6 ], css_select(".credential__page").map { it.css("[data-reached=false]").size }
+    assert_select "[data-landmark=andradas]", text: /Andradas\s+km 30, ainda sem carimbo/
+    assert_select "[data-landmark=aparecida]", text: /Aparecida\s+sex, 7\/5, ainda sem carimbo/
+    assert_select ".stamp", 0
+    assert_equal [ "3 Ensaio de 12 km A partir de 18/1.", "7 Ensaio de 16 km A partir de 15/2.",
+      "11 Ensaio de 21 km A partir de 15/3.", "15 Ensaio de 28 km A partir de 12/4." ], css_select("[data-rehearsal]").map { it.text.squish }
+  end
+
+  test "a Credencial no meio do treino tem os carimbos das cidades alcançadas e as insígnias dos ensaios" do
+    walk_on @user, 97, on: Date.new(2027, 1, 23)
+    walk_on @user, 16, on: Date.new(2027, 2, 20)
+    open_on Date.new(2027, 2, 22), credential_url
+
+    assert_equal [ "Carimbo de Andradas, em 23 jan 2027" ], css_select(".stamp").map { it["aria-label"] }
+    assert_select "[data-testid=cover]", text: /1 de 16\s+Caminhados\s+113 km/
+    assert_equal [ "Divisa de Minas Ensaio de 12 km. Cumprido em 23/1.", "Bota Amaciada Ensaio de 16 km. Cumprido em 20/2." ],
+      css_select("[data-done=true]").map { it.text.squish }
   end
 
   test "toda comemoração do mundo abre" do
@@ -223,9 +253,9 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid=next-stop]", text: /A viagem começa/, count: 0
   end
 
-  test "a Semana e o Caminho não usam palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
+  test "a Semana, o Caminho e a Credencial não usam palavra de jogo numa semana comum, numa de ensaio nem na viagem" do
     [ Date.new(2027, 1, 6), Date.new(2027, 2, 15), Date.new(2027, 5, 4) ].each do |date|
-      [ root_url, map_url, map_url(place: "luminosa") ].each do |url|
+      [ root_url, map_url, map_url(place: "luminosa"), credential_url ].each do |url|
         open_on date, url
 
         assert_response :success
@@ -306,7 +336,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
       celebrate_all @user
 
       SCREENS.each do |screen|
-        get url_for([ screen ])
+        get public_send("#{screen}_url")
         assert_response :success, "#{screen} em #{on}"
         assert_no_match(/austral|três torres|patagônia/i, css_select("body").text, "#{screen} em #{on}")
       end

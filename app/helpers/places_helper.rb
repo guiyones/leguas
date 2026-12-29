@@ -42,6 +42,11 @@ module PlacesHelper
     }.compact_blank
   end
 
+  # "O treino, até Consolação" ou "A viagem, até Aparecida"
+  def region_title(region)
+    [ region.trip? ? "A viagem" : "O treino", ("até #{region.landmarks.last.name}" if region.landmarks.any?) ].compact.join(", ")
+  end
+
   # Os trechos do treino, um por um, e a viagem, inteira num só.
   def stretches(journey)
     journey.world.regions.flat_map do |region|
@@ -81,7 +86,7 @@ module PlacesHelper
     def trip_stretch(journey, region)
       here = region == journey.current_region && !journey.finished?
 
-      Stretch.new(name: [ "A viagem", ("até #{region.landmarks.last.name}" if region.landmarks.any?) ].compact.join(", "),
+      Stretch.new(name: region_title(region),
         period: stretch_period("De #{long_span(*region.trip_days.minmax)}, #{format_km(region.km)} a pé", (current_trip_day_name(region) if here)),
         focus: ("Cada km caminhado é um km no mapa" unless region.planned_km),
         state: here ? :current : :trip, landmarks: region.landmarks, rehearsal: nil, trip: true)

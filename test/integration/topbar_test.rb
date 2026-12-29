@@ -2,15 +2,15 @@ require "test_helper"
 
 # O topo do Rumo, igual em toda tela, e o caminho até as telas que ele não lista.
 class TopbarTest < ActionDispatch::IntegrationTest
-  MENU = { "Semana" => "/", "Caminho" => "/map", "Credencial" => "/journal", "Caminhadas" => "/walks" }.freeze
+  MENU = { "Semana" => "/", "Caminho" => "/map", "Credencial" => "/credential", "Caminhadas" => "/walks" }.freeze
 
   # Cada tela, o item do menu que ela marca, e se ela ainda usa a paleta antiga.
-  EXACT = { "/" => "Semana", "/map" => "Caminho", "/journal" => "Credencial", "/walks" => "Caminhadas" }.freeze
+  EXACT = { "/" => "Semana", "/map" => "Caminho", "/credential" => "Credencial", "/walks" => "Caminhadas" }.freeze
   GROUPED = {
-    "/trophies" => "Credencial", "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
+    "/menu" => "Caminhadas", "/profile/edit" => "Caminhadas",
     "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
   }.freeze
-  LEGACY = %w[ /journal /trophies /walks /menu /profile/edit ].freeze
+  LEGACY = %w[ /walks /menu /profile/edit ].freeze
 
   setup do
     travel_to Date.new(2027, 1, 6).noon
@@ -136,8 +136,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
   end
 
   test "as telas fora do menu continuam alcançáveis" do
-    { journal_path => { "Troféus" => trophies_path },
-      walks_path => { "Menu" => menu_path, "Perfil" => edit_profile_path,
+    { walks_path => { "Menu" => menu_path, "Perfil" => edit_profile_path,
         "Registrar caminhada" => new_walk_path, "Registrar escada" => new_stair_session_path } }.each do |screen, links|
       open_signed_in screen
 

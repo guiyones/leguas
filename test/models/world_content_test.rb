@@ -192,6 +192,18 @@ class WorldContentTest < ActiveSupport::TestCase
       assert_svg :bosses, phase.key if phase.boss?
     end
     @world.landmarks.each { assert_svg :stamps, it.key }
+    @world.phases.select(&:boss?).each { assert_svg :rehearsals, it.key }
+  end
+
+  test "não há dois carimbos nem duas insígnias de ensaio iguais" do
+    arts = @world.landmarks.map { art_path_for(:stamps, it.key).read } + @world.phases.select(&:boss?).map { art_path_for(:rehearsals, it.key).read }
+
+    assert_equal 20, arts.size
+    assert_empty arts.tally.select { |_, count| count > 1 }
+  end
+
+  test "as insígnias dos ensaios" do
+    assert_equal [ "Divisa de Minas", "Bota Amaciada", "Fôlego de Serra", "Ensaio Cumprido" ], @training.phases.map(&:insignia_name)
   end
 
   test "todo marco tem história curta, sem travessão" do

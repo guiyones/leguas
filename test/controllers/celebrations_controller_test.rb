@@ -40,7 +40,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     get celebration_url
     assert_select "h1", text: /Carimbo conquistado/
     assert_select "*", text: /Marco A1/
-    assert_select "img[alt=?][src*='art/stamps/a1_mark']", "Carimbo Marco A1"
+    assert_select "svg[role=img][aria-label=?]", "Carimbo de Marco A1, em 22 jan 2030"
     assert_select "button", text: "Continuar"
     post celebration_url, params: { key: "landmark:a1_mark" }
     assert_redirected_to celebration_url
@@ -58,7 +58,7 @@ class CelebrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Chefe derrotado!/
     assert_select "*", text: /Fase A2/
     assert_select "*", text: /Insígnia A2/
-    assert_select "img[alt=?][src*='art/insignias/a2']", "Insígnia Fase A2"
+    assert_select "img[alt=?][src*='art/rehearsals/a2']", "Insígnia Fase A2"
   end
 
   test "título novo mostra o retrato" do

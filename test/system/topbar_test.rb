@@ -9,7 +9,7 @@ class TopbarSystemTest < ApplicationSystemTestCase
       sign_in_as users(:viajante)
       resize_viewport width, height
 
-      %w[ / /map /journal /trophies /walks /walks/new /stair_sessions/new /routes /routes/new /menu /profile/edit ].each do |path|
+      %w[ / /map /credential /walks /walks/new /stair_sessions/new /routes /routes/new /menu /profile/edit ].each do |path|
         visit path
 
         assert_selector "header.topbar"

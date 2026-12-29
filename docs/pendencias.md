@@ -25,14 +25,12 @@
 Cópias da arte do Vento Austral com o nome das chaves novas, em `app/assets/images/art/`:
 - `insignias/`: as 10 fases (`ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`, `dia_paraisopolis`, `dia_luminosa`, `dia_campista`, `dia_campos_do_jordao`, `dia_pedrinhas`, `dia_aparecida`).
 - `bosses/`: `ate_andradas`, `ate_ouro_fino`, `ate_tocos_do_moji`, `ate_consolacao`.
-- `stamps/`: os 16 marcos (`andradas`, `serra_dos_lima`, `barra`, `crisolia`, `ouro_fino`, `inconfidentes`, `borda_da_mata`, `tocos_do_moji`, `estiva`, `consolacao`, `paraisopolis`, `luminosa`, `campista`, `campos_do_jordao`, `pedrinhas`, `aparecida`).
-- As duas regiões ainda não têm arte de troféu: a tela Troféus mostra só o nome. `trophies/vento_austral.svg` ficou guardada, sem uso.
+- `trophies/vento_austral.svg` ficou guardada, sem uso.
 - O fundo do menu ainda é o das torres da Patagônia.
 
 ### Conteúdo
-- O certificado da viagem sai sem data de chegada até a etapa 7: a região 2 não tem fim no calendário.
 - Etapa 7 (origem: revisão de 2026-12-28): na viagem, a fase do dia tem de seguir a data (começo da região + número da fase − 1); hoje segue os km.
-- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP no certificado e na comemoração.
+- Etapa 7 (origem: revisão de 2026-12-28): a viagem não tem fim no calendário, então caminhadas depois de Aparecida somam km e XP na comemoração (o certificado já para no dia da chegada).
 - Etapa 7 (origem: km oficiais, 2026-12-28): a Planilha 21 da AACF dá 25, 21 e 14 km nos três primeiros dias da viagem; o jogo usa 24, 20 e 14, o menor da faixa. Decidir na spec da viagem se segue a planilha ou o menor da faixa.
 
 ### Viagem, para o Guilherme confirmar antes de reservar
