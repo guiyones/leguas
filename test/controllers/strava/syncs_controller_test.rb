@@ -48,14 +48,27 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "1 caminhada nova do Strava.", flash[:notice]
   end
 
-  test "só ligar uma manual não recarrega" do
+  test "caminhada nova de antes do começo do jogo também atualiza a tela" do
+    connect
+    travel_to Date.new(2030, 1, 5).noon
+    @fake.activities_list = [ activity(id: 1, km: 3) ]
+
+    assert_no_difference -> { @user.reload.journey.total_km } do
+      post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => root_url }
+    end
+
+    assert_equal root_url, response.parsed_body["visit"]
+    assert_equal "1 caminhada nova do Strava.", flash[:notice]
+  end
+
+  test "só ligar uma manual também atualiza a tela" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
     @fake.activities_list = [ activity(id: 1, km: 3) ]
 
     post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => walks_url }
 
-    assert_equal({ "visit" => nil }, response.parsed_body)
+    assert_equal walks_url, response.parsed_body["visit"]
     assert_equal "Caminhada ligada ao Strava.", flash[:notice]
   end
 
@@ -99,15 +112,15 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "2 caminhadas novas do Strava.", flash[:notice]
   end
 
-  test "ligar que só cumpre um item da semana não recarrega a tela" do
+  test "ligar que só cumpre um item da semana atualiza a tela" do
     connect
     @user.walks.create!(km: 3, walked_on: Date.current)
     @user.walks.create!(km: 3.3, walked_on: Date.current - 1)
     @fake.activities_list = [ activity(id: 1, km: 3).merge("moving_time" => 45 * 60) ]
 
-    post strava_sync_url, as: :json
+    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => root_url }
 
-    assert_equal({ "visit" => nil }, response.parsed_body)
+    assert_equal root_url, response.parsed_body["visit"]
     assert_equal "Caminhada ligada ao Strava.", flash[:notice]
   end
 

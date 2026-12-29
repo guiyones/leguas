@@ -5,11 +5,10 @@ class Strava::SyncsController < ApplicationController
     connection = Current.user.strava_connection
     return head :no_content unless connection
 
-    km_before = Current.user.journey.total_km
     result = connection.sync!(client: strava_client, force: params[:force].present?)
 
     respond_to do |format|
-      format.json { render json: { visit: visit_after(result, km_before) } }
+      format.json { render json: { visit: visit_after(result) } }
       format.html { redirect_after_sync(result, connection) }
     end
   end
@@ -17,11 +16,11 @@ class Strava::SyncsController < ApplicationController
   private
     def strava_client = Strava::Client.test_double || Strava::Client.new
 
-    def visit_after(result, km_before)
+    def visit_after(result)
       return if result.nil? || result.empty?
 
       flash[:notice] = sync_notice(result)
-      celebration_or(request.referer || root_path) if celebrating? || km_changed?(km_before)
+      celebration_or(request.referer || root_path)
     end
 
     def redirect_after_sync(result, connection)
@@ -38,8 +37,6 @@ class Strava::SyncsController < ApplicationController
     def failure_alert(connection)
       connection.destroyed? ? "O Strava recusou o acesso. Conecte de novo." : "Não deu pra falar com o Strava agora."
     end
-
-    def km_changed?(km_before) = Current.user.journey.total_km != km_before
 
     # As ligadas a uma caminhada que já estava aqui não são novas.
     def sync_notice(result)
