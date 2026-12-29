@@ -236,6 +236,7 @@ class WalksControllerTest < ActionDispatch::IntegrationTest
       assert_select "p", text: "Tião"
       assert_select "details:not([open]) summary", text: "Mudar o nome"
       assert_select "form[action=?] input[name='user[name]'][value='Tião']:not([autofocus])", profile_path
+      assert_select "[aria-invalid], [aria-describedby], #user_name_error", 0
       assert_select "form[action=?] button", session_path, text: "Sair"
     end
   end

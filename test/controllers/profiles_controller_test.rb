@@ -22,6 +22,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
         assert_select "p", text: "Tião"
         assert_select "details[open] input[name='user[name]'][value=?]", name
         assert_select "details[open] .field-error", { count: 1, text: /\ANome / }
+        assert_select "input[name='user[name]'][aria-invalid=true][aria-describedby=user_name_error]"
+        assert_select "#user_name_error .field-error", 1
       end
       assert_equal "Tião", users(:viajante).reload.name
     end
