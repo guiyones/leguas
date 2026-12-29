@@ -43,13 +43,6 @@
   .flash--notice { background: var(--color-notice); border-color: var(--color-arrow); }
   .flash--alert { color: var(--color-wine); background: white; border: 2px solid var(--color-wine); }
 
-  /* No Caminho o aviso é uma tira de ponta a ponta entre o topo e o perfil. */
-  main:has(> #place) > .flash {
-    padding-inline: max(1.25rem, (100% - 80.625rem) / 2);
-    border-width: 0;
-    border-radius: 0;
-  }
-
   .btn-game {
     display: inline-flex;
     align-items: center;
