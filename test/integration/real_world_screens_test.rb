@@ -86,7 +86,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Até Andradas", "Até Ouro Fino", "Até Tocos do Moji", "Até Consolação", "A viagem, até Aparecida" ], css_select(".stretch h2").map(&:text)
     assert_equal %w[ walked current ahead ahead trip ], css_select(".stretch").map { it["data-state"] }
-    assert_equal [ "Semanas 1 a 4", "Semanas 5 a 8, você está aqui", "Semanas 9 a 12", "Semanas 13 a 17", "De 2 a 7 de maio, 127 km a pé" ],
+    assert_equal [ "Semanas 1 a 4", "Semanas 5 a 8, semana 6 agora", "Semanas 9 a 12", "Semanas 13 a 17", "De 2 a 7 de maio, 127 km a pé" ],
       css_select(".stretch__period").map { it.text.strip }
     assert_select ".stretch", text: /Descidas e os primeiros dias seguidos/
     assert_select ".stretch li", text: /Andradas\s+carimbada/
@@ -137,6 +137,7 @@ class RealWorldScreensTest < ActionDispatch::IntegrationTest
     open_on Date.new(2027, 5, 4), map_url
 
     assert_select ".place", text: /Terça, 4 de maio, 20 km\s+Campista\s+Próxima parada\. Faltam 20 km\./
+    assert_select ".stretch[data-state=current] .stretch__period", text: "De 2 a 7 de maio, 127 km a pé, dia 3 agora"
     assert_equal [ "Paraisópolis carimbada", "Luminosa carimbada" ], css_select(".stretch li[data-reached=true]").map { it.text.squish }
     assert_equal [ *[ 12, 16, 21 ].map { "#{it} km numa caminhada. Cumprido em 2/5." }, "28 km numa caminhada." ],
       css_select(".stretch__rehearsal p").map { it.text.strip }

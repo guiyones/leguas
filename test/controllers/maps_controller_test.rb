@@ -73,7 +73,7 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     get map_url
 
     assert_place "Marco B2", /Marco B2\s+Você chegou\./
-    assert_select "main", text: /você está aqui|Próxima parada|Falta/, count: 0
+    assert_select "main", text: /\bagora\b|Próxima parada|Falta/, count: 0
     assert_select ".stretch[data-state=current]", 0
   end
 
@@ -117,9 +117,9 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ "Fase A1", "Fase A2", "A viagem, até Marco B2" ], css_select(".stretch h2").map { it.text.strip }
     assert_equal [ "ahead", "current", "trip" ], css_select(".stretch").map { it["data-state"] }
-    assert_select ".stretch[data-state=current]", text: /Semanas 1 a 4, você está aqui\s+Foco A2/
+    assert_select ".stretch[data-state=current]", text: /Semanas 1 a 4, semana 1 agora\s+Foco A2/
     assert_select ".stretch[data-state=trip]", text: /De 4 a 5 de fevereiro, 70 km a pé\s+Cada km caminhado é um km no mapa/
-    assert_select "main", text: /você está aqui/, count: 1
+    assert_equal [ "Você está aqui" ], css_select("main").text.scan(/você está aqui/i)
   end
 
   test "cada cidade da lista é um link, com o km no mapa ou o dia da viagem" do
@@ -146,7 +146,18 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".stretch li[data-reached=true]", 0
     assert_equal [ "ahead", "ahead", "current" ], css_select(".stretch").map { it["data-state"] }
-    assert_select ".stretch[data-state=current]", text: /De 4 a 5 de fevereiro, 70 km a pé, você está aqui/
+    assert_select ".stretch[data-state=current]", text: /De 4 a 5 de fevereiro, 70 km a pé, dia 1 agora/
+  end
+
+  test "o trecho diz a semana de agora, e a viagem o dia dela" do
+    assert_period "Semanas 1 a 4, semana 3 agora", on: "2030-01-27"
+    assert_period "Semanas 1 a 4, semana 4 agora", on: "2030-01-28"
+    assert_period "De 4 a 5 de fevereiro, 70 km a pé, dia 2 agora", on: "2030-02-05"
+  end
+
+  test "sem semana nem dia em curso, o trecho atual não diz o agora" do
+    assert_period "Semanas 1 a 4", on: "2030-01-06"
+    assert_period "De 4 a 5 de fevereiro, 70 km a pé", on: "2030-02-06"
   end
 
   test "o ensaio do trecho antes da semana dele, acima do sugerido e cumprido" do
@@ -232,6 +243,13 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     end
 
     def plan_rows = css_select(".plan tbody tr").map { |row| row.css("th, td").map { it.text.strip } }
+
+    def assert_period(text, on:)
+      travel_to Date.parse(on).noon
+      get map_url
+
+      assert_select ".stretch[data-state=current] .stretch__period", text: text
+    end
 
     def assert_rehearsal(text, symbol:, on:)
       travel_to Date.parse(on).noon

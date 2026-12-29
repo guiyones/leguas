@@ -60,7 +60,7 @@ module PlacesHelper
     def training_stretch(journey, phase)
       here = journey.traveler_in?(phase)
 
-      Stretch.new(name: phase.name, period: stretch_period(stretch_weeks(phase), here: here), focus: phase.focus,
+      Stretch.new(name: phase.name, period: stretch_period(stretch_weeks(phase), (current_week_name(journey) if here)), focus: phase.focus,
         state: stretch_state(journey, phase.landmarks, here: here), landmarks: phase.landmarks, rehearsal: (phase if phase.boss?), trip: false)
     end
 
@@ -68,7 +68,7 @@ module PlacesHelper
       here = region == journey.current_region && !journey.finished?
 
       Stretch.new(name: [ "A viagem", ("até #{region.landmarks.last.name}" if region.landmarks.any?) ].compact.join(", "),
-        period: stretch_period("De #{long_span(*region.trip_days.minmax)}, #{format_km(region.km)} a pé", here: here),
+        period: stretch_period("De #{long_span(*region.trip_days.minmax)}, #{format_km(region.km)} a pé", (current_trip_day_name(region) if here)),
         focus: ("Cada km caminhado é um km no mapa" unless region.planned_km),
         state: here ? :current : :trip, landmarks: region.landmarks, rehearsal: nil, trip: true)
     end
@@ -82,8 +82,20 @@ module PlacesHelper
       end
     end
 
-    def stretch_period(period, here:)
-      [ period, ("você está aqui" if here) ].compact.join(", ").upcase_first
+    # "Semanas 5 a 8, semana 6 agora"
+    def stretch_period(period, current)
+      [ period, ("#{current} agora" if current) ].compact.join(", ")
+    end
+
+    # Antes do começo a semana 1 só espera: não há uma em curso.
+    def current_week_name(journey)
+      "semana #{journey.current_week.region_number}" if journey.started? && journey.current_week
+    end
+
+    def current_trip_day_name(region)
+      if index = region.trip_days.index(Date.current)
+        "dia #{index + 1}"
+      end
     end
 
     # Andado é o trecho com todas as cidades alcançadas, e não o que o calendário já passou.
