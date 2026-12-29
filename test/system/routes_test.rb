@@ -1,7 +1,10 @@
 require "application_system_test_case"
 
 class RoutesTest < ApplicationSystemTestCase
-  setup { @user = users(:viajante) }
+  setup do
+    travel_to Date.new(2027, 1, 6).noon
+    @user = users(:viajante)
+  end
 
   test "escolher a rota preenche os km e dá pra trocar antes de salvar" do
     @user.routes.create!(name: "Volta do Guanabara", km: "3,55")

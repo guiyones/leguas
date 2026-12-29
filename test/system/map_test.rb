@@ -212,10 +212,11 @@ class MapTest < ApplicationSystemTestCase
     def answer_click_during_the_way_back
       page.execute_script <<~JS
         addEventListener("turbo:before-fetch-request", (event) => {
-          event.preventDefault()
           if (event.target.id === "place") {
+            event.preventDefault()
             addEventListener("popstate", () => event.detail.resume(), { once: true })
-          } else {
+          } else if (event.target === document.documentElement) {
+            event.preventDefault()
             setTimeout(() => {
               document.documentElement.dataset.wayBack = "answered"
               event.detail.resume()

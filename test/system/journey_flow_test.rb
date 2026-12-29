@@ -54,6 +54,7 @@ class JourneyFlowTest < ApplicationSystemTestCase
     assert_selector "[data-testid=dashboard]"
     assert_selector "[data-testid=rehearsals]", text: "Cumprido em 22/1."
     page.go_back
+    assert_current_path celebration_path
     page.refresh
     assert_selector "[data-testid=dashboard]"
   end

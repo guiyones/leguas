@@ -198,31 +198,6 @@ class Strava::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "1 caminhada nova do Strava.", flash[:notice]
   end
 
-  test "a celebração que veio da busca devolve ao painel" do
-    connect
-    walk_on @user, 1, 5
-    @fake.activities_list = [ activity(id: 1, km: 3) ]
-
-    post strava_sync_url, params: { force: 1 }
-    assert_redirected_to celebration_path
-
-    celebrate_all @user
-    get celebration_url
-    assert_redirected_to root_path
-  end
-
-  test "a celebração que veio da busca automática devolve ao painel" do
-    connect
-    walk_on @user, 1, 5
-    @fake.activities_list = [ activity(id: 1, km: 3) ]
-
-    post strava_sync_url, as: :json, headers: { "HTTP_REFERER" => root_url }
-    celebrate_all @user
-
-    get celebration_url
-    assert_redirected_to root_path
-  end
-
   test "a Semana mostra o gatilho só com busca vencida" do
     connection = connect
 

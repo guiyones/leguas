@@ -67,9 +67,10 @@ class StairSessionTest < ActiveSupport::TestCase
   end
 
   test "mudar os degraus esquece celebrações que deixaram de valer" do
+    play_test_world on: "2030-01-10"
     user = users(:viajante)
-    user.celebrations.create!(key: "landmark:andradas")
+    user.celebrations.create!(key: "landmark:a1_mark")
     user.update!(stair_steps: 60)
-    assert_not user.celebrations.exists?(key: "landmark:andradas")
+    assert_not user.celebrations.exists?(key: "landmark:a1_mark")
   end
 end
