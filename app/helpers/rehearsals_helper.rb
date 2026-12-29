@@ -13,9 +13,14 @@ module RehearsalsHelper
     end
   end
 
-  # O ensaio do trecho atual e, depois dele, os dos trechos que já passaram.
+  # O ensaio do trecho atual e, depois dele, os dos trechos que já passaram. Na viagem não se
+  # pede mais nenhum: os que faltam ficam só na fila das semanas.
   def rehearsals(journey)
-    [ *(journey.current_phase if journey.current_phase.boss?), *journey.bosses_left_behind ]
+    if journey.current_region.trip?
+      []
+    else
+      [ *(journey.current_phase if journey.current_phase.boss?), *journey.bosses_left_behind ]
+    end
   end
 
   def rehearsal_title(journey, phase)

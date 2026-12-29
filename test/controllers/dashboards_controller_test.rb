@@ -269,12 +269,14 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
       text: /Ensaio desta semana\s+12 km numa caminhada\. O sugerido para você é 3 km\. Ele espera\./
   end
 
-  test "ensaio de um trecho que já passou continua na tela" do
+  test "na viagem o ensaio que falta sai da lateral e continua na fila, só com o contorno" do
     travel_to Date.new(2030, 2, 10).noon
 
     open_dashboard
 
-    assert_select "[data-testid=rehearsals] li", text: /Ensaio da semana 3\s+12 km numa caminhada\. Ainda dá para cumprir, sem prazo\./
+    assert_select "[data-testid=rehearsals]", 0
+    assert_select "aside > *", 1   # a placa, sem caixa vazia embaixo
+    assert_select "[data-week='3'][data-symbol=rehearsal]", text: /semana de ensaio/
   end
 
   test "a próxima parada mostra os km de verdade que faltam e a primeira frase da história" do
