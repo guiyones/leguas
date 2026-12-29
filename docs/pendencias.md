@@ -64,7 +64,7 @@ Ligar: `~/Projects/metodo/bin/servidor-teste subir --sessao rumo-3001 --porta 30
    Esperado: "Peregrinações feitas", com os 16 carimbos do Caminho da Fé; o certificado abre, de 2 a 7 de maio de 2027.
 3. Voltar à Credencial e clicar em "Ver as caminhadas".
    Esperado: só as do Caminho da Fé, com a viagem em cima e as semanas 17 a 1 embaixo.
-4. Registrar uma caminhada de 5 km com a data de hoje (8/5/2027) e abrir "Outras caminhadas".
+4. Registrar uma caminhada de 5 km com a data de hoje (8/5/2027). Depois, em Caminhadas, no quadro "Outras caminhadas", clicar em "Fora da peregrinação".
    Esperado: ela está lá, e os 666 km do Caminho da Fé não mudam.
 5. Controle: na mesma lista, olhar as caminhadas antigas.
    Esperado: as de 22, 23 e 24/10/2026 continuam lá, e nenhuma tela fala em XP, nível, missão ou léguas.
