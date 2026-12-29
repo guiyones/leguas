@@ -7,7 +7,8 @@ class TopbarTest < ActionDispatch::IntegrationTest
   # Cada tela e o item do menu que ela marca.
   EXACT = { "/" => "Semana", "/map" => "Caminho", "/credential" => "Credencial", "/walks" => "Caminhadas" }.freeze
   GROUPED = {
-    "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas"
+    "/walks/new" => "Caminhadas", "/stair_sessions/new" => "Caminhadas", "/routes" => "Caminhadas", "/routes/new" => "Caminhadas",
+    "/walks?others=1" => "Caminhadas"
   }.freeze
 
   setup do

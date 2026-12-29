@@ -30,7 +30,7 @@ module TopbarHelper
     # Só o endereço exato é a página atual; as outras telas do item marcam o grupo.
     def topbar_link(name, path, controllers)
       current =
-        if current_page?(path)
+        if current_page?(path, check_parameters: true)
           "page"
         elsif controllers.include?(controller_name)
           "true"
